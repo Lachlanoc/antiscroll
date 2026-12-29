@@ -44,10 +44,10 @@ class DefaultRuleEngine : RuleEngine {
     ): RuleDecision {
         val app = TargetApp.fromPackage(event.packageName) ?: return RuleDecision.Allow
         val config = settings.appConfigs[app]
-        val isActive = config != null && config.enabled && event !is AccessibilityInputEvent.AppExited &&
-            !settings.pauseState.isPaused(app, nowWallMillis) &&
-            ScheduleEvaluator.isActive(settings.scheduleFor(config), localDayOfWeek, localMinuteOfDay)
-        if (config == null || !isActive) {
+            ?.takeIf { it.enabled && event !is AccessibilityInputEvent.AppExited }
+            ?.takeIf { !settings.pauseState.isPaused(app, nowWallMillis) }
+            ?.let { onScheduleNow(it, settings, localDayOfWeek, localMinuteOfDay) }
+        if (config == null) {
             resetAppSession(app)
             return RuleDecision.Allow
         }
@@ -75,6 +75,22 @@ class DefaultRuleEngine : RuleEngine {
     /** Forgets the current visit to [app]. A snooze lasts its full time even if the user leaves. */
     override fun resetAppSession(app: TargetApp) {
         sessions.remove(app)
+    }
+
+    /** [config] with only the surfaces and Anti-Scroll that are on schedule now, or null if nothing is. */
+    private fun onScheduleNow(
+        config: AppRuleConfig,
+        settings: AntiScrollSettings,
+        dayOfWeek: Int,
+        minuteOfDay: Int,
+    ): AppRuleConfig? {
+        val surfaces = config.blockedSurfaces.filterTo(mutableSetOf()) {
+            ScheduleEvaluator.isActive(settings.scheduleFor(config, it), dayOfWeek, minuteOfDay)
+        }
+        val antiScroll = config.antiScrollEnabled &&
+            ScheduleEvaluator.isActive(settings.scheduleFor(config), dayOfWeek, minuteOfDay)
+        if (surfaces.isEmpty() && !antiScroll) return null
+        return config.copy(blockedSurfaces = surfaces, antiScrollEnabled = antiScroll)
     }
 
     private fun evaluateSurface(
