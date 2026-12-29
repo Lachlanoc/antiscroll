@@ -5,6 +5,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.res.Configuration
 import android.os.Build
 import android.os.PowerManager
 import android.os.SystemClock
@@ -41,6 +42,9 @@ internal const val SETTLE_RECHECK_MILLIS = 550L
 /** Going Home takes a moment, and the engine's cooldown after escalating is 1000ms. */
 internal const val LEAVING_MILLIS = 1_050L
 
+/** How long an announced window may take to come to the front before it counts as never opened. */
+internal const val ENTRY_TIMEOUT_MILLIS = 3_000L
+
 /**
  * Feeds events from the watched apps to the rule engine and carries out its decisions
  * (ARCHITECTURE section 4). Everything runs on the main thread, so the engine is never re-entered.
@@ -72,8 +76,10 @@ class AntiScrollAccessibilityService : AccessibilityService() {
 
     private var session: Session? = null
     private val contentJobs = mutableMapOf<String, Job>()
+    private val entryJobs = mutableMapOf<String, Job>()
     private var recheckJob: Job? = null
     private var lastTreeReadAt = 0L
+    private var lastScrollAt = 0L
 
     /** Until then, the app is on its way out after "Leave app", so its last events are ignored. */
     private var leavingUntil = 0L
@@ -88,7 +94,12 @@ class AntiScrollAccessibilityService : AccessibilityService() {
         overlays = OverlayController(this)
         scope = newScope()
         isConnected = true
-        registerReceiver(screenOffReceiver, IntentFilter(Intent.ACTION_SCREEN_OFF))
+        val screenOff = IntentFilter(Intent.ACTION_SCREEN_OFF)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(screenOffReceiver, screenOff, RECEIVER_NOT_EXPORTED)
+        } else {
+            registerReceiver(screenOffReceiver, screenOff) // Only the system can send this broadcast.
+        }
 
         applySettings(AntiScrollSettings()) // Watches nothing until the real settings are loaded.
         scope.launch {
@@ -110,6 +121,17 @@ class AntiScrollAccessibilityService : AccessibilityService() {
             AccessibilityEvent.TYPE_VIEW_SCROLLED -> onScrolled(packageName, event)
             else -> Unit
         }
+    }
+
+    /** After a rotation the cover is in the wrong place, and the app may not send another event. */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (!isConnected) return
+        overlays.suspendCover()
+        val packageName = session?.packageName ?: return
+        if (isPaused(packageName)) return // The full-screen card resizes itself.
+        scheduleContentCheck(packageName)
+        recheckAfter(SETTLE_RECHECK_MILLIS) // The app may still have its old layout at the first check.
     }
 
     override fun onInterrupt() {
@@ -134,6 +156,7 @@ class AntiScrollAccessibilityService : AccessibilityService() {
         endSession()
         scope.cancel()
         contentJobs.clear()
+        entryJobs.clear()
         activePackages = emptySet()
         unregisterReceiver(screenOffReceiver)
     }
@@ -156,13 +179,32 @@ class AntiScrollAccessibilityService : AccessibilityService() {
         if (isPaused(packageName)) return
         val root = watchedRoot(packageName)
         if (root == null) {
-            // Often sent just before the new window becomes the active one.
+            // Often sent just before the new window becomes the active one. The engine still needs the
+            // class name now: it is the only sign that TikTok was opened through a link.
+            if (session?.packageName != packageName) expectEntry(packageName)
+            evaluate(
+                AccessibilityInputEvent.WindowStateChanged(packageName, className, now(), rootNode = null),
+                isInFront = false,
+            )
             scheduleContentCheck(packageName)
             return
         }
         startSession(packageName)
         val snapshot = readTree(root)
         evaluate(AccessibilityInputEvent.WindowStateChanged(packageName, className, now(), snapshot), isInFront = true)
+    }
+
+    /**
+     * If the app never comes to the front, tells the engine that it was left. Without this, a late
+     * event could leave a one-video exception behind for the next visit.
+     */
+    private fun expectEntry(packageName: String) {
+        entryJobs.remove(packageName)?.cancel()
+        entryJobs[packageName] = scope.launch {
+            delay(ENTRY_TIMEOUT_MILLIS)
+            entryJobs.remove(packageName)
+            evaluateWithLocalTime(AccessibilityInputEvent.AppExited(packageName, now()))
+        }
     }
 
     /**
@@ -189,9 +231,11 @@ class AntiScrollAccessibilityService : AccessibilityService() {
     private fun onScrolled(packageName: String, event: AccessibilityEvent) {
         if (isPaused(packageName)) return
         val isNewSession = session?.packageName != packageName
-        val needsTree = mayBeShortFormSwipe(packageName, event) && now() - lastTreeReadAt >= CONTENT_THROTTLE_MILLIS
+        val needsTree = needsTreeForScroll(packageName, event)
+        lastScrollAt = now()
         val root = if (isNewSession || needsTree) watchedRoot(packageName) ?: return else null
         startSession(packageName)
+        if (needsTree) contentJobs.remove(packageName)?.cancel() // This scroll brings the same news.
         evaluate(
             AccessibilityInputEvent.ViewScrolled(
                 packageName = packageName,
@@ -205,12 +249,21 @@ class AntiScrollAccessibilityService : AccessibilityService() {
     }
 
     /**
-     * Whether a scroll could be a swipe to a second Reel or Short, so the engine needs the tree now.
-     * A short-form pager shows one item, or two during the swipe. Ordinary lists show more.
+     * Whether the engine needs the tree to tell a swipe to a second Reel or Short from other scrolls.
+     *
+     * With a content check pending, the engine's last tree may predate a comments sheet, so the first
+     * scroll of a gesture always gets a fresh one. Scrolling itself keeps changing the content, so
+     * later scrolls are throttled like content changes.
      */
-    private fun mayBeShortFormSwipe(packageName: String, event: AccessibilityEvent): Boolean {
-        val config = TargetApp.fromPackage(packageName)?.let(settings.appConfigs::get) ?: return false
-        return config.allowSingleItemFromDmOrLink && (event.fromIndex < 0 || event.toIndex - event.fromIndex <= 1)
+    private fun needsTreeForScroll(packageName: String, event: AccessibilityEvent): Boolean {
+        val config = TargetApp.fromPackage(packageName)?.let(settings.appConfigs::get)
+        if (config?.allowSingleItemFromDmOrLink != true) return false
+        val hasUnseenChanges = packageName in contentJobs
+        val startsGesture = now() - lastScrollAt >= CONTENT_THROTTLE_MILLIS
+        if (hasUnseenChanges && startsGesture) return true
+        // A short-form pager shows one item, or two during the swipe. Ordinary lists show more.
+        val mayBePager = event.fromIndex < 0 || event.toIndex - event.fromIndex <= 1
+        return (hasUnseenChanges || mayBePager) && now() - lastTreeReadAt >= CONTENT_THROTTLE_MILLIS
     }
 
     /** Nothing to decide while a card covers the app, or while the user is on the way out. */
@@ -247,6 +300,7 @@ class AntiScrollAccessibilityService : AccessibilityService() {
     private fun startSession(packageName: String) {
         if (session?.packageName == packageName) return
         endSession()
+        entryJobs.remove(packageName)?.cancel()
         val app = TargetApp.fromPackage(packageName) ?: return
         // No event arrives from unwatched apps, so leaving can only be noticed by looking.
         val pollJob = scope.launch {
@@ -282,8 +336,7 @@ class AntiScrollAccessibilityService : AccessibilityService() {
     /** [isInFront] is whether the app was just seen in the active window. */
     private fun evaluate(event: AccessibilityInputEvent, isInFront: Boolean) {
         val decision = evaluateWithLocalTime(event)
-        // Never press Back on, or draw over, an app the user has switched to since the last poll.
-        if (decision != RuleDecision.Allow && !isInFront && focusedPackage() != event.packageName) return
+        if (!isInFront && !confirmInFront(event.packageName, decision)) return
 
         if (decision !is RuleDecision.CoverRegion) overlays.hideCover()
         when (decision) {
@@ -298,6 +351,24 @@ class AntiScrollAccessibilityService : AccessibilityService() {
                 }
             is RuleDecision.ShowAntiScrollOverlay -> showPauseCard(decision, event.packageName)
         }
+    }
+
+    /**
+     * Whether to carry out a [decision] made without seeing the app in the active window. Never press
+     * Back on, or draw over, an app the user has switched to since the last poll.
+     */
+    private fun confirmInFront(packageName: String, decision: RuleDecision): Boolean {
+        val isCurrent = session?.packageName == packageName
+        // Allowing an app in the background must not uncover the one in front.
+        if (decision == RuleDecision.Allow) return isCurrent
+        val focused = focusedPackage()
+        if (focused == packageName) {
+            startSession(packageName) // So that whatever is drawn now is also removed.
+            return true
+        }
+        // Only this app was left: the session may belong to another watched app that is in front.
+        if (focused != null && isCurrent) endSession()
+        return false
     }
 
     private fun evaluateWithLocalTime(event: AccessibilityInputEvent): RuleDecision {

@@ -4,6 +4,7 @@ import android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK
 import android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.Looper
 import android.view.View
 import android.view.WindowManager
@@ -187,14 +188,60 @@ class AntiScrollAccessibilityServiceTest {
 
     @Test
     fun `retries when a window change arrives before its window is active`() {
+        engine.decision = blockCard
         show(LAUNCHER)
-        openScreen()
-        assertThat(engine.events).isEmpty()
+        send(AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) { className = "app.DeepLinkActivity" }
+
+        val early = engine.events.single() as WindowStateChanged
+        assertThat(early.className).isEqualTo("app.DeepLinkActivity")
+        assertThat(early.rootNode).isNull()
+        assertThat(overlays()).isEmpty()
+        assertThat(stats.blocks).isEmpty()
 
         show(INSTAGRAM)
         idle(CONTENT_THROTTLE_MILLIS)
+        assertThat(engine.events.last()).isInstanceOf(WindowContentChanged::class.java)
+        assertThat(overlays()).hasSize(1)
 
-        assertThat(engine.events.single()).isInstanceOf(WindowContentChanged::class.java)
+        idle(ENTRY_TIMEOUT_MILLIS) // It did open, so it is not reported as left.
+        assertThat(engine.events.filterIsInstance<AppExited>()).isEmpty()
+    }
+
+    @Test
+    fun `an announced window that never opens is reported as left`() {
+        show(LAUNCHER)
+        openScreen()
+        idle(ENTRY_TIMEOUT_MILLIS)
+
+        assertThat(engine.events).hasSize(2)
+        assertThat(engine.events.last()).isInstanceOf(AppExited::class.java)
+        assertThat(stats.sessions).isEmpty()
+    }
+
+    @Test
+    fun `an early window event does not disturb the watched app in front`() {
+        engine.decision = cover
+        openScreen()
+        val view = overlays().single()
+
+        for (decision in listOf(RuleDecision.Allow, blockCard)) {
+            engine.decision = decision
+            openScreen(YOUTUBE)
+            assertThat(overlays()).containsExactly(view)
+            assertThat(stats.sessions).isEmpty()
+        }
+    }
+
+    @Test
+    fun `an overlay shown before the window is active is still removed on leaving`() {
+        engine.decision = blockCard
+        shadow.activeRoot = null // Focused already, but not active yet.
+        openScreen()
+        assertThat(overlays()).hasSize(1)
+
+        show(LAUNCHER)
+        idle(FOREGROUND_POLL_MILLIS)
+        assertThat(overlays()).isEmpty()
     }
 
     @Test
@@ -209,6 +256,64 @@ class AntiScrollAccessibilityServiceTest {
         assertThat(scrolls.map { it.itemIndex }).containsExactly(4, 1, 1).inOrder()
         assertThat(scrolls.map { it.rootNode != null }).containsExactly(false, true, false).inOrder()
         assertThat(scrolls.first().scrollDeltaY).isNull()
+    }
+
+    @Test
+    fun `a scroll right after opening comments has a fresh tree`() {
+        openScreen()
+        changeContent()
+        idle(50)
+        val withComments = node(INSTAGRAM, node(INSTAGRAM, text = "comments"))
+        show(INSTAGRAM, withComments)
+        send(AccessibilityEvent.TYPE_VIEW_SCROLLED) { fromIndex = 0; toIndex = 8 }
+
+        val scroll = engine.events.last() as ViewScrolled
+        assertThat(scroll.rootNode?.children?.single()?.text).isEqualTo("comments")
+
+        idle(CONTENT_THROTTLE_MILLIS) // The pending check is no longer needed.
+        assertThat(engine.events.filterIsInstance<WindowContentChanged>()).isEmpty()
+    }
+
+    @Test
+    fun `scrolls that keep changing the content stay throttled`() {
+        openScreen()
+        idle(200)
+        repeat(30) { // 300ms
+            changeContent()
+            send(AccessibilityEvent.TYPE_VIEW_SCROLLED) { fromIndex = 0; toIndex = 8 }
+            idle(10)
+        }
+
+        val treesRead = engine.events.count {
+            (it as? ViewScrolled)?.rootNode != null || it is WindowContentChanged
+        }
+        assertThat(treesRead).isAtMost(3)
+    }
+
+    @Test
+    fun `without the one-video exception a pending check does not add a tree to scrolls`() {
+        val defaults = settingsWith(TargetApp.INSTAGRAM)
+        val instagram = defaults.appConfigs.getValue(TargetApp.INSTAGRAM).copy(allowSingleItemFromDmOrLink = false)
+        app.settings.settings.value =
+            defaults.copy(appConfigs = defaults.appConfigs + (TargetApp.INSTAGRAM to instagram))
+        idle()
+        openScreen()
+        idle(200)
+        changeContent()
+        send(AccessibilityEvent.TYPE_VIEW_SCROLLED) { fromIndex = 0; toIndex = 8 }
+
+        assertThat((engine.events.last() as ViewScrolled).rootNode).isNull()
+    }
+
+    @Test
+    fun `a scroll after switching apps removes overlays without waiting for the poll`() {
+        engine.decision = cover
+        openScreen()
+        show(LAUNCHER)
+        send(AccessibilityEvent.TYPE_VIEW_SCROLLED) { fromIndex = 4; toIndex = 9 }
+
+        assertThat(overlays()).isEmpty()
+        assertThat(stats.sessions).hasSize(1)
     }
 
     @Test
@@ -299,6 +404,44 @@ class AntiScrollAccessibilityServiceTest {
 
         engine.decision = RuleDecision.Allow
         openScreen()
+        assertThat(overlays()).isEmpty()
+    }
+
+    @Test
+    fun `rotation hides the cover and puts it back in its new place, counted once`() {
+        engine.decision = cover
+        openScreen()
+
+        engine.decision = cover.copy(bounds = NodeBounds(0, 100, 2400, 900))
+        service.onConfigurationChanged(Configuration())
+        assertThat(overlays()).isEmpty()
+
+        idle(CONTENT_THROTTLE_MILLIS)
+        with(overlays().single().windowParams) {
+            assertThat(listOf(x, y, width, height)).containsExactly(0, 100, 2400, 800).inOrder()
+        }
+        assertThat(stats.blocks).hasSize(1)
+
+        // The app finished its new layout late, without sending an event.
+        engine.decision = cover.copy(bounds = NodeBounds(0, 150, 2400, 900))
+        idle(SETTLE_RECHECK_MILLIS)
+        assertThat(overlays().single().windowParams.y).isEqualTo(150)
+    }
+
+    @Test
+    fun `windows the system already removed do not crash the service`() {
+        val manager = service.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+
+        engine.decision = cover
+        openScreen()
+        manager.removeViewImmediate(overlays().single())
+        engine.decision = cover.copy(bounds = NodeBounds(0, 300, 1080, 1700))
+        openScreen() // Moving it fails...
+        openScreen() // ...so it is made again.
+        assertThat(overlays()).hasSize(1)
+
+        manager.removeViewImmediate(overlays().single())
+        service.onInterrupt()
         assertThat(overlays()).isEmpty()
     }
 
