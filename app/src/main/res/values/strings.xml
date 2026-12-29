@@ -156,7 +156,7 @@
     <string name="schedule_error_no_days">Pick at least one day.</string>
 
     <!-- Anti-Scroll -->
-    <string name="anti_scroll_intro">When you scroll on autopilot, a pause card steps in. Watching a video without scrolling never triggers it.</string>
+    <string name="anti_scroll_intro">When you scroll on autopilot, a pause card steps in. Watching a video without scrolling never triggers it, and neither does scrolling in Instagram DMs.</string>
     <string name="anti_scroll_apps">On for %1$s. Change this on each app\'s page.</string>
     <string name="anti_scroll_no_apps">Not on for any app yet. Turn it on from an app\'s page.</string>
     <string name="anti_scroll_preview">Preview of the pause card: %1$s</string>

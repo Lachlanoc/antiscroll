@@ -17,6 +17,7 @@ class DefaultRuleEngine : RuleEngine {
     /** What is known about the current visit to an app. Dropped when the user leaves it. */
     private class AppSession {
         var detected: DetectedSurface? = null
+        var isInMessages = false
         var singleItem: SingleItemSession? = null
         val tikTokLink = TikTokLinkVisit()
         val loopGuard = LoopGuard()
@@ -84,7 +85,9 @@ class DefaultRuleEngine : RuleEngine {
     ): BlockResult {
         val now = event.timestampMillis
         if (tree != null) {
-            session.detected = SurfaceDetector.forApp(config.app)?.detect(tree)
+            val detector = SurfaceDetector.forApp(config.app)
+            session.detected = detector?.detect(tree)
+            session.isInMessages = detector?.isInMessages(tree) == true
             session.singleItem = continueVisit(session.singleItem, session.detected?.player, now)
         }
         val visit = session.singleItem
@@ -152,6 +155,7 @@ class DefaultRuleEngine : RuleEngine {
     ): Boolean {
         // Ignore purely sideways scrolls: carousels advance on their own while the user is passive.
         if (event !is AccessibilityInputEvent.ViewScrolled || event.scrollDeltaY == 0) return false
+        if (session.isInMessages) return false
         if (event.timestampMillis < (snoozedUntil[app] ?: Long.MIN_VALUE)) return false
         return session.cadence.onScroll(event.timestampMillis, settings.antiScroll)
     }

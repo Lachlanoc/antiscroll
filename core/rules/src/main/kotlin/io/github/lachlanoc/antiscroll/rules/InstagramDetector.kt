@@ -8,9 +8,16 @@ internal object InstagramDetector : SurfaceDetector {
     private val PLAYER_IDS_IN_REELS_TAB = arrayOf("clips_video_container", "clips_media_component")
     private val TAB_IDS = arrayOf("feed_tab", "clips_tab", "direct_tab", "search_tab", "profile_tab")
     private val HOME_BAR_IDS = arrayOf("action_bar_left_button", "action_bar_title_view", "title_logo", "news_tab")
+    private val DM_THREAD_IDS = arrayOf("thread_fragment_container", "direct_thread_lazy_column_host")
     private val POST_IDS = arrayOf("row_feed_profile_header", "row_feed_photo_profile_name", "row_feed_photo_imageview")
 
     override fun detect(tree: UiTree): DetectedSurface? = reels(tree) ?: explore(tree) ?: homeFeed(tree)
+
+    /** An open chat or the inbox, but not a Reel or a profile that was opened from there. */
+    override fun isInMessages(tree: UiTree): Boolean {
+        val isInbox = tree.withId("direct_tab").any { it.isSelected } && !hasBackButton(tree)
+        return (isInbox || tree.has(*DM_THREAD_IDS)) && detect(tree) == null
+    }
 
     private fun reels(tree: UiTree): DetectedSurface? {
         val inReelsTab = tree.isTabSelected("clips_tab", "Reels")

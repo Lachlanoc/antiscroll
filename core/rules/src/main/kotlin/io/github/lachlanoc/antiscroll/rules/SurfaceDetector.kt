@@ -33,6 +33,9 @@ internal data class DetectedSurface(
 internal fun interface SurfaceDetector {
     fun detect(tree: UiTree): DetectedSurface?
 
+    /** Whether the user is in their private messages, where scrolling is not mindless (SPEC section 5). */
+    fun isInMessages(tree: UiTree): Boolean = false
+
     companion object {
         /** TikTok is blocked as a whole, so it has [TikTokDetector] instead. */
         fun forApp(app: TargetApp): SurfaceDetector? = when (app) {
