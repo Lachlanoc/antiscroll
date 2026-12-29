@@ -91,24 +91,30 @@ fun likelyPauseMillis(remainingMillis: Long, presets: List<Int>): Long =
 
 /** One button per preset, as one connected bar, or stacked if large text would not fit side by side. */
 @Composable
-fun PauseButtons(presets: List<Int>, containerColor: Color, onPause: (Int) -> Unit, modifier: Modifier = Modifier) {
+fun PauseButtons(
+    presets: List<Int>,
+    containerColor: Color,
+    onPause: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    describe: @Composable (duration: String) -> String,
+) {
     val outer = 18.dp
     val inner = 6.dp
 
     @Composable
-    fun PauseButton(minutes: Int, shape: RoundedCornerShape, modifier: Modifier) = Surface(
-        onClick = { onPause(minutes) },
-        modifier = modifier.semantics { role = Role.Button },
-        shape = shape,
-        color = containerColor,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-    ) {
-        Box(Modifier.heightIn(min = 52.dp).padding(horizontal = 4.dp, vertical = 8.dp), Alignment.Center) {
-            Text(
-                stringResource(R.string.pause_minutes_label, minutes),
-                style = MaterialTheme.typography.labelLarge,
-                textAlign = TextAlign.Center,
-            )
+    fun PauseButton(minutes: Int, shape: RoundedCornerShape, modifier: Modifier) {
+        val duration = stringResource(R.string.pause_minutes_label, minutes)
+        val description = describe(duration)
+        Surface(
+            onClick = { onPause(minutes) },
+            modifier = modifier.semantics { role = Role.Button; contentDescription = description },
+            shape = shape,
+            color = containerColor,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ) {
+            Box(Modifier.heightIn(min = 52.dp).padding(horizontal = 4.dp, vertical = 8.dp), Alignment.Center) {
+                Text(duration, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
+            }
         }
     }
 
