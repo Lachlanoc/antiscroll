@@ -61,8 +61,10 @@ fun settingsFor(
     antiScroll = antiScrollConfig,
 )
 
-/** Feeds events for one app to a real engine, on a Monday at noon. */
+/** Feeds events for one app to a real engine, on a Monday at noon unless told otherwise. */
 class EngineDriver(app: TargetApp, var settings: AntiScrollSettings) {
+    var dayOfWeek = 1
+    var minuteOfDay = 12 * 60
     val engine = DefaultRuleEngine()
     private val packageName = app.packageNames.first()
 
@@ -77,5 +79,5 @@ class EngineDriver(app: TargetApp, var settings: AntiScrollSettings) {
 
     fun exit(at: Long) = send(AccessibilityInputEvent.AppExited(packageName, at))
 
-    fun send(event: AccessibilityInputEvent): RuleDecision = engine.evaluate(event, settings, 1, 12 * 60)
+    fun send(event: AccessibilityInputEvent): RuleDecision = engine.evaluate(event, settings, dayOfWeek, minuteOfDay)
 }

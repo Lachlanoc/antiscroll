@@ -139,6 +139,83 @@ class StrictModeEvaluatorTest {
         assertWithMessage("always on to work").that(StrictModeEvaluator.requiresFriction(alwaysOn, strict)).isTrue()
     }
 
+    // --- Schedules of single surfaces ---
+
+    private fun surfaceSchedules(vararg ids: Pair<SurfaceType, String>, antiScroll: Boolean = false) =
+        instagram { copy(surfaceScheduleIds = mapOf(*ids), antiScrollEnabled = antiScroll) }
+
+    private fun assertFriction(name: String, old: AntiScrollSettings, new: AntiScrollSettings, isNeeded: Boolean) =
+        assertWithMessage(name).that(StrictModeEvaluator.requiresFriction(old, new)).isEqualTo(isNeeded)
+
+    @Test
+    fun `moving a surface to a shorter schedule needs friction, a longer one does not`() {
+        val short = ScheduleProfile("short", "Short", windows = listOf(TimeWindow(weekdays, 10 * 60, 11 * 60)))
+        fun with(vararg ids: Pair<SurfaceType, String>) =
+            surfaceSchedules(*ids).let { it.copy(schedules = it.schedules + short) }
+
+        val followsApp = with()
+        val onShort = with(SurfaceType.REELS to "short")
+        val onAlwaysOn = with(SurfaceType.REELS to ScheduleProfile.ALWAYS_ON_ID)
+
+        assertFriction("app's to short", followsApp, onShort, isNeeded = true)
+        assertFriction("always on to short", onAlwaysOn, onShort, isNeeded = true)
+        assertFriction("always on to the app's", onAlwaysOn, followsApp, isNeeded = true)
+        assertFriction("other hours", followsApp, with(SurfaceType.REELS to "bed"), isNeeded = true)
+        assertFriction("one longer, one shorter", followsApp,
+            with(SurfaceType.REELS to ScheduleProfile.ALWAYS_ON_ID, SurfaceType.EXPLORE to "short"), isNeeded = true)
+
+        assertFriction("short to the app's", onShort, followsApp, isNeeded = false)
+        assertFriction("short to always on", onShort, onAlwaysOn, isNeeded = false)
+        assertFriction("app's to always on", followsApp, onAlwaysOn, isNeeded = false)
+        assertFriction("same hours, set explicitly", followsApp, with(SurfaceType.REELS to "work"), isNeeded = false)
+    }
+
+    @Test
+    fun `editing the schedule of a surface counts like moving it`() {
+        val old = surfaceSchedules(SurfaceType.REELS to "bed")
+        fun bedtimeWith(vararg windows: TimeWindow) =
+            old.copy(schedules = listOf(ScheduleProfile.ALWAYS_ON, work, bedtime.copy(windows = windows.toList())))
+
+        assertFriction("shorter", old, bedtimeWith(TimeWindow(weekdays, 23 * 60, 7 * 60)), isNeeded = true)
+        assertFriction("longer", old, bedtimeWith(TimeWindow(weekdays, 21 * 60, 7 * 60)), isNeeded = false)
+        // The surface falls back to Always On.
+        assertFriction("deleted", old, old.copy(schedules = listOf(ScheduleProfile.ALWAYS_ON, work)), isNeeded = false)
+    }
+
+    @Test
+    fun `the schedule of a surface that was not blocked can change freely`() {
+        val old = surfaceSchedules(SurfaceType.HOME_FEED to ScheduleProfile.ALWAYS_ON_ID)
+
+        assertFriction("home feed", old, surfaceSchedules(SurfaceType.HOME_FEED to "bed"), isNeeded = false)
+    }
+
+    @Test
+    fun `removing a blocked surface needs friction even if it had its own schedule`() {
+        val old = surfaceSchedules(SurfaceType.REELS to "bed")
+        val config = old.appConfigs.getValue(TargetApp.INSTAGRAM)
+        val new = old.copy(
+            appConfigs = old.appConfigs + (TargetApp.INSTAGRAM to config.copy(blockedSurfaces = setOf(SurfaceType.EXPLORE))),
+        )
+
+        assertFriction("reels off", old, new, isNeeded = true)
+    }
+
+    @Test
+    fun `the app's own schedule matters to anti-scroll and to surfaces that follow it`() {
+        val own = arrayOf(SurfaceType.REELS to "work", SurfaceType.EXPLORE to "work")
+        fun onBedtime(settings: AntiScrollSettings): AntiScrollSettings {
+            val config = settings.appConfigs.getValue(TargetApp.INSTAGRAM).copy(scheduleId = "bed")
+            return settings.copy(appConfigs = settings.appConfigs + (TargetApp.INSTAGRAM to config))
+        }
+
+        val nothingFollows = surfaceSchedules(*own)
+        assertFriction("nothing follows it", nothingFollows, onBedtime(nothingFollows), isNeeded = false)
+        val antiScrollFollows = surfaceSchedules(*own, antiScroll = true)
+        assertFriction("anti-scroll", antiScrollFollows, onBedtime(antiScrollFollows), isNeeded = true)
+        val exploreFollows = surfaceSchedules(own.first())
+        assertFriction("explore", exploreFollows, onBedtime(exploreFollows), isNeeded = true)
+    }
+
     @Test
     fun `raising pause presets needs friction while lowering, reordering or quick pausing does not`() {
         assertWithMessage("raised preset")
