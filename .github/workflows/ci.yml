@@ -30,7 +30,8 @@ jobs:
           key: robolectric-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
           restore-keys: |
             robolectric-${{ runner.os }}-
-      - run: ./gradlew check :app:assembleDebug
+          save-always: true
+      - run: ./gradlew check :app:assembleDebug -Drobolectric.dependency.repo.url=https://maven-central.storage-download.googleapis.com/maven2
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
