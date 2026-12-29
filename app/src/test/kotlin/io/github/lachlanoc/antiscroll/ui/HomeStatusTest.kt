@@ -3,6 +3,7 @@ package io.github.lachlanoc.antiscroll.ui
 import com.google.common.truth.Truth.assertThat
 import io.github.lachlanoc.antiscroll.model.AntiScrollSettings
 import io.github.lachlanoc.antiscroll.model.ScheduleProfile
+import io.github.lachlanoc.antiscroll.model.SurfaceType
 import io.github.lachlanoc.antiscroll.model.TargetApp
 import io.github.lachlanoc.antiscroll.model.TimeWindow
 import java.time.ZoneId
@@ -35,6 +36,29 @@ class HomeStatusTest {
 
         val onlyScheduled = twoApps.withApp(TargetApp.TIKTOK) { it.copy(enabled = false) }
         assertThat(status(onlyScheduled, at = noon.withHour(20))).isEqualTo(HomeStatus.NothingActive)
+    }
+
+    @Test
+    fun `a surface with its own schedule counts only during that`() {
+        val mornings = ScheduleProfile("mornings", "Mornings", windows = listOf(TimeWindow((1..7).toSet(), 420, 540)))
+        val reelsAlways = AntiScrollSettings().withSchedule(mornings).withApp(TargetApp.INSTAGRAM) {
+            it.copy(enabled = true, blockedSurfaces = setOf(SurfaceType.REELS, SurfaceType.HOME_FEED))
+                .withSurfaceSchedule(SurfaceType.HOME_FEED, "mornings")
+        }
+        val instagram = reelsAlways.configFor(TargetApp.INSTAGRAM)
+        fun blockedAt(hour: Int, minute: Int) =
+            reelsAlways.surfacesOnSchedule(instagram, noon.withHour(hour).withMinute(minute))
+
+        assertThat(blockedAt(6, 59)).containsExactly(SurfaceType.REELS)
+        assertThat(blockedAt(7, 0)).containsExactly(SurfaceType.REELS, SurfaceType.HOME_FEED)
+        assertThat(blockedAt(8, 59)).containsExactly(SurfaceType.REELS, SurfaceType.HOME_FEED)
+        assertThat(blockedAt(9, 0)).containsExactly(SurfaceType.REELS)
+
+        val onlyMornings = reelsAlways.withApp(TargetApp.INSTAGRAM) { it.copy(blockedSurfaces = setOf(SurfaceType.HOME_FEED)) }
+        assertThat(status(onlyMornings, at = noon.withHour(8))).isEqualTo(HomeStatus.Blocking(1))
+        assertThat(status(onlyMornings)).isEqualTo(HomeStatus.NothingActive)
+        val withAntiScroll = onlyMornings.withApp(TargetApp.INSTAGRAM) { it.copy(antiScrollEnabled = true) }
+        assertThat(status(withAntiScroll)).isEqualTo(HomeStatus.Watching(1))
     }
 
     @Test

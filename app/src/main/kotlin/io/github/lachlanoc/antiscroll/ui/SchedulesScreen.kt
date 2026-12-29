@@ -65,7 +65,6 @@ import io.github.lachlanoc.antiscroll.model.PauseState
 import io.github.lachlanoc.antiscroll.model.ScheduleProfile
 import io.github.lachlanoc.antiscroll.model.TargetApp
 import io.github.lachlanoc.antiscroll.model.TimeWindow
-import io.github.lachlanoc.antiscroll.rules.isActiveAt
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalTime
@@ -93,7 +92,7 @@ fun SchedulesScreen(
     ScreenColumn {
         SupportingText(stringResource(R.string.schedules_intro))
         settings.schedules.forEach { schedule ->
-            val apps = TargetApp.entries.filter { settings.scheduleFor(settings.configFor(it)).id == schedule.id }
+            val apps = settings.appsUsing(schedule)
             if (schedule.isBuiltInAlwaysOn) {
                 SectionCard { ScheduleSummary(schedule, apps, now) }
             } else {
@@ -135,7 +134,7 @@ private fun ScheduleSummary(schedule: ScheduleProfile, apps: List<TargetApp>, no
     FlowRow(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
         CardTitle(schedule.name, Modifier.padding(end = 12.dp))
         // Always On says so itself.
-        if (!schedule.isBuiltInAlwaysOn && schedule.isActiveAt(now.dayOfWeek.value, now.hour * 60 + now.minute)) {
+        if (!schedule.isBuiltInAlwaysOn && schedule.isActiveAt(now)) {
             Text(
                 stringResource(R.string.schedule_active_now),
                 color = MaterialTheme.colorScheme.primary,

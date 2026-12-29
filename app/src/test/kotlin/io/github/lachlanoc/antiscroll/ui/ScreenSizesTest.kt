@@ -30,6 +30,7 @@ import io.github.lachlanoc.antiscroll.model.DailyAppStats
 import io.github.lachlanoc.antiscroll.model.FrictionMode
 import io.github.lachlanoc.antiscroll.model.ScheduleProfile
 import io.github.lachlanoc.antiscroll.model.StrictModeConfig
+import io.github.lachlanoc.antiscroll.model.SurfaceType
 import io.github.lachlanoc.antiscroll.model.TargetApp
 import io.github.lachlanoc.antiscroll.model.TimeWindow
 import java.io.File
@@ -64,7 +65,15 @@ class ScreenSizesTest(private val name: String, qualifiers: String, fontScale: F
     fun `every screen fits`() {
         val settings = AntiScrollSettings(strictMode = StrictModeConfig(true, FrictionMode.COUNTDOWN_AND_PHRASE))
             .withSchedule(ScheduleProfile("work", "Work hours", windows = listOf(TimeWindow(setOf(1, 2, 3, 4, 5), 540, 1020))))
-            .withApp(TargetApp.INSTAGRAM) { it.copy(enabled = true, antiScrollEnabled = true, scheduleId = "work") }
+            .withSchedule(ScheduleProfile("am", "Early mornings", windows = listOf(TimeWindow((1..7).toSet(), 420, 540))))
+            .withApp(TargetApp.INSTAGRAM) {
+                it.copy(
+                    enabled = true,
+                    blockedSurfaces = it.blockedSurfaces + SurfaceType.HOME_FEED,
+                    antiScrollEnabled = true,
+                    scheduleId = "work",
+                ).withSurfaceSchedule(SurfaceType.HOME_FEED, "am")
+            }
             .withApp(TargetApp.TIKTOK) { it.copy(enabled = true) }
         val stats = listOf(
             DailyAppStats(TargetApp.INSTAGRAM, 5, 4, 3, 50 * 60_000L),
@@ -91,6 +100,9 @@ class ScreenSizesTest(private val name: String, qualifiers: String, fontScale: F
         closePage()
         openApp("Instagram")
         check("app")
+        compose.onNode(hasText("When: Early mornings (not now)") and hasClickAction()).performScrollTo().performClick()
+        check("app-surface-schedule")
+        compose.onNodeWithText("Cancel").performClick()
         compose.onNode(hasText("Schedule") and hasClickAction()).performScrollTo().performClick()
         check("app-schedule")
         compose.onNodeWithText("Cancel").performClick()

@@ -1,5 +1,8 @@
 package io.github.lachlanoc.antiscroll.ui
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,6 +14,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
@@ -24,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
@@ -32,8 +37,8 @@ import io.github.lachlanoc.antiscroll.R
 import io.github.lachlanoc.antiscroll.model.AntiScrollSettings
 import io.github.lachlanoc.antiscroll.model.AppRuleConfig
 import io.github.lachlanoc.antiscroll.model.ScheduleProfile
+import io.github.lachlanoc.antiscroll.model.SurfaceType
 import io.github.lachlanoc.antiscroll.model.TargetApp
-import io.github.lachlanoc.antiscroll.rules.isActiveAt
 import java.time.Instant
 import java.time.ZoneId
 
@@ -55,8 +60,11 @@ fun AppScreen(
     val nowMillis = rememberNowMillis(pauseState, currentTimeMillis)
     val isPausedDirectly = pauseState.isAppPausedDirectly(app, nowMillis)
     val now = Instant.ofEpochMilli(nowMillis).atZone(ZoneId.systemDefault())
-    val isOnSchedule = schedule.isActiveAt(now.dayOfWeek.value, now.hour * 60 + now.minute)
+    val isBlockingNow = settings.surfacesOnSchedule(config, now).isNotEmpty()
+    // With a single surface, the app's schedule is all there is to choose.
+    val surfacesHaveSchedules = app.surfaces.size > 1
     var pickingSchedule by rememberSaveable { mutableStateOf(false) }
+    var pickingScheduleFor by rememberSaveable { mutableStateOf<SurfaceType?>(null) }
 
     ScreenColumn(Modifier.testTag("app_page")) {
         when {
@@ -82,24 +90,33 @@ fun AppScreen(
                 ),
                 color = MaterialTheme.colorScheme.tertiary,
             )
-            !isOnSchedule -> SupportingText(stringResource(R.string.app_off_schedule_note))
+            config.blockedSurfaces.isNotEmpty() && !isBlockingNow -> SupportingText(stringResource(R.string.app_off_schedule_note))
         }
 
         GroupHeading(stringResource(R.string.app_block_heading))
         RowGroup {
             app.surfaces.forEach { surface ->
-                GroupSwitchRow(
-                    title = stringResource(surface.label),
-                    checked = surface in config.blockedSurfaces,
-                    onCheckedChange = { block ->
-                        onChange {
-                            it.copy(
-                                blockedSurfaces =
-                                    if (block) it.blockedSurfaces + surface else it.blockedSurfaces - surface,
-                            )
+                val isChosen = surface in config.blockedSurfaces
+                Column {
+                    GroupSwitchRow(
+                        title = stringResource(surface.label),
+                        checked = isChosen,
+                        onCheckedChange = { block ->
+                            onChange {
+                                it.copy(
+                                    blockedSurfaces =
+                                        if (block) it.blockedSurfaces + surface else it.blockedSurfaces - surface,
+                                )
+                            }
+                        },
+                    )
+                    if (surfacesHaveSchedules) {
+                        AnimatedVisibility(isChosen) {
+                            val own = settings.scheduleFor(config, surface)
+                            SurfaceScheduleRow(own, own.isActiveAt(now), onClick = { pickingScheduleFor = surface })
                         }
-                    },
-                )
+                    }
+                }
             }
         }
 
@@ -123,7 +140,11 @@ fun AppScreen(
             )
             NavigationRow(
                 title = stringResource(R.string.app_schedule),
-                supporting = schedule.name,
+                supporting = if (surfacesHaveSchedules) {
+                    stringResource(R.string.app_schedule_shared, schedule.name)
+                } else {
+                    schedule.name
+                },
                 onClick = { pickingSchedule = true },
             )
         }
@@ -142,49 +163,74 @@ fun AppScreen(
 
     if (pickingSchedule) {
         ScheduleDialog(
-            selected = schedule,
+            title = stringResource(R.string.app_schedule),
+            selectedId = schedule.id,
             schedules = settings.schedules,
-            onSelect = { id -> onChange { it.copy(scheduleId = id) } },
+            onSelect = { id -> if (id != null) onChange { it.copy(scheduleId = id) } },
             onManage = onManageSchedules,
             onDismiss = { pickingSchedule = false },
         )
     }
+    pickingScheduleFor?.let { surface ->
+        ScheduleDialog(
+            title = stringResource(R.string.surface_schedule_title, stringResource(surface.label)),
+            selectedId = config.surfaceScheduleIds[surface]?.let { settings.scheduleFor(config, surface).id },
+            schedules = settings.schedules,
+            sharedOption = stringResource(R.string.surface_schedule_shared, app.displayName) to schedule.name,
+            onSelect = { id -> onChange { it.withSurfaceSchedule(surface, id) } },
+            onManage = onManageSchedules,
+            onDismiss = { pickingScheduleFor = null },
+        )
+    }
 }
 
+/** Belongs to the switch right above it: when that surface is blocked. */
+@Composable
+private fun SurfaceScheduleRow(schedule: ScheduleProfile, isActive: Boolean, onClick: () -> Unit) = Row(
+    Modifier
+        .fillMaxWidth()
+        .background(MaterialTheme.colorScheme.surfaceContainer)
+        .clickable(role = Role.Button, onClickLabel = stringResource(R.string.surface_schedule_change), onClick = onClick)
+        .heightIn(min = 48.dp)
+        .padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    val colors = MaterialTheme.colorScheme
+    Text(
+        stringResource(if (isActive) R.string.surface_when else R.string.surface_when_not_now, schedule.name),
+        Modifier.weight(1f),
+        color = if (isActive) colors.primary else colors.onSurfaceVariant,
+        style = MaterialTheme.typography.bodyMedium,
+    )
+    Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, tint = colors.onSurfaceVariant)
+}
+
+/** [sharedOption] is a name and explanation for following the app's schedule, which is selected as null. */
 @Composable
 private fun ScheduleDialog(
-    selected: ScheduleProfile,
+    title: String,
+    selectedId: String?,
     schedules: List<ScheduleProfile>,
-    onSelect: (String) -> Unit,
+    onSelect: (String?) -> Unit,
     onManage: () -> Unit,
     onDismiss: () -> Unit,
+    sharedOption: Pair<String, String>? = null,
 ) = AlertDialog(
     onDismissRequest = onDismiss,
-    title = { Text(stringResource(R.string.app_schedule)) },
+    title = { Text(title) },
     text = {
         Column(Modifier.verticalScroll(rememberScrollState()).selectableGroup()) {
+            fun select(id: String?) {
+                onDismiss()
+                onSelect(id)
+            }
+            sharedOption?.let { (name, explanation) ->
+                ScheduleOption(name, listOf(explanation), isSelected = selectedId == null) { select(null) }
+            }
             schedules.forEach { schedule ->
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .selectable(selected = schedule.id == selected.id, role = Role.RadioButton) {
-                            onDismiss()
-                            onSelect(schedule.id)
-                        }
-                        .heightIn(min = 56.dp)
-                        .padding(vertical = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    RadioButton(selected = schedule.id == selected.id, onClick = null)
-                    Column {
-                        Text(
-                            schedule.name,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                        scheduleTimes(schedule).forEach { SupportingText(it) }
-                    }
+                ScheduleOption(schedule.name, scheduleTimes(schedule), isSelected = schedule.id == selectedId) {
+                    select(schedule.id)
                 }
             }
         }
@@ -194,3 +240,20 @@ private fun ScheduleDialog(
     },
     dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
 )
+
+@Composable
+private fun ScheduleOption(name: String, details: List<String>, isSelected: Boolean, onSelect: () -> Unit) = Row(
+    Modifier
+        .fillMaxWidth()
+        .selectable(selected = isSelected, role = Role.RadioButton, onClick = onSelect)
+        .heightIn(min = 56.dp)
+        .padding(vertical = 8.dp),
+    horizontalArrangement = Arrangement.spacedBy(16.dp),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    RadioButton(selected = isSelected, onClick = null)
+    Column {
+        Text(name, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+        details.forEach { SupportingText(it) }
+    }
+}
