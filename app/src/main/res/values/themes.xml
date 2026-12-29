@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.AntiScroll" parent="android:Theme.Material.NoActionBar" />
+    <!-- Only visible until Compose draws; DayNight avoids a flash of the wrong brightness. -->
+    <style name="Theme.AntiScroll" parent="android:Theme.DeviceDefault.DayNight">
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowActionBar">false</item>
+    </style>
 </resources>
