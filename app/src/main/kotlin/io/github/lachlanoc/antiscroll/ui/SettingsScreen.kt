@@ -99,6 +99,7 @@ private fun DebugCard(enabled: Boolean, snapshots: DebugSnapshotSource, onChange
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val json by snapshots.redactedJson.collectAsStateWithLifecycle()
+    val isCapturing by snapshots.isCapturing.collectAsStateWithLifecycle()
     val saver = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         val content = snapshots.redactedJson.value
         if (uri != null) {
@@ -125,6 +126,11 @@ private fun DebugCard(enabled: Boolean, snapshots: DebugSnapshotSource, onChange
         when {
             !enabled -> Unit
             !snapshots.isAvailable -> SupportingText(stringResource(R.string.debug_unavailable))
+            json == null && isCapturing -> {
+                Text(stringResource(R.string.debug_waiting))
+                SupportingText(stringResource(R.string.debug_waiting_body))
+                OutlinedButton(onClick = snapshots::discard) { Text(stringResource(R.string.cancel)) }
+            }
             json == null -> {
                 SupportingText(stringResource(R.string.debug_capture_body))
                 Button(onClick = snapshots::requestCapture) { Text(stringResource(R.string.debug_capture)) }

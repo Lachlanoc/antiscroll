@@ -77,6 +77,9 @@
     <string name="schedule_start_title">Start time</string>
     <string name="schedule_end_title">End time</string>
     <string name="schedule_overnight_hint">Runs overnight. The days are the ones it starts on.</string>
+    <string name="schedule_24_hours_hint">All day (24 hours), counted from the start time on each chosen day.</string>
+    <string name="schedule_all_day_tip">For all day, set the same start and end time.</string>
+    <string name="schedule_all_day">all day</string>
     <string name="schedule_add_window">Add another time</string>
     <string name="schedule_remove_window">Remove</string>
     <string name="schedule_delete">Delete schedule</string>
@@ -85,7 +88,6 @@
     <string name="schedule_error_name_blank">Enter a name.</string>
     <string name="schedule_error_name_taken">Another schedule already has this name.</string>
     <string name="schedule_error_no_days">Pick at least one day.</string>
-    <string name="schedule_error_same_time">Start and end must be different. For a whole day, use 00:00 to 23:59.</string>
 
     <!-- Anti-Scroll -->
     <string name="anti_scroll_intro">When you scroll on autopilot, AntiScroll shows a pause card. Turn it on for each app on the Apps screen. Watching a video without scrolling never triggers it.</string>
@@ -170,6 +172,8 @@
     <string name="debug_unavailable">Capturing isn\'t available in this build.</string>
     <string name="debug_capture">Start a capture</string>
     <string name="debug_capture_body">Then open the screen you want to report, and come back here to save it.</string>
+    <string name="debug_waiting">Waiting for a screen…</string>
+    <string name="debug_waiting_body">Open the screen you want to report, stay on it for a few seconds, then come back here. This stops by itself after a couple of minutes.</string>
     <string name="debug_ready">Capture ready. Check the file before you share it.</string>
     <string name="debug_save">Save to a file…</string>
     <string name="debug_discard">Discard</string>

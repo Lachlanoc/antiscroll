@@ -68,7 +68,7 @@ class SettingsChangesTest {
         assertThat(validateSchedule(night.copy(name = "work "), existing)).isEqualTo(ScheduleError.NAME_TAKEN)
         assertThat(validateSchedule(night.copy(name = "always on"), existing)).isEqualTo(ScheduleError.NAME_TAKEN)
         assertThat(validateSchedule(window(emptySet(), 0, 60), existing)).isEqualTo(ScheduleError.NO_DAYS)
-        assertThat(validateSchedule(window(setOf(1), 60, 60), existing)).isEqualTo(ScheduleError.SAME_TIME)
+        assertThat(validateSchedule(window(setOf(1), 0, 0), existing)).isNull() // a full 24 hours
     }
 
     @Test

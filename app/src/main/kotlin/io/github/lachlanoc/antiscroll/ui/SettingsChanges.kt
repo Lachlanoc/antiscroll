@@ -51,7 +51,10 @@ fun AntiScrollSettings.withoutSchedule(id: String): AntiScrollSettings {
 
 val TimeWindow.wrapsOvernight: Boolean get() = endMinuteOfDay < startMinuteOfDay
 
-enum class ScheduleError { NAME_BLANK, NAME_TAKEN, NO_DAYS, SAME_TIME }
+/** Equal times mean a full 24 hours from the start, as in `ScheduleEvaluator`. */
+val TimeWindow.lasts24Hours: Boolean get() = endMinuteOfDay == startMinuteOfDay
+
+enum class ScheduleError { NAME_BLANK, NAME_TAKEN, NO_DAYS }
 
 /** The first problem that stops [profile] from being saved among [existing], or null. */
 fun validateSchedule(profile: ScheduleProfile, existing: List<ScheduleProfile>): ScheduleError? = when {
@@ -60,6 +63,5 @@ fun validateSchedule(profile: ScheduleProfile, existing: List<ScheduleProfile>):
         it.id != profile.id && it.name.trim().equals(profile.name.trim(), ignoreCase = true)
     } -> ScheduleError.NAME_TAKEN
     profile.windows.isEmpty() || profile.windows.any { it.daysOfWeek.isEmpty() } -> ScheduleError.NO_DAYS
-    profile.windows.any { it.startMinuteOfDay == it.endMinuteOfDay } -> ScheduleError.SAME_TIME
     else -> null
 }

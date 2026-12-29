@@ -140,7 +140,10 @@ fun SettingSlider(
     }
 }
 
-/** A text setting with its own Save button, so that Strict Mode is not triggered by every letter. */
+/**
+ * A text setting with its own Save button, so that Strict Mode is not triggered by every letter.
+ * [resetKey] works as in [SettingSlider].
+ */
 @Composable
 fun SettingTextField(
     label: String,
@@ -148,8 +151,9 @@ fun SettingTextField(
     supporting: String,
     onSave: (String) -> Unit,
     placeholder: String? = null,
+    resetKey: Any = Unit,
 ) {
-    var draft by rememberSaveable(value) { mutableStateOf(value) }
+    var draft by rememberSaveable(value, resetKey) { mutableStateOf(value) }
     Column {
         OutlinedTextField(
             value = draft,

@@ -153,7 +153,6 @@ fun ScheduleEditorScreen(
                         ScheduleError.NAME_BLANK -> R.string.schedule_error_name_blank
                         ScheduleError.NAME_TAKEN -> R.string.schedule_error_name_taken
                         ScheduleError.NO_DAYS -> R.string.schedule_error_no_days
-                        ScheduleError.SAME_TIME -> R.string.schedule_error_same_time
                     },
                 ),
                 color = MaterialTheme.colorScheme.error,
@@ -221,7 +220,11 @@ private fun WindowCard(number: Int, window: TimeWindow, onChange: (TimeWindow) -
                 Text(stringResource(R.string.schedule_end, timeText(window.endMinuteOfDay)))
             }
         }
-        if (window.wrapsOvernight) SupportingText(stringResource(R.string.schedule_overnight_hint))
+        when {
+            window.lasts24Hours -> SupportingText(stringResource(R.string.schedule_24_hours_hint))
+            window.wrapsOvernight -> SupportingText(stringResource(R.string.schedule_overnight_hint))
+            else -> SupportingText(stringResource(R.string.schedule_all_day_tip))
+        }
     }
 
     if (pickingStart) {
@@ -284,11 +287,15 @@ private fun timeText(minuteOfDay: Int): String {
 }
 
 @Composable
-private fun timeRangeText(window: TimeWindow): String = stringResource(
-    if (window.wrapsOvernight) R.string.schedule_time_range_overnight else R.string.schedule_time_range,
-    timeText(window.startMinuteOfDay),
-    timeText(window.endMinuteOfDay),
-)
+private fun timeRangeText(window: TimeWindow): String {
+    if (window.lasts24Hours && window.startMinuteOfDay == 0) return stringResource(R.string.schedule_all_day)
+    val endsNextDay = window.wrapsOvernight || window.lasts24Hours
+    return stringResource(
+        if (endsNextDay) R.string.schedule_time_range_overnight else R.string.schedule_time_range,
+        timeText(window.startMinuteOfDay),
+        timeText(window.endMinuteOfDay),
+    )
+}
 
 /** Three numbers per window: start, end, and the days as bits. */
 internal val WindowsSaver = listSaver<List<TimeWindow>, Int>(
