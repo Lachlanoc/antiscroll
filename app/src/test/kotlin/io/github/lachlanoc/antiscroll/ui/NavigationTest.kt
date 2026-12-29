@@ -48,7 +48,9 @@ class NavigationTest {
 
     private fun launch(settings: AntiScrollSettings = AntiScrollSettings()) {
         val viewModel = MainViewModel(FakeSettingsRepository(settings), FakeStatsRepository())
-        compose.setContent { AntiScrollTheme { AntiScrollApp(viewModel, UnavailableDebugSnapshotSource) } }
+        compose.setContent {
+            AntiScrollTheme { AntiScrollApp(viewModel, UnavailableDebugSnapshotSource, welcomeNewUsers = false) }
+        }
     }
 
     /** A main tab, or a section in the list beside the open one. */

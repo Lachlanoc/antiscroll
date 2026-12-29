@@ -23,6 +23,23 @@
     <string name="title_new_schedule">New schedule</string>
     <string name="title_edit_schedule">Edit schedule</string>
 
+    <!-- First use -->
+    <string name="welcome_title">Block the feeds, keep the apps</string>
+    <string name="welcome_body">AntiScroll closes Reels, Shorts and other endless feeds. Your messages, searches and subscriptions keep working.</string>
+    <string name="welcome_offline">It has no internet access, so nothing about you can leave this phone.</string>
+    <string name="welcome_scope">It only reads the screen in apps you turn on.</string>
+    <string name="welcome_free">It is free and open source, with no ads or accounts.</string>
+    <string name="welcome_start">Get started</string>
+    <string name="welcome_skip">Skip setup</string>
+    <string name="welcome_continue">Continue</string>
+    <string name="welcome_later">Later</string>
+    <string name="welcome_finish">Finish</string>
+    <string name="welcome_progress">Step %1$d of %2$d</string>
+    <string name="welcome_apps_title">Which apps should it watch?</string>
+    <string name="welcome_apps_body">You can fine-tune each one afterwards.</string>
+    <string name="welcome_blocks">Blocks %1$s</string>
+    <string name="welcome_blocks_all">Blocks the whole app</string>
+
     <!-- Service status and setup -->
     <string name="status_off_title">AntiScroll isn\'t running</string>
     <string name="status_off_body">Nothing is blocked until you turn on its accessibility service.</string>
@@ -62,6 +79,9 @@
 
     <!-- Pauses -->
     <string name="pause_everything">Pause everything for</string>
+    <string name="pause_everything_description">Pause everything for %1$s</string>
+    <string name="pause_app_description">Pause %1$s for %2$s</string>
+    <string name="pause_edit_description">Edit pause lengths</string>
     <string name="pause_app_heading">Pause %1$s for</string>
     <string name="pause_time_left">%1$s left</string>
     <string name="pause_edit_durations">Edit</string>

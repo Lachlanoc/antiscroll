@@ -130,7 +130,12 @@ fun AppScreen(
 
         if (config.enabled && !pauseState.isPaused(app, nowMillis)) {
             GroupHeading(stringResource(R.string.pause_app_heading, app.displayName))
-            PauseButtons(presets, MaterialTheme.colorScheme.surfaceContainerHighest, onPause)
+            PauseButtons(
+                presets = presets,
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                onPause = onPause,
+                describe = { stringResource(R.string.pause_app_description, app.displayName, it) },
+            )
             PauseStreakNote(pauseState.effectiveStreak(nowMillis))
         }
     }

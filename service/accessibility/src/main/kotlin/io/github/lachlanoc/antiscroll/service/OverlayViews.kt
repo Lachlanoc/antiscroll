@@ -61,6 +61,7 @@ internal class OverlayViews(private val context: Context) {
         typeface = resources.getFont(R.font.red_hat_display)
         fontVariationSettings = "'wght' 700"
         breakStrategy = LineBreaker.BREAK_STRATEGY_BALANCED
+        isAccessibilityHeading = true
         setTextColor(context.getColor(R.color.overlay_text))
     }
 
@@ -198,6 +199,7 @@ internal class CountdownRingView(context: Context, private val totalSeconds: Int
 @SuppressLint("ViewConstructor") // Never inflated.
 internal class CardView(
     context: Context,
+    title: String,
     words: List<View>,
     private val ring: View?,
     buttons: List<View>,
@@ -219,6 +221,7 @@ internal class CardView(
         isFillViewport = true
         isVerticalScrollBarEnabled = false
         isClickable = true // Swallows touches, so nothing behind the card can be tapped.
+        accessibilityPaneTitle = title // Screen readers announce it when the card appears.
         addView(content)
         fadeIn()
     }

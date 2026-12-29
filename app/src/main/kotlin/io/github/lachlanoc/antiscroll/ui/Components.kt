@@ -201,6 +201,7 @@ fun SwitchRow(
     modifier: Modifier = Modifier,
     supporting: String? = null,
     contentPadding: PaddingValues = PaddingValues(),
+    icon: (@Composable () -> Unit)? = null,
 ) {
     Row(
         modifier = modifier
@@ -211,6 +212,7 @@ fun SwitchRow(
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (icon != null && !isLargeText()) icon()
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
             if (supporting != null) SupportingText(supporting)
@@ -221,14 +223,20 @@ fun SwitchRow(
 
 /** A [SwitchRow] for use in a [RowGroup]. */
 @Composable
-fun GroupSwitchRow(title: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit, supporting: String? = null) =
-    SwitchRow(
+fun GroupSwitchRow(
+    title: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    supporting: String? = null,
+    icon: (@Composable () -> Unit)? = null,
+) = SwitchRow(
         title,
         checked,
         onCheckedChange,
         Modifier.background(MaterialTheme.colorScheme.surfaceContainer),
         supporting,
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+        icon = icon,
     )
 
 /** The largest text on a page. Grows less than other text, so that long words still fit. */

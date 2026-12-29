@@ -1,5 +1,8 @@
 package io.github.lachlanoc.antiscroll.ui
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -174,6 +177,19 @@ private fun DayBar(
     modifier: Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
+    // A day without blocks still has a mark, but a gray one.
+    val barHeight by animateDpAsState(
+        ((CHART_HEIGHT - BAR_LABEL_HEIGHT) * fraction).coerceAtLeast(2.dp),
+        label = "bar height",
+    )
+    val barColor by animateColorAsState(
+        when {
+            day.blocks == 0 -> colors.outlineVariant
+            isShown -> colors.primary
+            else -> MutedBarColor
+        },
+        label = "bar color",
+    )
     val description = pluralStringResource(R.plurals.stats_bar_description, day.blocks, dayName(day), day.blocks)
     Column(
         modifier
@@ -196,16 +212,8 @@ private fun DayBar(
                         .padding(horizontal = 3.dp)
                         .widthIn(max = 28.dp)
                         .fillMaxWidth()
-                        // A day without blocks still has a mark, but a gray one.
-                        .height(((CHART_HEIGHT - BAR_LABEL_HEIGHT) * fraction).coerceAtLeast(2.dp))
-                        .background(
-                            when {
-                                day.blocks == 0 -> colors.outlineVariant
-                                isShown -> colors.primary
-                                else -> MutedBarColor
-                            },
-                            RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp),
-                        ),
+                        .height(barHeight)
+                        .background(barColor, RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp)),
                 )
             }
             HorizontalDivider()
@@ -269,6 +277,7 @@ private fun TimeByApp(apps: List<DailyAppStats>) = SectionCard {
 @Composable
 private fun Meter(fraction: Float, height: Dp = 8.dp) {
     val shape = RoundedCornerShape(height / 2)
+    val filled by animateFloatAsState(fraction.coerceIn(0f, 1f), label = "meter")
     Box(
         Modifier
             .fillMaxWidth()
@@ -277,10 +286,10 @@ private fun Meter(fraction: Float, height: Dp = 8.dp) {
             .background(MaterialTheme.colorScheme.surfaceContainerHighest)
             .clearAndSetSemantics {},
     ) {
-        if (fraction > 0f) {
+        if (filled > 0f) {
             Box(
                 Modifier
-                    .fillMaxWidth(fraction.coerceIn(0f, 1f))
+                    .fillMaxWidth(filled)
                     .height(height)
                     .background(MaterialTheme.colorScheme.primary, shape),
             )

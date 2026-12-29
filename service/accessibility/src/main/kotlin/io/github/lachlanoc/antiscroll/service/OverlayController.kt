@@ -116,7 +116,7 @@ internal class OverlayController(service: AccessibilityService) {
     /** Returns whether the card is now showing. */
     fun showBlockCard(app: TargetApp, message: String, onLeave: () -> Unit): Boolean {
         val leave = views.filledButton(leaveLabel(app), R.color.overlay_blue, R.color.overlay_on_blue, onLeave)
-        return showCard(CardView(context, words = listOf(views.headline(message)), ring = null, buttons = listOf(leave)))
+        return showCard(CardView(context, message, words = listOf(views.headline(message)), ring = null, buttons = listOf(leave)))
     }
 
     fun showPauseCard(
@@ -131,6 +131,7 @@ internal class OverlayController(service: AccessibilityService) {
         val ring = CountdownRingView(context, decision.countdownSeconds)
         val root = CardView(
             context,
+            title = decision.message,
             words = listOfNotNull(views.headline(decision.message), decision.recallPrompt?.let(views::note)),
             ring = ring,
             buttons = listOf(leaveButton, continueButton),

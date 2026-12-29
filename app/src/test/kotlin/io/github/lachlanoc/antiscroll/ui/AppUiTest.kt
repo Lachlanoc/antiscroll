@@ -80,7 +80,7 @@ class AppUiTest {
         repository = FakeSettingsRepository(settings)
         viewModel = MainViewModel(repository, FakeStatsRepository(stats))
         compose.setContent {
-            AntiScrollTheme { AntiScrollApp(viewModel, debugSnapshots) }
+            AntiScrollTheme { AntiScrollApp(viewModel, debugSnapshots, welcomeNewUsers = false) }
         }
     }
 

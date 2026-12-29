@@ -3,6 +3,7 @@ package io.github.lachlanoc.antiscroll.ui
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -45,8 +46,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
@@ -56,6 +59,7 @@ import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -94,13 +98,16 @@ private fun appOf(entry: NavBackStackEntry?): TargetApp? =
 
 private fun tabOf(route: String): Tab = Tab.entries.first { route.substringBefore('/') == it.route }
 
+private fun isTopLevel(route: String?) = route == Tab.HOME.route || route == Tab.STATS.route || route == SETTINGS_HOME
+
 private fun sectionOf(route: String): SettingsSection? = when (route) {
     NEW_SCHEDULE, EDIT_SCHEDULE -> SettingsSection.SCHEDULES
     else -> SettingsSection.entries.firstOrNull { it.route == route }
 }
 
+/** [welcomeNewUsers] is only turned off by tests that start with nothing set up. */
 @Composable
-fun AntiScrollApp(viewModel: MainViewModel, debugSnapshots: DebugSnapshotSource) {
+fun AntiScrollApp(viewModel: MainViewModel, debugSnapshots: DebugSnapshotSource, welcomeNewUsers: Boolean = true) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val pending by viewModel.pendingChange.collectAsStateWithLifecycle()
 
@@ -112,7 +119,22 @@ fun AntiScrollApp(viewModel: MainViewModel, debugSnapshots: DebugSnapshotSource)
         }
         // While the gate covers the app, hide what is underneath from screen readers too.
         Box(if (pending != null) Modifier.clearAndSetSemantics {} else Modifier) {
-            MainScaffold(viewModel, loaded, debugSnapshots)
+            val status by rememberDeviceStatus()
+            val appIcons by rememberAppIcons()
+            // Decided once: turning on an app is part of the welcome, not the end of it.
+            var isWelcoming by rememberSaveable { mutableStateOf(welcomeNewUsers && needsWelcome(loaded, status)) }
+            CompositionLocalProvider(LocalAppIcons provides appIcons) {
+                if (isWelcoming) {
+                    WelcomeFlow(
+                        settings = loaded,
+                        status = status,
+                        onSetEnabled = { app, on -> viewModel.change { it.withApp(app) { config -> config.copy(enabled = on) } } },
+                        onDone = { isWelcoming = false },
+                    )
+                } else {
+                    MainScaffold(viewModel, loaded, status, debugSnapshots)
+                }
+            }
         }
         pending?.let { change ->
             val focusManager = LocalFocusManager.current
@@ -131,15 +153,18 @@ fun AntiScrollApp(viewModel: MainViewModel, debugSnapshots: DebugSnapshotSource)
 }
 
 @Composable
-private fun MainScaffold(viewModel: MainViewModel, settings: AntiScrollSettings, debugSnapshots: DebugSnapshotSource) {
+private fun MainScaffold(
+    viewModel: MainViewModel,
+    settings: AntiScrollSettings,
+    status: DeviceStatus,
+    debugSnapshots: DebugSnapshotSource,
+) {
     val navController = rememberNavController()
     val entry = navController.currentBackStackEntryAsState().value
     val route = entry?.destination?.route ?: Tab.HOME.route
     val tab = tabOf(route)
     val section = sectionOf(route)
     val layout = rememberWindowLayout()
-    val status by rememberDeviceStatus()
-    val appIcons by rememberAppIcons()
     // The app shown beside the list until one is chosen. Fixed, so that switching apps on or off
     // does not change what is open.
     val defaultApp = rememberSaveable {
@@ -158,81 +183,79 @@ private fun MainScaffold(viewModel: MainViewModel, settings: AntiScrollSettings,
     }
 
     // On top of its list, a page needs a way back. Beside its list, only pages opened from it do.
-    val isTopLevel = route == Tab.HOME.route || route == Tab.STATS.route || route == SETTINGS_HOME
+    val isTopLevel = isTopLevel(route)
     val showBack = !isTopLevel && (!layout.hasTwoPanes || route == NEW_SCHEDULE || route == EDIT_SCHEDULE)
     val title = if (app != null) app.displayName else stringResource(titleOf(route, layout))
 
-    CompositionLocalProvider(LocalAppIcons provides appIcons) {
-        Row {
-            if (layout.useRail) {
-                NavigationRail(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
-                    Tab.entries.forEach { item ->
-                        NavigationRailItem(
-                            selected = item == tab,
-                            onClick = { navController.openTab(item, current = tab) },
-                            icon = { Icon(painterResource(item.icon), contentDescription = null) },
-                            label = { TabLabel(item, maxFontScale = 1.3f) },
-                        )
-                    }
+    Row {
+        if (layout.useRail) {
+            NavigationRail(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+                Tab.entries.forEach { item ->
+                    NavigationRailItem(
+                        selected = item == tab,
+                        onClick = { navController.openTab(item, current = tab) },
+                        icon = { Icon(painterResource(item.icon), contentDescription = null) },
+                        label = { TabLabel(item, maxFontScale = 1.3f) },
+                    )
                 }
             }
-            Row(
-                Modifier.weight(1f).then(
-                    // The rail already keeps clear of the system bars and cutouts on its side.
-                    if (layout.useRail) {
-                        Modifier.consumeWindowInsets(WindowInsets.safeDrawing.only(WindowInsetsSides.Start))
-                    } else {
-                        Modifier
-                    },
-                ),
-            ) {
-                if (layout.listPaneWidth != null && tab == Tab.HOME) {
-                    ListPane(stringResource(R.string.app_name), layout, Modifier.width(layout.listPaneWidth)) {
-                        Home(navController, viewModel, settings, status, selected = app)
-                    }
-                    Spacer(Modifier.width(layout.paneGap))
+        }
+        Row(
+            Modifier.weight(1f).then(
+                // The rail already keeps clear of the system bars and cutouts on its side.
+                if (layout.useRail) {
+                    Modifier.consumeWindowInsets(WindowInsets.safeDrawing.only(WindowInsetsSides.Start))
+                } else {
+                    Modifier
+                },
+            ),
+        ) {
+            if (layout.listPaneWidth != null && tab == Tab.HOME) {
+                ListPane(stringResource(R.string.app_name), layout, Modifier.width(layout.listPaneWidth)) {
+                    Home(navController, viewModel, settings, status, selected = app)
                 }
-                if (layout.listPaneWidth != null && tab == Tab.SETTINGS) {
-                    ListPane(stringResource(R.string.title_settings), layout, Modifier.width(layout.listPaneWidth)) {
-                        SettingsScreen(
-                            settings = settings,
-                            status = status,
-                            selected = section ?: DEFAULT_SECTION,
-                            onOpen = navController::openSectionBesideList,
-                        )
-                    }
-                    Spacer(Modifier.width(layout.paneGap))
+                Spacer(Modifier.width(layout.paneGap))
+            }
+            if (layout.listPaneWidth != null && tab == Tab.SETTINGS) {
+                ListPane(stringResource(R.string.title_settings), layout, Modifier.width(layout.listPaneWidth)) {
+                    SettingsScreen(
+                        settings = settings,
+                        status = status,
+                        selected = section ?: DEFAULT_SECTION,
+                        onOpen = navController::openSectionBesideList,
+                    )
                 }
-                Scaffold(
-                    modifier = Modifier.weight(1f),
-                    topBar = {
-                        PageTopBar(
-                            title,
-                            layout,
-                            onBack = navController::goBack.takeIf { showBack },
-                            icon = app?.let { { AppIcon(it, size = 32.dp) } },
-                            actions = { if (app != null) AppSwitch(app, settings, viewModel) },
-                        )
-                    },
-                    bottomBar = {
-                        if (!layout.useRail && isTopLevel) {
-                            NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
-                                Tab.entries.forEach { item ->
-                                    NavigationBarItem(
-                                        selected = item == tab,
-                                        onClick = { navController.openTab(item, current = tab) },
-                                        icon = { Icon(painterResource(item.icon), contentDescription = null) },
-                                        label = { TabLabel(item, maxFontScale = 1.6f) },
-                                    )
-                                }
+                Spacer(Modifier.width(layout.paneGap))
+            }
+            Scaffold(
+                modifier = Modifier.weight(1f),
+                topBar = {
+                    PageTopBar(
+                        title,
+                        layout,
+                        onBack = navController::goBack.takeIf { showBack },
+                        icon = app?.let { { AppIcon(it, size = 32.dp) } },
+                        actions = { if (app != null) AppSwitch(app, settings, viewModel) },
+                    )
+                },
+                bottomBar = {
+                    if (!layout.useRail && isTopLevel) {
+                        NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+                            Tab.entries.forEach { item ->
+                                NavigationBarItem(
+                                    selected = item == tab,
+                                    onClick = { navController.openTab(item, current = tab) },
+                                    icon = { Icon(painterResource(item.icon), contentDescription = null) },
+                                    label = { TabLabel(item, maxFontScale = 1.6f) },
+                                )
                             }
                         }
-                    },
-                    snackbarHost = { SnackbarHost(snackbar) },
-                ) { padding ->
-                    Box(Modifier.padding(padding).consumeWindowInsets(padding).imePadding()) {
-                        Screens(navController, viewModel, settings, status, layout, defaultApp, debugSnapshots)
                     }
+                },
+                snackbarHost = { SnackbarHost(snackbar) },
+            ) { padding ->
+                Box(Modifier.padding(padding).consumeWindowInsets(padding).imePadding()) {
+                    Screens(navController, viewModel, settings, status, layout, defaultApp, debugSnapshots)
                 }
             }
         }
@@ -276,7 +299,9 @@ private fun PageTopBar(
     title = {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             if (icon != null && !isLargeText()) icon()
-            LimitedFontScale(1.3f) { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            LimitedFontScale(1.3f) {
+                Text(title, Modifier.semantics { heading() }, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
         }
     },
     actions = actions,
@@ -389,8 +414,18 @@ private fun Screens(
     NavHost(
         navController,
         startDestination = Tab.HOME.route,
-        enterTransition = { fadeIn(tween(durationMillis = 180, delayMillis = 60)) },
+        // A page that covers its list slides in a little from the side that Back returns to.
+        enterTransition = {
+            val fade = fadeIn(tween(durationMillis = 180, delayMillis = 60))
+            if (layout.hasTwoPanes || isTopLevel(targetState.destination.route)) {
+                fade
+            } else {
+                fade + slideIntoContainer(SlideDirection.Start, tween(durationMillis = 240)) { it / 10 }
+            }
+        },
         exitTransition = { fadeOut(tween(durationMillis = 60)) },
+        popEnterTransition = { fadeIn(tween(durationMillis = 180, delayMillis = 60)) },
+        popExitTransition = { fadeOut(tween(durationMillis = 60)) },
     ) {
         composable(Tab.HOME.route) {
             if (layout.hasTwoPanes) {

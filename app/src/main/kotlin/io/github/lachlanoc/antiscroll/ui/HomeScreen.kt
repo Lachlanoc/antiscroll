@@ -33,8 +33,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.lachlanoc.antiscroll.R
@@ -155,7 +157,7 @@ private fun StatusPanel(
                 return@AnimatedContent
             }
             Column(Modifier.fillMaxWidth().padding(20.dp), Arrangement.spacedBy(6.dp)) {
-                Headline(headline(shown))
+                Headline(headline(shown), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                 Text(supportingText(shown, blocksToday), style = MaterialTheme.typography.bodyMedium)
                 when (shown) {
                     HomeStatus.NotRunning -> Button(
@@ -205,9 +207,18 @@ private fun PauseEverything(streak: Int, presets: List<Int>, onPause: (Int) -> U
             Modifier.weight(1f),
             style = MaterialTheme.typography.bodyMedium,
         )
-        TextButton(onClick = { editingPresets = true }) { Text(stringResource(R.string.pause_edit_durations)) }
+        val editDescription = stringResource(R.string.pause_edit_description)
+        TextButton(
+            onClick = { editingPresets = true },
+            modifier = Modifier.semantics { contentDescription = editDescription },
+        ) { Text(stringResource(R.string.pause_edit_durations)) }
     }
-    PauseButtons(presets, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.09f), onPause)
+    PauseButtons(
+        presets = presets,
+        containerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.09f),
+        onPause = onPause,
+        describe = { stringResource(R.string.pause_everything_description, it) },
+    )
     PauseStreakNote(streak)
     if (editingPresets) {
         PausePresetsDialog(presets, onSave = onChangePresets, onDismiss = { editingPresets = false })

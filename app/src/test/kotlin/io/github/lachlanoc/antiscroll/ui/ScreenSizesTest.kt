@@ -132,6 +132,22 @@ class ScreenSizesTest(private val name: String, qualifiers: String, fontScale: F
         assertWithMessage("problems on $name").that(problems).isEmpty()
     }
 
+    @Test
+    fun `the welcome fits`() {
+        val viewModel = MainViewModel(FakeSettingsRepository(), FakeStatsRepository())
+        compose.setContent {
+            AntiScrollTheme { AntiScrollApp(viewModel, UnavailableDebugSnapshotSource) }
+        }
+        check("welcome-1")
+        compose.onNodeWithText("Get started").performClick()
+        check("welcome-2")
+        compose.onNodeWithText("Continue").performClick()
+        check("welcome-3")
+        compose.onNodeWithText("Later").performClick()
+        check("welcome-4")
+        assertWithMessage("problems on $name").that(problems).isEmpty()
+    }
+
     private fun openTab(label: String) =
         compose.onNode(hasText(label) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)).performClick()
 
@@ -166,6 +182,7 @@ class ScreenSizesTest(private val name: String, qualifiers: String, fontScale: F
         if (label != null && (left < -1 || left + node.size.width > root.size.width + 1)) return "\"$label\" sticks out"
 
         val isTappable = SemanticsActions.OnClick in node.config && SemanticsProperties.Disabled !in node.config
+        if (isTappable && label.isNullOrBlank()) return "something tappable at ${node.boundsInRoot} has no name"
         val isWhollyVisible = node.boundsInRoot.height >= node.size.height - 1 && node.boundsInRoot.width >= node.size.width - 1
         if (isTappable && isWhollyVisible) {
             val density = node.layoutInfo.density.density
