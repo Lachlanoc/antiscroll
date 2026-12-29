@@ -8,7 +8,7 @@ import kotlin.math.abs
  * drops the session when the player is left.
  */
 internal class SingleItemSession(private val startedAtMillis: Long, private var player: ShortFormPlayer?) {
-    private var openedFromTab = false
+    private var openedByBrowsing = false
     private var firstItemKeys = emptySet<Int>()
     private var firstIndex: Int? = null
     private var scrolledBy = 0
@@ -16,18 +16,18 @@ internal class SingleItemSession(private val startedAtMillis: Long, private var 
     var isPastFirstItem = false
         private set
 
-    val allowsPlayback: Boolean get() = !openedFromTab && !isPastFirstItem
+    val allowsPlayback: Boolean get() = !openedByBrowsing && !isPastFirstItem
 
     init {
         player?.let(::onPlayer)
     }
 
-    /** Whether [next] cannot be the same visit: a Reel in a DM is never a continuation of the Reels tab. */
-    fun isReplacedBy(next: ShortFormPlayer): Boolean = openedFromTab && next.entry == PlayerEntry.DM
+    /** Whether [next] cannot be the same visit: a Reel in a DM is never a continuation of the Reels tab or feed. */
+    fun isReplacedBy(next: ShortFormPlayer): Boolean = openedByBrowsing && next.entry == PlayerEntry.DM
 
     fun onPlayer(next: ShortFormPlayer) {
         player = next
-        if (next.entry == PlayerEntry.TAB) openedFromTab = true
+        if (next.entry == PlayerEntry.TAB || next.entry == PlayerEntry.HOME_FEED) openedByBrowsing = true
         if (firstItemKeys.isEmpty()) {
             firstItemKeys = next.itemKeys
         } else if (next.itemKeys.isNotEmpty() && next.itemKeys.none { it in firstItemKeys }) {

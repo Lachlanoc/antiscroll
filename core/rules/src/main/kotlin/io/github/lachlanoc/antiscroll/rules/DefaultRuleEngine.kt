@@ -20,6 +20,7 @@ class DefaultRuleEngine : RuleEngine {
         var singleItem: SingleItemSession? = null
         val tikTokLink = TikTokLinkVisit()
         val loopGuard = LoopGuard()
+        val feedOrigin = FeedOrigin()
         val cadence = ScrollCadence()
     }
 
@@ -85,7 +86,11 @@ class DefaultRuleEngine : RuleEngine {
         val now = event.timestampMillis
         if (tree != null) {
             session.detected = SurfaceDetector.forApp(config.app)?.detect(tree)
-            session.singleItem = continueVisit(session.singleItem, session.detected?.player, now)
+            if (session.detected?.player == null) {
+                val isHomeScreen = SurfaceDetector.forApp(config.app)?.isHomeScreen(tree) == true
+                session.feedOrigin.onScreen(isHomeScreen, now)
+            }
+            session.singleItem = continueVisit(session, session.detected?.player, now)
         }
         val visit = session.singleItem
         val wasPastFirstItem = visit?.isPastFirstItem == true
@@ -118,12 +123,20 @@ class DefaultRuleEngine : RuleEngine {
         }
     }
 
-    private fun continueVisit(visit: SingleItemSession?, player: ShortFormPlayer?, now: Long): SingleItemSession? =
-        when {
+    private fun continueVisit(session: AppSession, player: ShortFormPlayer?, now: Long): SingleItemSession? {
+        val visit = session.singleItem
+        return when {
             player == null -> null
-            visit == null || visit.isReplacedBy(player) -> SingleItemSession(now, player)
+            visit == null || visit.isReplacedBy(player) -> startVisit(session.feedOrigin, player, now)
             else -> visit.apply { onPlayer(player) }
         }
+    }
+
+    private fun startVisit(feedOrigin: FeedOrigin, player: ShortFormPlayer, now: Long): SingleItemSession {
+        val isFromFeed = player.entry == PlayerEntry.OTHER && feedOrigin.isOriginAt(now)
+        if (!isFromFeed) feedOrigin.clear()
+        return SingleItemSession(now, if (isFromFeed) player.copy(entry = PlayerEntry.HOME_FEED) else player)
+    }
 
     private fun evaluateTikTok(
         session: AppSession,
