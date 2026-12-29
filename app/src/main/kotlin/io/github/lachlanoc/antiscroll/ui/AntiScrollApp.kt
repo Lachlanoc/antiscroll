@@ -6,9 +6,11 @@ import androidx.annotation.StringRes
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -35,6 +37,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -43,17 +46,21 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -63,6 +70,7 @@ import androidx.navigation.compose.rememberNavController
 import io.github.lachlanoc.antiscroll.DebugSnapshotSource
 import io.github.lachlanoc.antiscroll.R
 import io.github.lachlanoc.antiscroll.model.AntiScrollSettings
+import io.github.lachlanoc.antiscroll.model.TargetApp
 
 /** [route] is also what the tab opens: a page, or a graph of pages. */
 private enum class Tab(val route: String, @StringRes val label: Int, @DrawableRes val icon: Int) {
@@ -71,12 +79,18 @@ private enum class Tab(val route: String, @StringRes val label: Int, @DrawableRe
     SETTINGS("settings", R.string.title_settings, R.drawable.ic_settings),
 }
 
+private const val APP = "app"
+private const val APP_PAGE = "home/app/{$APP}"
+
 /** The list of sections. In two panes that list is always visible, so this shows the first section. */
 private const val SETTINGS_HOME = "settings/home"
 private const val NEW_SCHEDULE = "settings/schedule/new"
 private const val SCHEDULE_ID = "id"
 private const val EDIT_SCHEDULE = "settings/schedule/edit/{$SCHEDULE_ID}"
 private val DEFAULT_SECTION = SettingsSection.entries.first()
+
+private fun appOf(entry: NavBackStackEntry?): TargetApp? =
+    entry?.takeIf { it.destination.route == APP_PAGE }?.arguments?.getString(APP)?.let(TargetApp::valueOf)
 
 private fun tabOf(route: String): Tab = Tab.entries.first { route.substringBefore('/') == it.route }
 
@@ -119,12 +133,19 @@ fun AntiScrollApp(viewModel: MainViewModel, debugSnapshots: DebugSnapshotSource)
 @Composable
 private fun MainScaffold(viewModel: MainViewModel, settings: AntiScrollSettings, debugSnapshots: DebugSnapshotSource) {
     val navController = rememberNavController()
-    val route = navController.currentBackStackEntryAsState().value?.destination?.route ?: Tab.HOME.route
+    val entry = navController.currentBackStackEntryAsState().value
+    val route = entry?.destination?.route ?: Tab.HOME.route
     val tab = tabOf(route)
     val section = sectionOf(route)
     val layout = rememberWindowLayout()
     val status by rememberDeviceStatus()
     val appIcons by rememberAppIcons()
+    // The app shown beside the list until one is chosen. Fixed, so that switching apps on or off
+    // does not change what is open.
+    val defaultApp = rememberSaveable {
+        TargetApp.entries.firstOrNull { settings.configFor(it).enabled } ?: TargetApp.entries.first()
+    }
+    val app = appOf(entry) ?: defaultApp.takeIf { layout.hasTwoPanes && tab == Tab.HOME }
 
     val snackbar = remember { SnackbarHostState() }
     val saveFailed by viewModel.saveFailed.collectAsStateWithLifecycle()
@@ -138,15 +159,8 @@ private fun MainScaffold(viewModel: MainViewModel, settings: AntiScrollSettings,
 
     // On top of its list, a page needs a way back. Beside its list, only pages opened from it do.
     val isTopLevel = route == Tab.HOME.route || route == Tab.STATS.route || route == SETTINGS_HOME
-    val showBack = if (layout.hasTwoPanes) !isTopLevel && section?.route != route else !isTopLevel
-    val title = when {
-        route == NEW_SCHEDULE -> R.string.title_new_schedule
-        route == EDIT_SCHEDULE -> R.string.title_edit_schedule
-        section != null -> section.title
-        route == SETTINGS_HOME && layout.hasTwoPanes -> DEFAULT_SECTION.title
-        tab == Tab.HOME -> R.string.app_name
-        else -> tab.label
-    }
+    val showBack = !isTopLevel && (!layout.hasTwoPanes || route == NEW_SCHEDULE || route == EDIT_SCHEDULE)
+    val title = if (app != null) app.displayName else stringResource(titleOf(route, layout))
 
     CompositionLocalProvider(LocalAppIcons provides appIcons) {
         Row {
@@ -155,7 +169,7 @@ private fun MainScaffold(viewModel: MainViewModel, settings: AntiScrollSettings,
                     Tab.entries.forEach { item ->
                         NavigationRailItem(
                             selected = item == tab,
-                            onClick = { navController.openTab(item, reselected = item == tab) },
+                            onClick = { navController.openTab(item, current = tab) },
                             icon = { Icon(painterResource(item.icon), contentDescription = null) },
                             label = { TabLabel(item, maxFontScale = 1.3f) },
                         )
@@ -172,6 +186,12 @@ private fun MainScaffold(viewModel: MainViewModel, settings: AntiScrollSettings,
                     },
                 ),
             ) {
+                if (layout.listPaneWidth != null && tab == Tab.HOME) {
+                    ListPane(stringResource(R.string.app_name), layout, Modifier.width(layout.listPaneWidth)) {
+                        Home(navController, viewModel, settings, status, selected = app)
+                    }
+                    Spacer(Modifier.width(layout.paneGap))
+                }
                 if (layout.listPaneWidth != null && tab == Tab.SETTINGS) {
                     ListPane(stringResource(R.string.title_settings), layout, Modifier.width(layout.listPaneWidth)) {
                         SettingsScreen(
@@ -186,7 +206,13 @@ private fun MainScaffold(viewModel: MainViewModel, settings: AntiScrollSettings,
                 Scaffold(
                     modifier = Modifier.weight(1f),
                     topBar = {
-                        PageTopBar(stringResource(title), layout, onBack = navController::goBack.takeIf { showBack })
+                        PageTopBar(
+                            title,
+                            layout,
+                            onBack = navController::goBack.takeIf { showBack },
+                            icon = app?.let { { AppIcon(it, size = 32.dp) } },
+                            actions = { if (app != null) AppSwitch(app, settings, viewModel) },
+                        )
                     },
                     bottomBar = {
                         if (!layout.useRail && isTopLevel) {
@@ -194,7 +220,7 @@ private fun MainScaffold(viewModel: MainViewModel, settings: AntiScrollSettings,
                                 Tab.entries.forEach { item ->
                                     NavigationBarItem(
                                         selected = item == tab,
-                                        onClick = { navController.openTab(item, reselected = item == tab) },
+                                        onClick = { navController.openTab(item, current = tab) },
                                         icon = { Icon(painterResource(item.icon), contentDescription = null) },
                                         label = { TabLabel(item, maxFontScale = 1.6f) },
                                     )
@@ -205,13 +231,33 @@ private fun MainScaffold(viewModel: MainViewModel, settings: AntiScrollSettings,
                     snackbarHost = { SnackbarHost(snackbar) },
                 ) { padding ->
                     Box(Modifier.padding(padding).consumeWindowInsets(padding).imePadding()) {
-                        Screens(navController, viewModel, settings, status, layout, debugSnapshots)
+                        Screens(navController, viewModel, settings, status, layout, defaultApp, debugSnapshots)
                     }
                 }
             }
         }
     }
 }
+
+@StringRes
+private fun titleOf(route: String, layout: WindowLayout): Int {
+    val section = sectionOf(route)
+    return when {
+        route == NEW_SCHEDULE -> R.string.title_new_schedule
+        route == EDIT_SCHEDULE -> R.string.title_edit_schedule
+        section != null -> section.title
+        route == SETTINGS_HOME && layout.hasTwoPanes -> DEFAULT_SECTION.title
+        route == Tab.HOME.route -> R.string.app_name
+        else -> tabOf(route).label
+    }
+}
+
+@Composable
+private fun AppSwitch(app: TargetApp, settings: AntiScrollSettings, viewModel: MainViewModel) = Switch(
+    checked = settings.configFor(app).enabled,
+    onCheckedChange = { enabled -> viewModel.change { it.withApp(app) { config -> config.copy(enabled = enabled) } } },
+    modifier = Modifier.padding(end = 12.dp).testTag("app_switch").semantics { contentDescription = app.displayName },
+)
 
 @Composable
 private fun TabLabel(tab: Tab, maxFontScale: Float) =
@@ -224,8 +270,16 @@ private fun PageTopBar(
     layout: WindowLayout,
     windowInsets: WindowInsets = TopAppBarDefaults.windowInsets,
     onBack: (() -> Unit)? = null,
+    icon: (@Composable () -> Unit)? = null,
+    actions: @Composable RowScope.() -> Unit = {},
 ) = TopAppBar(
-    title = { LimitedFontScale(1.3f) { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) } },
+    title = {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (icon != null && !isLargeText()) icon()
+            LimitedFontScale(1.3f) { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+        }
+    },
+    actions = actions,
     navigationIcon = {
         if (onBack != null) {
             IconButton(onClick = onBack) {
@@ -246,6 +300,33 @@ private fun ListPane(title: String, layout: WindowLayout, modifier: Modifier, co
     }
 }
 
+/** The list of apps: a page of its own, or the pane beside [selected]. */
+@Composable
+private fun Home(
+    navController: NavHostController,
+    viewModel: MainViewModel,
+    settings: AntiScrollSettings,
+    status: DeviceStatus,
+    selected: TargetApp?,
+) {
+    val blocksToday by viewModel.blocksToday.collectAsStateWithLifecycle()
+    HomeScreen(
+        settings = settings,
+        status = status,
+        blocksToday = blocksToday,
+        currentTimeMillis = viewModel::currentTimeMillis,
+        selected = selected,
+        onOpenApp = navController::openApp,
+        onChangeApp = { app, change -> viewModel.change { it.withApp(app, change) } },
+        onPause = viewModel::pauseGlobal,
+        onResume = viewModel::resumeGlobal,
+        onChangePausePresets = { presets ->
+            viewModel.change { it.copy(pauseConfig = it.pauseConfig.copy(presetMinutes = presets)) }
+        },
+        onOpenSetup = { navController.open(SettingsSection.SETUP.route) },
+    )
+}
+
 @Composable
 private fun Screens(
     navController: NavHostController,
@@ -253,6 +334,7 @@ private fun Screens(
     settings: AntiScrollSettings,
     status: DeviceStatus,
     layout: WindowLayout,
+    defaultApp: TargetApp,
     debugSnapshots: DebugSnapshotSource,
 ) {
     val rejectedChanges by viewModel.rejectedChanges.collectAsStateWithLifecycle()
@@ -269,6 +351,17 @@ private fun Screens(
             onClose = navController::goBack,
         )
     }
+
+    @Composable
+    fun AppPage(app: TargetApp) = AppScreen(
+        app = app,
+        settings = settings,
+        currentTimeMillis = viewModel::currentTimeMillis,
+        onChange = { change -> viewModel.change { it.withApp(app, change) } },
+        onPause = { minutes -> viewModel.pauseApp(app, minutes) },
+        onResume = { viewModel.resumeApp(app) },
+        onManageSchedules = { navController.open(SettingsSection.SCHEDULES.route) },
+    )
 
     @Composable
     fun Section(section: SettingsSection) = when (section) {
@@ -298,22 +391,13 @@ private fun Screens(
         exitTransition = { fadeOut(tween(durationMillis = 60)) },
     ) {
         composable(Tab.HOME.route) {
-            DashboardScreen(
-                settings = settings,
-                status = status,
-                nowMillisProvider = viewModel::currentTimeMillis,
-                onChangeApp = { app, change -> viewModel.change { it.withApp(app, change) } },
-                onPauseGlobal = viewModel::pauseGlobal,
-                onResumeGlobal = viewModel::resumeGlobal,
-                onPauseApp = viewModel::pauseApp,
-                onResumeApp = viewModel::resumeApp,
-                onChangePausePresets = { presets ->
-                    viewModel.change { it.copy(pauseConfig = it.pauseConfig.copy(presetMinutes = presets)) }
-                },
-                onOpenSetup = { navController.open(SettingsSection.SETUP.route) },
-                onManageSchedules = { navController.open(SettingsSection.SCHEDULES.route) },
-            )
+            if (layout.hasTwoPanes) {
+                AppPage(defaultApp)
+            } else {
+                Home(navController, viewModel, settings, status, selected = null)
+            }
         }
+        composable(APP_PAGE) { entry -> appOf(entry)?.let { AppPage(it) } }
         composable(Tab.STATS.route) {
             val range by viewModel.statsRange.collectAsStateWithLifecycle()
             val stats by viewModel.stats.collectAsStateWithLifecycle()
@@ -360,11 +444,30 @@ private fun NavHostController.openSectionBesideList(section: SettingsSection) {
     }
 }
 
-/** Restores the page last open in that tab. Tapping the current tab returns to its first page. */
-private fun NavHostController.openTab(tab: Tab, reselected: Boolean) = navigate(tab.route) {
-    popUpTo(graph.findStartDestination().id) { saveState = !reselected }
+/** Replaces the open app, if another is open beside the list. */
+private fun NavHostController.openApp(app: TargetApp) = navigate(APP_PAGE.replace("{$APP}", app.name)) {
+    popUpTo(Tab.HOME.route)
     launchSingleTop = true
-    restoreState = !reselected
+}
+
+/** Restores the page last open in that tab. Tapping the current tab returns to its first page. */
+private fun NavHostController.openTab(tab: Tab, current: Tab) {
+    if (tab == current) {
+        navigate(tab.route) {
+            popUpTo(Tab.HOME.route)
+            launchSingleTop = true
+        }
+        return
+    }
+    // Close the current tab first. A link on Home opens Settings on top of Home's own pages, which
+    // would otherwise be saved together with them and come back when Home is tapped.
+    if (current != Tab.HOME) popBackStack(current.route, inclusive = true, saveState = true)
+    if (tab == Tab.HOME && currentDestination?.route != Tab.HOME.route) return
+    navigate(tab.route) {
+        popUpTo(Tab.HOME.route) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
 }
 
 /** Never removes the start screen, e.g. on a double tap. */

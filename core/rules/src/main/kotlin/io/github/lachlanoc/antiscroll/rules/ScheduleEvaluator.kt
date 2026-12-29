@@ -3,6 +3,10 @@ package io.github.lachlanoc.antiscroll.rules
 import io.github.lachlanoc.antiscroll.model.ScheduleProfile
 import io.github.lachlanoc.antiscroll.model.TimeWindow
 
+/** For the UI, so that it agrees with the engine. [dayOfWeek] is ISO-8601 (1 = Monday). */
+fun ScheduleProfile.isActiveAt(dayOfWeek: Int, minuteOfDay: Int): Boolean =
+    ScheduleEvaluator.isActive(this, dayOfWeek, minuteOfDay)
+
 /** Evaluates schedules (SPEC section 6). Days are ISO-8601 (1 = Monday), minutes are 0..1439. */
 internal object ScheduleEvaluator {
     const val DAYS_PER_WEEK = 7

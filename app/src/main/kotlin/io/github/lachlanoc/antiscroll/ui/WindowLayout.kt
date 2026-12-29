@@ -25,7 +25,7 @@ data class WindowLayout(
 }
 
 val RAIL_WIDTH = 80.dp
-private val MIN_LIST_WIDTH = 240.dp
+private val MIN_LIST_WIDTH = 272.dp
 private val MAX_LIST_WIDTH = 360.dp
 private val MIN_DETAIL_WIDTH = 320.dp
 

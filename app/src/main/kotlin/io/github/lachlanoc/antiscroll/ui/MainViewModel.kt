@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -80,6 +81,12 @@ class MainViewModel(
             flow { emitAll(statsRepository.observeStatsSince(range.startMillis(now()))) }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** How often feeds were blocked today. Null until loaded. Works out "today" again like [stats]. */
+    val blocksToday: StateFlow<Int?> =
+        flow { emitAll(statsRepository.observeStatsSince(StatsRange.TODAY.startMillis(now()))) }
+            .map { stats -> stats.sumOf { it.blocksCount } }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /**
      * The only way the UI changes settings. Saves right away, or opens the friction gate if Strict

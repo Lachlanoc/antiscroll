@@ -15,6 +15,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -62,7 +63,7 @@ class NavigationTest {
         compose.waitForIdle()
     }
 
-    private fun assertOnHome() = compose.onNodeWithText("Pause restrictions").assertExists()
+    private fun assertOnHome() = compose.onNodeWithTag("home_status").assertExists()
 
     @Test
     fun `on a phone each section replaces the list and Back returns to it`() {
@@ -144,6 +145,53 @@ class NavigationTest {
 
         tab("Settings").performClick()
         tab("Schedules").assertIsSelected()
+    }
+
+    @Test
+    fun `on a phone an app's page covers Home`() {
+        launch()
+        row("Facebook").performScrollTo().performClick()
+        compose.onNodeWithTag("app_page").assertExists()
+        compose.onNodeWithTag("home_status").assertDoesNotExist()
+        pressBack()
+        assertOnHome()
+        compose.onNodeWithTag("app_page").assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = TABLET)
+    fun `on a tablet the apps stay beside the open one`() {
+        launch(AntiScrollSettings().withApp(TargetApp.TIKTOK) { it.copy(enabled = true) })
+        tab("TikTok").assertIsSelected() // The first app that is on.
+        compose.onNode(hasText("Whole app") and hasAnyAncestor(hasTestTag("app_page"))).assertIsDisplayed()
+
+        row("LinkedIn").performClick()
+        tab("LinkedIn").assertIsSelected()
+        compose.onNode(hasText("Home feed") and hasAnyAncestor(hasTestTag("app_page"))).assertIsDisplayed()
+        compose.onNodeWithContentDescription("Back").assertDoesNotExist()
+        assertOnHome()
+    }
+
+    @Test
+    @Config(qualifiers = TABLET)
+    fun `tapping Home after a link from Home shows Home again`() {
+        launch()
+        row("LinkedIn").performClick()
+        compose.onNodeWithText("Set up").performClick()
+        tab("Setup guide").assertIsSelected()
+        tab("Home").performClick()
+        assertOnHome()
+        tab("LinkedIn").assertIsSelected()
+
+        // Also by way of another tab.
+        compose.onNodeWithText("Set up").performClick()
+        tab("Stats").performClick()
+        tab("Home").performClick()
+        assertOnHome()
+        tab("LinkedIn").assertIsSelected()
+
+        tab("Settings").performClick()
+        tab("Setup guide").assertIsSelected()
     }
 
     @Test

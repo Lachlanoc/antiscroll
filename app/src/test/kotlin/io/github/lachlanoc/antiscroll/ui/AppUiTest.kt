@@ -1,15 +1,11 @@
 package io.github.lachlanoc.antiscroll.ui
 
-import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.Application
 import android.content.ClipData
 import android.content.ClipboardManager
-import android.content.pm.ResolveInfo
-import android.content.pm.ServiceInfo
 import android.provider.Settings
 import android.view.View
 import android.view.ViewGroup
-import android.view.accessibility.AccessibilityManager
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
@@ -30,6 +26,7 @@ import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -43,13 +40,12 @@ import io.github.lachlanoc.antiscroll.UnavailableDebugSnapshotSource
 import io.github.lachlanoc.antiscroll.model.AntiScrollSettings
 import io.github.lachlanoc.antiscroll.model.DailyAppStats
 import io.github.lachlanoc.antiscroll.model.FrictionMode
-import io.github.lachlanoc.antiscroll.model.PauseState
 import io.github.lachlanoc.antiscroll.model.ScheduleProfile
 import io.github.lachlanoc.antiscroll.model.StrictModeConfig
 import io.github.lachlanoc.antiscroll.model.SurfaceType
 import io.github.lachlanoc.antiscroll.model.TargetApp
 import io.github.lachlanoc.antiscroll.model.TimeWindow
-import io.github.lachlanoc.antiscroll.service.AntiScrollAccessibilityService
+import java.time.LocalDate
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
@@ -102,9 +98,13 @@ class AppUiTest {
         hasContentDescription(app.displayName) and isToggleable() and hasAnyAncestor(hasTestTag("app_${app.name}")),
     )
 
-    private fun expandApp(app: TargetApp) = compose.onNode(
+    private fun openApp(app: TargetApp) = compose.onNode(
         hasText(app.displayName) and hasAnyAncestor(hasTestTag("app_${app.name}")),
     ).performScrollTo().performClick()
+
+    private fun goBack() = compose.onNodeWithContentDescription("Back").performClick()
+
+    private fun onAppPage(text: String) = compose.onNode(hasText(text) and hasAnyAncestor(hasTestTag("app_page")))
 
     private fun passSeconds(seconds: Int) {
         compose.mainClock.advanceTimeBy(seconds * 1_000L + 100) // the extra lets the last tick be drawn
@@ -118,34 +118,72 @@ class AppUiTest {
     }
 
     @Test
-    fun `apps expand and collapse independently of their on-off switch and save changes`() {
+    fun `an app's page opens without switching the app on, and saves changes`() {
         launch()
-        // Cards start collapsed; toggling on does not expand them.
         switchFor(TargetApp.INSTAGRAM).performScrollTo().performClick()
         switchFor(TargetApp.INSTAGRAM).assertIsOn()
-        compose.onNodeWithText("Home feed").assertDoesNotExist()
+        compose.onNodeWithTag("app_page").assertDoesNotExist()
 
-        // Clicking the app row expands it without changing its on/off state.
-        expandApp(TargetApp.INSTAGRAM)
-        switchFor(TargetApp.INSTAGRAM).assertIsOn()
-        compose.onNodeWithText("Home feed").performScrollTo().performClick()
-        compose.onNodeWithText("Explore").performClick()
-        compose.onNodeWithText("Allow one video from a DM or link").performScrollTo().performClick()
+        openApp(TargetApp.INSTAGRAM)
+        onAppPage("Home feed").performScrollTo().assertIsOff().performClick()
+        onAppPage("Explore").assertIsOn().performClick()
+        onAppPage("Allow one video from a DM or link").performScrollTo().performClick()
 
         val config = repository.current.configFor(TargetApp.INSTAGRAM)
         assertThat(config.enabled).isTrue()
         assertThat(config.blockedSurfaces).containsExactly(SurfaceType.REELS, SurfaceType.HOME_FEED)
         assertThat(config.allowSingleItemFromDmOrLink).isFalse()
+        goBack()
 
-        // Clicking the app row again collapses it while leaving it enabled.
-        expandApp(TargetApp.INSTAGRAM)
-        compose.onNodeWithText("Home feed").assertDoesNotExist()
-        switchFor(TargetApp.INSTAGRAM).assertIsOn()
+        // Opening the page of an app that is off leaves it off.
+        openApp(TargetApp.YOUTUBE)
+        onAppPage("YouTube is off. What you choose here applies once you turn it on.").assertIsDisplayed()
+        onAppPage("Shorts").assertIsOn()
+        compose.onNodeWithTag("app_switch").assertIsOff().performClick()
+        assertThat(repository.current.configFor(TargetApp.YOUTUBE).enabled).isTrue()
+        goBack()
+        switchFor(TargetApp.YOUTUBE).assertIsOn()
+    }
 
-        // Expanding a disabled app works without turning it on.
-        expandApp(TargetApp.YOUTUBE)
-        switchFor(TargetApp.YOUTUBE).assertIsOff()
-        compose.onNodeWithText("Shorts").performScrollTo().assertIsDisplayed()
+    @Test
+    fun `an app's page only says Blocked while it is`() {
+        val notToday = ScheduleProfile(
+            "later",
+            "Later",
+            windows = listOf(TimeWindow(setOf(LocalDate.now().plusDays(3).dayOfWeek.value), 540, 1020)),
+        )
+        launch(
+            AntiScrollSettings()
+                .withApp(TargetApp.TIKTOK) { it.copy(enabled = true) }
+                .withSchedule(notToday)
+                .withApp(TargetApp.YOUTUBE) { it.copy(enabled = true, scheduleId = "later") },
+        )
+        openApp(TargetApp.TIKTOK)
+        onAppPage("Blocked").assertExists()
+        onAppPage("3 min").performScrollTo().performClick()
+        onAppPage("Paused").assertExists()
+        onAppPage("Blocked").assertDoesNotExist()
+        goBack()
+
+        openApp(TargetApp.YOUTUBE)
+        onAppPage("Outside its schedule right now, so nothing is blocked.").assertExists()
+        onAppPage("Blocked").assertDoesNotExist()
+    }
+
+    @Test
+    fun `an app's schedule is picked on its page`() {
+        launch(
+            AntiScrollSettings()
+                .withSchedule(ScheduleProfile("night", "Night", windows = listOf(TimeWindow(setOf(7), 1320, 420)))),
+        )
+        openApp(TargetApp.INSTAGRAM)
+        onAppPage("Schedule").performScrollTo().performClick()
+        compose.onNode(hasText("Night") and hasAnyAncestor(isDialog())).performClick()
+        assertThat(repository.current.configFor(TargetApp.INSTAGRAM).scheduleId).isEqualTo("night")
+
+        onAppPage("Night").performScrollTo().performClick()
+        compose.onNodeWithText("Manage schedules…").performClick()
+        compose.onNodeWithText("New schedule").assertIsDisplayed()
     }
 
     @Test
@@ -386,19 +424,7 @@ class AppUiTest {
         launch()
         compose.onNodeWithText("AntiScroll isn't running").assertExists()
 
-        val info = AccessibilityServiceInfo()
-        val resolved = ResolveInfo().apply {
-            serviceInfo = ServiceInfo().apply {
-                packageName = compose.activity.packageName
-                name = AntiScrollAccessibilityService::class.java.name
-            }
-        }
-        AccessibilityServiceInfo::class.java.getDeclaredField("mResolveInfo")
-            .apply { isAccessible = true }
-            .set(info, resolved)
-        shadowOf(compose.activity.getSystemService(AccessibilityManager::class.java))
-            .setEnabledAccessibilityServiceList(listOf(info))
-
+        setServiceRunning(compose.activity)
         passSeconds(1)
         compose.onNodeWithText("AntiScroll isn't running").assertDoesNotExist()
         // The battery reminder takes over until Battery is set to Unrestricted.
@@ -414,30 +440,39 @@ class AppUiTest {
                 .withApp(TargetApp.TIKTOK) { it.copy(enabled = true) },
         )
 
-        // Default 1, 3, 5 min presets are shown on the global pause card.
+        setServiceRunning(compose.activity)
+        passSeconds(1)
+
+        // Default 1, 3, 5 min presets are shown at the top.
+        compose.onNodeWithText("Blocking feeds in 2 apps").assertIsDisplayed()
         compose.onNodeWithText("1 min").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("3 min").assertIsDisplayed()
         compose.onNodeWithText("5 min").assertIsDisplayed()
 
         // Edit presets to 2, 4, 8.
         compose.onNodeWithText("Edit").performScrollTo().performClick()
-        compose.onNode(hasText("Min #1") and hasSetTextAction()).performTextReplacement("2")
-        compose.onNode(hasText("Min #2") and hasSetTextAction()).performTextReplacement("4")
-        compose.onNode(hasText("Min #3") and hasSetTextAction()).performTextReplacement("8")
-        compose.onNode(hasText("Save") and hasAnyAncestor(hasTestTag("global_pause_card"))).performClick()
+        listOf(2, 4, 8).forEachIndexed { index, minutes ->
+            compose.onNodeWithContentDescription("Button ${index + 1}")
+                .performSemanticsAction(SemanticsActions.SetProgress) { it(minutes.toFloat()) }
+        }
+        compose.onNodeWithText("Save").performClick()
         assertThat(repository.current.pauseConfig.presetMinutes).containsExactly(2, 4, 8).inOrder()
         compose.onNodeWithText("2 min").performScrollTo().assertIsDisplayed()
 
-        // Pause #1: expand Instagram, pause 2m, then resume.
-        expandApp(TargetApp.INSTAGRAM)
-        compose.onNode(hasText("2m") and hasAnyAncestor(hasTestTag("app_INSTAGRAM"))).performScrollTo().performClick()
+        // Pause #1: only Instagram, for 2 minutes, then resume.
+        openApp(TargetApp.INSTAGRAM)
+        onAppPage("2 min").performScrollTo().performClick()
         assertThat(repository.current.pauseState.isAppPausedDirectly(TargetApp.INSTAGRAM, now)).isTrue()
-        compose.onNode(hasText("Resume") and hasAnyAncestor(hasTestTag("app_INSTAGRAM"))).performScrollTo().performClick()
+        onAppPage("Instagram is paused").assertIsDisplayed()
+        onAppPage("Resume").performScrollTo().performClick()
         assertThat(repository.current.pauseState.isAppPausedDirectly(TargetApp.INSTAGRAM, now)).isFalse()
+        goBack()
 
-        // Pause #2: global 4 min, then resume.
+        // Pause #2: everything for 4 minutes, then resume.
+        compose.onNodeWithText("1 quick pause left before an extra check.").assertExists()
         compose.onNodeWithText("4 min").performScrollTo().performClick()
         assertThat(repository.current.pauseState.isGloballyPaused(now)).isTrue()
+        compose.onNodeWithText("Everything is paused").assertIsDisplayed()
         compose.onNodeWithText("Resume now").performScrollTo().performClick()
         assertThat(repository.current.pauseState.isGloballyPaused(now)).isFalse()
 

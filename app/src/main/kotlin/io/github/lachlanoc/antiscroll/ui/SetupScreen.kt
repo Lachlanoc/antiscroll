@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Button
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -19,31 +17,12 @@ import androidx.compose.ui.unit.dp
 import io.github.lachlanoc.antiscroll.R
 
 @Composable
-fun ServiceStatusBanner(status: DeviceStatus, onOpenSetup: () -> Unit) {
-    when {
-        !status.serviceRunning -> SectionCard(
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.errorContainer,
-                contentColor = MaterialTheme.colorScheme.onErrorContainer,
-            ),
-        ) {
-            CardTitle(stringResource(R.string.status_off_title))
-            Text(stringResource(R.string.status_off_body))
-            Button(onClick = onOpenSetup) { Text(stringResource(R.string.status_off_action)) }
-        }
-
-        !status.batteryUnrestricted -> SectionCard {
-            CardTitle(stringResource(R.string.status_battery_title))
-            SupportingText(stringResource(R.string.status_battery_body))
-            FilledTonalButton(onClick = onOpenSetup) { Text(stringResource(R.string.status_battery_action)) }
-        }
-
-        else -> Text(
-            stringResource(R.string.status_on),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
-        )
-    }
+fun BatteryReminder(onOpenSetup: () -> Unit) = RowGroup {
+    NavigationRow(
+        title = stringResource(R.string.status_battery_title),
+        supporting = stringResource(R.string.status_battery_body),
+        onClick = onOpenSetup,
+    )
 }
 
 @Composable

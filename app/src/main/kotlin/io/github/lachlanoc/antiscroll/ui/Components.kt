@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -47,6 +48,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.text.KeyboardOptions
@@ -55,9 +57,9 @@ import kotlin.math.roundToInt
 
 /** A scrolling page whose content stays readable on tablets. */
 @Composable
-fun ScreenColumn(content: @Composable ColumnScope.() -> Unit) {
+fun ScreenColumn(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+        modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Column(
@@ -125,8 +127,8 @@ fun RowGroup(modifier: Modifier = Modifier, content: @Composable ColumnScope.() 
 fun NavigationRow(
     title: String,
     supporting: String,
-    @DrawableRes icon: Int,
     onClick: () -> Unit,
+    @DrawableRes icon: Int? = null,
     selected: Boolean? = null,
     needsAttention: Boolean = false,
 ) {
@@ -147,7 +149,7 @@ fun NavigationRow(
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(painterResource(icon), contentDescription = null, tint = colors.onSurfaceVariant)
+        if (icon != null) Icon(painterResource(icon), contentDescription = null, tint = colors.onSurfaceVariant)
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
             Text(
@@ -174,11 +176,14 @@ fun SwitchRow(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     supporting: String? = null,
+    contentPadding: PaddingValues = PaddingValues(),
 ) {
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange),
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
+            .heightIn(min = 48.dp)
+            .padding(contentPadding),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -188,6 +193,28 @@ fun SwitchRow(
         }
         Switch(checked = checked, onCheckedChange = null)
     }
+}
+
+/** A [SwitchRow] for use in a [RowGroup]. */
+@Composable
+fun GroupSwitchRow(title: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit, supporting: String? = null) =
+    SwitchRow(
+        title,
+        checked,
+        onCheckedChange,
+        Modifier.background(MaterialTheme.colorScheme.surfaceContainer),
+        supporting,
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+    )
+
+/** The largest text on a page. Grows less than other text, so that long words still fit. */
+@Composable
+fun Headline(text: String, modifier: Modifier = Modifier) = LimitedFontScale(1.4f) {
+    Text(
+        text,
+        modifier.semantics { heading() },
+        style = MaterialTheme.typography.headlineSmall.copy(lineBreak = LineBreak.Heading),
+    )
 }
 
 /**
