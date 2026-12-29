@@ -61,6 +61,9 @@ internal val AppColors = darkColorScheme(
 /** Behind the status on Home: calmer than `primaryContainer`, which marks what is switched on. */
 val StatusPanelColor = Color(0xFF122A35)
 
+/** `primary`, a few steps darker: bars in a chart that are not the ones being looked at. */
+val MutedBarColor = Color(0xFF406877)
+
 /** For headings and large numbers. Everything else uses the phone's own font. */
 @OptIn(ExperimentalTextApi::class)
 private val HeadingFont = FontFamily(

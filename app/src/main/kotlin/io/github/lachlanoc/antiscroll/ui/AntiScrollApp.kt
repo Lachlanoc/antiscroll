@@ -401,9 +401,8 @@ private fun Screens(
         }
         composable(APP_PAGE) { entry -> appOf(entry)?.let { AppPage(it) } }
         composable(Tab.STATS.route) {
-            val range by viewModel.statsRange.collectAsStateWithLifecycle()
-            val stats by viewModel.stats.collectAsStateWithLifecycle()
-            StatsScreen(range, stats, viewModel::selectStatsRange, viewModel::clearStats)
+            val week by viewModel.week.collectAsStateWithLifecycle()
+            StatsScreen(week, viewModel::clearStats)
         }
         navigation(startDestination = SETTINGS_HOME, route = Tab.SETTINGS.route) {
             composable(SETTINGS_HOME) {

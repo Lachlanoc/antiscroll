@@ -70,7 +70,11 @@ class ScreenSizesTest(private val name: String, qualifiers: String, fontScale: F
             DailyAppStats(TargetApp.INSTAGRAM, 5, 4, 3, 50 * 60_000L),
             DailyAppStats(TargetApp.TIKTOK, 2, 0, 0, 15 * 60_000L),
         )
-        val viewModel = MainViewModel(FakeSettingsRepository(settings), FakeStatsRepository(stats), now = { TUESDAY_NOON })
+        val earlier = listOf(3 to 1L, 128 to 2L, 9 to 3L, 4 to 5L, 6 to 6L).map { (blocks, daysAgo) ->
+            TUESDAY_NOON.minusDays(daysAgo).toInstant().toEpochMilli() to
+                DailyAppStats(TargetApp.YOUTUBE, blocks, 1, 1, blocks * 60_000L)
+        }
+        val viewModel = MainViewModel(FakeSettingsRepository(settings), FakeStatsRepository(stats, earlier), now = { TUESDAY_NOON })
         compose.setContent {
             AntiScrollTheme { AntiScrollApp(viewModel, UnavailableDebugSnapshotSource) }
         }
@@ -99,6 +103,8 @@ class ScreenSizesTest(private val name: String, qualifiers: String, fontScale: F
         check("home-paused")
         openTab("Stats")
         check("stats")
+        compose.onNodeWithText("All 7 days").performScrollTo().performClick()
+        check("stats-week")
         openTab("Settings")
         check("settings")
         for (section in listOf("Schedules", "Anti-Scroll", "Strict Mode", "Setup guide", "Privacy and about")) {

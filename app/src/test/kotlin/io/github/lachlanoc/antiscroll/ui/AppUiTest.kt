@@ -46,6 +46,8 @@ import io.github.lachlanoc.antiscroll.model.SurfaceType
 import io.github.lachlanoc.antiscroll.model.TargetApp
 import io.github.lachlanoc.antiscroll.model.TimeWindow
 import java.time.LocalDate
+import java.time.format.TextStyle
+import java.util.Locale
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
@@ -345,12 +347,23 @@ class AppUiTest {
             ),
         )
         openTab("Stats")
-        compose.onNodeWithText("7").assertIsDisplayed()
-        compose.onNodeWithText("Left the app: 3 · Continued: 1").assertIsDisplayed()
-        compose.onNodeWithText("1 h 5 min").assertIsDisplayed()
+        compose.onNodeWithText("7 feeds blocked today").assertIsDisplayed()
+        compose.onNodeWithText("You left 3 of 4 times").assertExists()
+        compose.onNodeWithText("About 1 h 5 min in watched apps").assertExists()
+
+        // Another day, by its bar. Nothing happened then.
+        val yesterday = LocalDate.now().minusDays(1).dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault())
+        compose.onNodeWithContentDescription("$yesterday, 0 blocked").performClick()
+        compose.onNodeWithText("No feeds blocked on $yesterday").assertIsDisplayed()
+        compose.onNodeWithText("No Anti-Scroll pauses").assertExists()
+
+        compose.onNodeWithText("All 7 days").performClick()
+        compose.onNodeWithText("7 feeds blocked in 7 days").assertIsDisplayed()
+        compose.onNodeWithText("You left 3 of 4 times").assertExists()
 
         compose.onNodeWithText("Clear all stats").performScrollTo().performClick()
         compose.onNodeWithText("Clear").performClick()
+        compose.onNodeWithText("No feeds blocked in 7 days").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Nothing recorded yet for this period.").assertExists()
     }
 
