@@ -17,8 +17,8 @@
   "children": [
     {
       "packageName": "com.linkedin.android",
-      "className": "androidx.compose.ui.platform.ComposeView",
-      "viewIdResourceName": "com.linkedin.android:id/sdui_compose_view",
+      "className": "androidx.drawerlayout.widget.DrawerLayout",
+      "viewIdResourceName": "com.linkedin.android:id/home_drawer_layout",
       "text": null,
       "contentDescription": null,
       "isSelected": false,
@@ -34,8 +34,8 @@
       "children": [
         {
           "packageName": "com.linkedin.android",
-          "className": "android.view.View",
-          "viewIdResourceName": null,
+          "className": "android.widget.ScrollView",
+          "viewIdResourceName": "com.linkedin.android:id/main_content",
           "text": null,
           "contentDescription": null,
           "isSelected": false,
@@ -51,24 +51,24 @@
           "children": [
             {
               "packageName": "com.linkedin.android",
-              "className": "android.view.View",
-              "viewIdResourceName": null,
+              "className": "androidx.viewpager.widget.ViewPager",
+              "viewIdResourceName": "com.linkedin.android:id/media_viewer_vertical_view_pager",
               "text": null,
               "contentDescription": null,
               "isSelected": false,
-              "isScrollable": false,
+              "isScrollable": true,
               "isClickable": false,
               "isVisibleToUser": true,
               "bounds": {
                 "left": 0,
                 "top": 0,
                 "right": 1440,
-                "bottom": 3120
+                "bottom": 2880
               },
               "children": [
                 {
                   "packageName": "com.linkedin.android",
-                  "className": "android.view.View",
+                  "className": "android.widget.FrameLayout",
                   "viewIdResourceName": null,
                   "text": null,
                   "contentDescription": null,
@@ -80,13 +80,13 @@
                     "left": 0,
                     "top": 0,
                     "right": 1440,
-                    "bottom": 3120
+                    "bottom": 2880
                   },
                   "children": [
                     {
                       "packageName": "com.linkedin.android",
-                      "className": "android.view.View",
-                      "viewIdResourceName": null,
+                      "className": "android.widget.LinearLayout",
+                      "viewIdResourceName": "com.linkedin.android:id/media_content_container",
                       "text": null,
                       "contentDescription": null,
                       "isSelected": false,
@@ -97,13 +97,306 @@
                         "left": 0,
                         "top": 0,
                         "right": 1440,
-                        "bottom": 3120
+                        "bottom": 2880
+                      },
+                      "children": []
+                    },
+                    {
+                      "packageName": "com.linkedin.android",
+                      "className": "android.view.ViewGroup",
+                      "viewIdResourceName": "com.linkedin.android:id/media_viewer_actor_bottom",
+                      "text": null,
+                      "contentDescription": null,
+                      "isSelected": false,
+                      "isScrollable": false,
+                      "isClickable": true,
+                      "isVisibleToUser": true,
+                      "bounds": {
+                        "left": 60,
+                        "top": 2457,
+                        "right": 1170,
+                        "bottom": 2629
                       },
                       "children": [
                         {
                           "packageName": "com.linkedin.android",
-                          "className": "android.view.View",
-                          "viewIdResourceName": null,
+                          "className": "android.widget.LinearLayout",
+                          "viewIdResourceName": "com.linkedin.android:id/media_viewer_actor_bottom_image",
+                          "text": null,
+                          "contentDescription": "[REDACTED len=38]",
+                          "isSelected": false,
+                          "isScrollable": false,
+                          "isClickable": false,
+                          "isVisibleToUser": true,
+                          "bounds": {
+                            "left": 60,
+                            "top": 2479,
+                            "right": 210,
+                            "bottom": 2629
+                          },
+                          "children": []
+                        },
+                        {
+                          "packageName": "com.linkedin.android",
+                          "className": "android.widget.Button",
+                          "viewIdResourceName": "com.linkedin.android:id/media_viewer_actor_bottom_name",
+                          "text": "[REDACTED len=12]",
+                          "contentDescription": "[REDACTED len=12]",
+                          "isSelected": false,
+                          "isScrollable": false,
+                          "isClickable": false,
+                          "isVisibleToUser": true,
+                          "bounds": {
+                            "left": 233,
+                            "top": 2480,
+                            "right": 559,
+                            "bottom": 2551
+                          },
+                          "children": []
+                        },
+                        {
+                          "packageName": "com.linkedin.android",
+                          "className": "android.widget.TextView",
+                          "viewIdResourceName": "com.linkedin.android:id/media_viewer_actor_bottom_description",
+                          "text": "[REDACTED len=114]",
+                          "contentDescription": null,
+                          "isSelected": false,
+                          "isScrollable": false,
+                          "isClickable": false,
+                          "isVisibleToUser": true,
+                          "bounds": {
+                            "left": 233,
+                            "top": 2566,
+                            "right": 1170,
+                            "bottom": 2627
+                          },
+                          "children": []
+                        },
+                        {
+                          "packageName": "com.linkedin.android",
+                          "className": "android.widget.Button",
+                          "viewIdResourceName": "com.linkedin.android:id/media_viewer_actor_bottom_action",
+                          "text": "Follow",
+                          "contentDescription": null,
+                          "isSelected": false,
+                          "isScrollable": false,
+                          "isClickable": true,
+                          "isVisibleToUser": true,
+                          "bounds": {
+                            "left": 669,
+                            "top": 2457,
+                            "right": 894,
+                            "bottom": 2576
+                          },
+                          "children": []
+                        }
+                      ]
+                    },
+                    {
+                      "packageName": "com.linkedin.android",
+                      "className": "android.widget.Button",
+                      "viewIdResourceName": "com.linkedin.android:id/feed_render_item_text",
+                      "text": "[REDACTED len=37]",
+                      "contentDescription": null,
+                      "isSelected": false,
+                      "isScrollable": false,
+                      "isClickable": true,
+                      "isVisibleToUser": true,
+                      "bounds": {
+                        "left": 0,
+                        "top": 2629,
+                        "right": 1230,
+                        "bottom": 2760
+                      },
+                      "children": []
+                    },
+                    {
+                      "packageName": "com.linkedin.android",
+                      "className": "android.widget.LinearLayout",
+                      "viewIdResourceName": "com.linkedin.android:id/media_viewer_social_actions",
+                      "text": null,
+                      "contentDescription": null,
+                      "isSelected": false,
+                      "isScrollable": false,
+                      "isClickable": false,
+                      "isVisibleToUser": true,
+                      "bounds": {
+                        "left": 1230,
+                        "top": 1647,
+                        "right": 1440,
+                        "bottom": 2760
+                      },
+                      "children": [
+                        {
+                          "packageName": "com.linkedin.android",
+                          "className": "android.widget.LinearLayout",
+                          "viewIdResourceName": "com.linkedin.android:id/media_viewer_react",
+                          "text": null,
+                          "contentDescription": null,
+                          "isSelected": false,
+                          "isScrollable": false,
+                          "isClickable": true,
+                          "isVisibleToUser": true,
+                          "bounds": {
+                            "left": 1230,
+                            "top": 1677,
+                            "right": 1440,
+                            "bottom": 1858
+                          },
+                          "children": [
+                            {
+                              "packageName": "com.linkedin.android",
+                              "className": "android.widget.TextView",
+                              "viewIdResourceName": "com.linkedin.android:id/media_viewer_react_text",
+                              "text": "[REDACTED len=3]",
+                              "contentDescription": null,
+                              "isSelected": false,
+                              "isScrollable": false,
+                              "isClickable": false,
+                              "isVisibleToUser": true,
+                              "bounds": {
+                                "left": 1296,
+                                "top": 1797,
+                                "right": 1374,
+                                "bottom": 1858
+                              },
+                              "children": []
+                            }
+                          ]
+                        },
+                        {
+                          "packageName": "com.linkedin.android",
+                          "className": "android.widget.Button",
+                          "viewIdResourceName": "com.linkedin.android:id/media_viewer_comment",
+                          "text": null,
+                          "contentDescription": "[REDACTED len=20]",
+                          "isSelected": false,
+                          "isScrollable": false,
+                          "isClickable": true,
+                          "isVisibleToUser": true,
+                          "bounds": {
+                            "left": 1230,
+                            "top": 1918,
+                            "right": 1440,
+                            "bottom": 2099
+                          },
+                          "children": [
+                            {
+                              "packageName": "com.linkedin.android",
+                              "className": "android.widget.TextView",
+                              "viewIdResourceName": "com.linkedin.android:id/media_viewer_comment_text",
+                              "text": "[REDACTED len=2]",
+                              "contentDescription": null,
+                              "isSelected": false,
+                              "isScrollable": false,
+                              "isClickable": false,
+                              "isVisibleToUser": true,
+                              "bounds": {
+                                "left": 1309,
+                                "top": 2038,
+                                "right": 1361,
+                                "bottom": 2099
+                              },
+                              "children": []
+                            }
+                          ]
+                        },
+                        {
+                          "packageName": "com.linkedin.android",
+                          "className": "android.widget.Button",
+                          "viewIdResourceName": "com.linkedin.android:id/media_viewer_share",
+                          "text": null,
+                          "contentDescription": "[REDACTED len=15]",
+                          "isSelected": false,
+                          "isScrollable": false,
+                          "isClickable": true,
+                          "isVisibleToUser": true,
+                          "bounds": {
+                            "left": 1230,
+                            "top": 2159,
+                            "right": 1440,
+                            "bottom": 2340
+                          },
+                          "children": [
+                            {
+                              "packageName": "com.linkedin.android",
+                              "className": "android.widget.TextView",
+                              "viewIdResourceName": "com.linkedin.android:id/media_viewer_share_text",
+                              "text": "[REDACTED len=1]",
+                              "contentDescription": null,
+                              "isSelected": false,
+                              "isScrollable": false,
+                              "isClickable": false,
+                              "isVisibleToUser": true,
+                              "bounds": {
+                                "left": 1322,
+                                "top": 2279,
+                                "right": 1348,
+                                "bottom": 2340
+                              },
+                              "children": []
+                            }
+                          ]
+                        },
+                        {
+                          "packageName": "com.linkedin.android",
+                          "className": "android.widget.ImageButton",
+                          "viewIdResourceName": "com.linkedin.android:id/media_viewer_save_button",
+                          "text": null,
+                          "contentDescription": "[REDACTED len=11]",
+                          "isSelected": false,
+                          "isScrollable": false,
+                          "isClickable": true,
+                          "isVisibleToUser": true,
+                          "bounds": {
+                            "left": 1230,
+                            "top": 2385,
+                            "right": 1440,
+                            "bottom": 2565
+                          },
+                          "children": []
+                        },
+                        {
+                          "packageName": "com.linkedin.android",
+                          "className": "android.widget.ImageButton",
+                          "viewIdResourceName": "com.linkedin.android:id/media_viewer_social_actions_control_menu",
+                          "text": null,
+                          "contentDescription": "[REDACTED len=12]",
+                          "isSelected": false,
+                          "isScrollable": false,
+                          "isClickable": true,
+                          "isVisibleToUser": true,
+                          "bounds": {
+                            "left": 1230,
+                            "top": 2580,
+                            "right": 1440,
+                            "bottom": 2760
+                          },
+                          "children": []
+                        }
+                      ]
+                    },
+                    {
+                      "packageName": "com.linkedin.android",
+                      "className": "android.view.ViewGroup",
+                      "viewIdResourceName": null,
+                      "text": null,
+                      "contentDescription": null,
+                      "isSelected": false,
+                      "isScrollable": false,
+                      "isClickable": false,
+                      "isVisibleToUser": true,
+                      "bounds": {
+                        "left": 0,
+                        "top": 2760,
+                        "right": 1440,
+                        "bottom": 2880
+                      },
+                      "children": [
+                        {
+                          "packageName": "com.linkedin.android",
+                          "className": "android.widget.LinearLayout",
+                          "viewIdResourceName": "com.linkedin.android:id/media_viewer_video_controller_widget_presenter_container",
                           "text": null,
                           "contentDescription": null,
                           "isSelected": false,
@@ -112,1255 +405,238 @@
                           "isVisibleToUser": true,
                           "bounds": {
                             "left": 0,
-                            "top": 0,
+                            "top": 2760,
                             "right": 1440,
-                            "bottom": 3120
+                            "bottom": 2880
                           },
                           "children": [
                             {
                               "packageName": "com.linkedin.android",
-                              "className": "android.view.View",
-                              "viewIdResourceName": null,
+                              "className": "android.widget.SeekBar",
+                              "viewIdResourceName": "com.linkedin.android:id/scrubber",
                               "text": null,
-                              "contentDescription": null,
+                              "contentDescription": "[REDACTED len=68]",
                               "isSelected": false,
-                              "isScrollable": true,
+                              "isScrollable": false,
                               "isClickable": false,
                               "isVisibleToUser": true,
                               "bounds": {
                                 "left": 0,
-                                "top": 0,
+                                "top": 2760,
                                 "right": 1440,
-                                "bottom": 3120
+                                "bottom": 2880
                               },
-                              "children": [
-                                {
-                                  "packageName": "com.linkedin.android",
-                                  "className": "android.view.View",
-                                  "viewIdResourceName": null,
-                                  "text": null,
-                                  "contentDescription": null,
-                                  "isSelected": false,
-                                  "isScrollable": false,
-                                  "isClickable": false,
-                                  "isVisibleToUser": true,
-                                  "bounds": {
-                                    "left": 0,
-                                    "top": 0,
-                                    "right": 1440,
-                                    "bottom": 3120
-                                  },
-                                  "children": [
-                                    {
-                                      "packageName": "com.linkedin.android",
-                                      "className": "android.view.View",
-                                      "viewIdResourceName": null,
-                                      "text": null,
-                                      "contentDescription": null,
-                                      "isSelected": false,
-                                      "isScrollable": false,
-                                      "isClickable": false,
-                                      "isVisibleToUser": true,
-                                      "bounds": {
-                                        "left": 0,
-                                        "top": 0,
-                                        "right": 1440,
-                                        "bottom": 3120
-                                      },
-                                      "children": [
-                                        {
-                                          "packageName": "com.linkedin.android",
-                                          "className": "android.view.View",
-                                          "viewIdResourceName": null,
-                                          "text": null,
-                                          "contentDescription": null,
-                                          "isSelected": false,
-                                          "isScrollable": false,
-                                          "isClickable": false,
-                                          "isVisibleToUser": true,
-                                          "bounds": {
-                                            "left": 0,
-                                            "top": 0,
-                                            "right": 1440,
-                                            "bottom": 3120
-                                          },
-                                          "children": [
-                                            {
-                                              "packageName": "com.linkedin.android",
-                                              "className": "android.view.View",
-                                              "viewIdResourceName": null,
-                                              "text": null,
-                                              "contentDescription": null,
-                                              "isSelected": false,
-                                              "isScrollable": false,
-                                              "isClickable": true,
-                                              "isVisibleToUser": true,
-                                              "bounds": {
-                                                "left": 0,
-                                                "top": 0,
-                                                "right": 1440,
-                                                "bottom": 3000
-                                              },
-                                              "children": [
-                                                {
-                                                  "packageName": "com.linkedin.android",
-                                                  "className": "android.view.View",
-                                                  "viewIdResourceName": null,
-                                                  "text": null,
-                                                  "contentDescription": null,
-                                                  "isSelected": false,
-                                                  "isScrollable": false,
-                                                  "isClickable": false,
-                                                  "isVisibleToUser": true,
-                                                  "bounds": {
-                                                    "left": 0,
-                                                    "top": 0,
-                                                    "right": 1440,
-                                                    "bottom": 1599
-                                                  },
-                                                  "children": []
-                                                },
-                                                {
-                                                  "packageName": "com.linkedin.android",
-                                                  "className": "android.view.View",
-                                                  "viewIdResourceName": null,
-                                                  "text": null,
-                                                  "contentDescription": null,
-                                                  "isSelected": false,
-                                                  "isScrollable": false,
-                                                  "isClickable": false,
-                                                  "isVisibleToUser": true,
-                                                  "bounds": {
-                                                    "left": 0,
-                                                    "top": 0,
-                                                    "right": 1440,
-                                                    "bottom": 390
-                                                  },
-                                                  "children": [
-                                                    {
-                                                      "packageName": "com.linkedin.android",
-                                                      "className": "android.view.View",
-                                                      "viewIdResourceName": null,
-                                                      "text": null,
-                                                      "contentDescription": null,
-                                                      "isSelected": false,
-                                                      "isScrollable": false,
-                                                      "isClickable": false,
-                                                      "isVisibleToUser": true,
-                                                      "bounds": {
-                                                        "left": 0,
-                                                        "top": 0,
-                                                        "right": 1440,
-                                                        "bottom": 390
-                                                      },
-                                                      "children": [
-                                                        {
-                                                          "packageName": "com.linkedin.android",
-                                                          "className": "android.view.View",
-                                                          "viewIdResourceName": null,
-                                                          "text": null,
-                                                          "contentDescription": null,
-                                                          "isSelected": false,
-                                                          "isScrollable": false,
-                                                          "isClickable": false,
-                                                          "isVisibleToUser": true,
-                                                          "bounds": {
-                                                            "left": 0,
-                                                            "top": 150,
-                                                            "right": 1440,
-                                                            "bottom": 375
-                                                          },
-                                                          "children": [
-                                                            {
-                                                              "packageName": "com.linkedin.android",
-                                                              "className": "android.view.View",
-                                                              "viewIdResourceName": null,
-                                                              "text": null,
-                                                              "contentDescription": null,
-                                                              "isSelected": false,
-                                                              "isScrollable": false,
-                                                              "isClickable": false,
-                                                              "isVisibleToUser": true,
-                                                              "bounds": {
-                                                                "left": 0,
-                                                                "top": 150,
-                                                                "right": 1440,
-                                                                "bottom": 375
-                                                              },
-                                                              "children": [
-                                                                {
-                                                                  "packageName": "com.linkedin.android",
-                                                                  "className": "android.view.View",
-                                                                  "viewIdResourceName": null,
-                                                                  "text": null,
-                                                                  "contentDescription": null,
-                                                                  "isSelected": false,
-                                                                  "isScrollable": false,
-                                                                  "isClickable": false,
-                                                                  "isVisibleToUser": true,
-                                                                  "bounds": {
-                                                                    "left": 0,
-                                                                    "top": 150,
-                                                                    "right": 1440,
-                                                                    "bottom": 375
-                                                                  },
-                                                                  "children": [
-                                                                    {
-                                                                      "packageName": "com.linkedin.android",
-                                                                      "className": "android.view.View",
-                                                                      "viewIdResourceName": null,
-                                                                      "text": null,
-                                                                      "contentDescription": null,
-                                                                      "isSelected": false,
-                                                                      "isScrollable": false,
-                                                                      "isClickable": false,
-                                                                      "isVisibleToUser": true,
-                                                                      "bounds": {
-                                                                        "left": 30,
-                                                                        "top": 195,
-                                                                        "right": 1410,
-                                                                        "bottom": 375
-                                                                      },
-                                                                      "children": [
-                                                                        {
-                                                                          "packageName": "com.linkedin.android",
-                                                                          "className": "android.view.View",
-                                                                          "viewIdResourceName": null,
-                                                                          "text": null,
-                                                                          "contentDescription": null,
-                                                                          "isSelected": false,
-                                                                          "isScrollable": false,
-                                                                          "isClickable": true,
-                                                                          "isVisibleToUser": true,
-                                                                          "bounds": {
-                                                                            "left": 30,
-                                                                            "top": 195,
-                                                                            "right": 210,
-                                                                            "bottom": 375
-                                                                          },
-                                                                          "children": [
-                                                                            {
-                                                                              "packageName": "com.linkedin.android",
-                                                                              "className": "android.view.View",
-                                                                              "viewIdResourceName": null,
-                                                                              "text": null,
-                                                                              "contentDescription": "Back",
-                                                                              "isSelected": false,
-                                                                              "isScrollable": false,
-                                                                              "isClickable": false,
-                                                                              "isVisibleToUser": true,
-                                                                              "bounds": {
-                                                                                "left": 30,
-                                                                                "top": 195,
-                                                                                "right": 210,
-                                                                                "bottom": 375
-                                                                              },
-                                                                              "children": []
-                                                                            },
-                                                                            {
-                                                                              "packageName": "com.linkedin.android",
-                                                                              "className": "android.view.View",
-                                                                              "viewIdResourceName": null,
-                                                                              "text": null,
-                                                                              "contentDescription": null,
-                                                                              "isSelected": false,
-                                                                              "isScrollable": false,
-                                                                              "isClickable": false,
-                                                                              "isVisibleToUser": true,
-                                                                              "bounds": {
-                                                                                "left": 75,
-                                                                                "top": 240,
-                                                                                "right": 165,
-                                                                                "bottom": 330
-                                                                              },
-                                                                              "children": []
-                                                                            },
-                                                                            {
-                                                                              "packageName": "com.linkedin.android",
-                                                                              "className": "android.widget.Button",
-                                                                              "viewIdResourceName": null,
-                                                                              "text": null,
-                                                                              "contentDescription": null,
-                                                                              "isSelected": false,
-                                                                              "isScrollable": false,
-                                                                              "isClickable": false,
-                                                                              "isVisibleToUser": true,
-                                                                              "bounds": {
-                                                                                "left": 30,
-                                                                                "top": 195,
-                                                                                "right": 210,
-                                                                                "bottom": 375
-                                                                              },
-                                                                              "children": []
-                                                                            }
-                                                                          ]
-                                                                        }
-                                                                      ]
-                                                                    }
-                                                                  ]
-                                                                }
-                                                              ]
-                                                            }
-                                                          ]
-                                                        }
-                                                      ]
-                                                    }
-                                                  ]
-                                                },
-                                                {
-                                                  "packageName": "com.linkedin.android",
-                                                  "className": "android.view.View",
-                                                  "viewIdResourceName": null,
-                                                  "text": null,
-                                                  "contentDescription": "[REDACTED len=12]",
-                                                  "isSelected": false,
-                                                  "isScrollable": false,
-                                                  "isClickable": false,
-                                                  "isVisibleToUser": true,
-                                                  "bounds": {
-                                                    "left": 0,
-                                                    "top": 1599,
-                                                    "right": 1440,
-                                                    "bottom": 3000
-                                                  },
-                                                  "children": [
-                                                    {
-                                                      "packageName": "com.linkedin.android",
-                                                      "className": "android.view.View",
-                                                      "viewIdResourceName": null,
-                                                      "text": null,
-                                                      "contentDescription": null,
-                                                      "isSelected": false,
-                                                      "isScrollable": false,
-                                                      "isClickable": false,
-                                                      "isVisibleToUser": true,
-                                                      "bounds": {
-                                                        "left": 0,
-                                                        "top": 1599,
-                                                        "right": 1440,
-                                                        "bottom": 3000
-                                                      },
-                                                      "children": [
-                                                        {
-                                                          "packageName": "com.linkedin.android",
-                                                          "className": "android.view.View",
-                                                          "viewIdResourceName": null,
-                                                          "text": null,
-                                                          "contentDescription": null,
-                                                          "isSelected": false,
-                                                          "isScrollable": false,
-                                                          "isClickable": false,
-                                                          "isVisibleToUser": true,
-                                                          "bounds": {
-                                                            "left": 0,
-                                                            "top": 1599,
-                                                            "right": 1440,
-                                                            "bottom": 2820
-                                                          },
-                                                          "children": [
-                                                            {
-                                                              "packageName": "com.linkedin.android",
-                                                              "className": "android.view.View",
-                                                              "viewIdResourceName": null,
-                                                              "text": null,
-                                                              "contentDescription": null,
-                                                              "isSelected": false,
-                                                              "isScrollable": false,
-                                                              "isClickable": false,
-                                                              "isVisibleToUser": true,
-                                                              "bounds": {
-                                                                "left": 0,
-                                                                "top": 2487,
-                                                                "right": 1200,
-                                                                "bottom": 2820
-                                                              },
-                                                              "children": [
-                                                                {
-                                                                  "packageName": "com.linkedin.android",
-                                                                  "className": "android.view.View",
-                                                                  "viewIdResourceName": null,
-                                                                  "text": null,
-                                                                  "contentDescription": null,
-                                                                  "isSelected": false,
-                                                                  "isScrollable": false,
-                                                                  "isClickable": false,
-                                                                  "isVisibleToUser": true,
-                                                                  "bounds": {
-                                                                    "left": 0,
-                                                                    "top": 2487,
-                                                                    "right": 1200,
-                                                                    "bottom": 2820
-                                                                  },
-                                                                  "children": [
-                                                                    {
-                                                                      "packageName": "com.linkedin.android",
-                                                                      "className": "android.view.View",
-                                                                      "viewIdResourceName": null,
-                                                                      "text": null,
-                                                                      "contentDescription": null,
-                                                                      "isSelected": false,
-                                                                      "isScrollable": false,
-                                                                      "isClickable": true,
-                                                                      "isVisibleToUser": true,
-                                                                      "bounds": {
-                                                                        "left": 60,
-                                                                        "top": 2487,
-                                                                        "right": 1200,
-                                                                        "bottom": 2699
-                                                                      },
-                                                                      "children": [
-                                                                        {
-                                                                          "packageName": "com.linkedin.android",
-                                                                          "className": "android.view.View",
-                                                                          "viewIdResourceName": null,
-                                                                          "text": null,
-                                                                          "contentDescription": null,
-                                                                          "isSelected": false,
-                                                                          "isScrollable": false,
-                                                                          "isClickable": false,
-                                                                          "isVisibleToUser": true,
-                                                                          "bounds": {
-                                                                            "left": 60,
-                                                                            "top": 2563,
-                                                                            "right": 210,
-                                                                            "bottom": 2699
-                                                                          },
-                                                                          "children": []
-                                                                        },
-                                                                        {
-                                                                          "packageName": "com.linkedin.android",
-                                                                          "className": "android.view.View",
-                                                                          "viewIdResourceName": null,
-                                                                          "text": null,
-                                                                          "contentDescription": null,
-                                                                          "isSelected": false,
-                                                                          "isScrollable": false,
-                                                                          "isClickable": false,
-                                                                          "isVisibleToUser": true,
-                                                                          "bounds": {
-                                                                            "left": 240,
-                                                                            "top": 2532,
-                                                                            "right": 1200,
-                                                                            "bottom": 2699
-                                                                          },
-                                                                          "children": [
-                                                                            {
-                                                                              "packageName": "com.linkedin.android",
-                                                                              "className": "android.view.View",
-                                                                              "viewIdResourceName": null,
-                                                                              "text": null,
-                                                                              "contentDescription": null,
-                                                                              "isSelected": false,
-                                                                              "isScrollable": false,
-                                                                              "isClickable": false,
-                                                                              "isVisibleToUser": true,
-                                                                              "bounds": {
-                                                                                "left": 240,
-                                                                                "top": 2532,
-                                                                                "right": 1059,
-                                                                                "bottom": 2652
-                                                                              },
-                                                                              "children": [
-                                                                                {
-                                                                                  "packageName": "com.linkedin.android",
-                                                                                  "className": "android.widget.TextView",
-                                                                                  "viewIdResourceName": null,
-                                                                                  "text": "[REDACTED len=12]",
-                                                                                  "contentDescription": "[REDACTED len=34]",
-                                                                                  "isSelected": false,
-                                                                                  "isScrollable": false,
-                                                                                  "isClickable": false,
-                                                                                  "isVisibleToUser": true,
-                                                                                  "bounds": {
-                                                                                    "left": 240,
-                                                                                    "top": 2557,
-                                                                                    "right": 590,
-                                                                                    "bottom": 2628
-                                                                                  },
-                                                                                  "children": []
-                                                                                },
-                                                                                {
-                                                                                  "packageName": "com.linkedin.android",
-                                                                                  "className": "android.view.View",
-                                                                                  "viewIdResourceName": null,
-                                                                                  "text": null,
-                                                                                  "contentDescription": null,
-                                                                                  "isSelected": false,
-                                                                                  "isScrollable": false,
-                                                                                  "isClickable": false,
-                                                                                  "isVisibleToUser": true,
-                                                                                  "bounds": {
-                                                                                    "left": 590,
-                                                                                    "top": 2566,
-                                                                                    "right": 777,
-                                                                                    "bottom": 2619
-                                                                                  },
-                                                                                  "children": []
-                                                                                },
-                                                                                {
-                                                                                  "packageName": "com.linkedin.android",
-                                                                                  "className": "android.view.View",
-                                                                                  "viewIdResourceName": null,
-                                                                                  "text": null,
-                                                                                  "contentDescription": null,
-                                                                                  "isSelected": false,
-                                                                                  "isScrollable": false,
-                                                                                  "isClickable": false,
-                                                                                  "isVisibleToUser": true,
-                                                                                  "bounds": {
-                                                                                    "left": 807,
-                                                                                    "top": 2532,
-                                                                                    "right": 1059,
-                                                                                    "bottom": 2652
-                                                                                  },
-                                                                                  "children": [
-                                                                                    {
-                                                                                      "packageName": "com.linkedin.android",
-                                                                                      "className": "android.view.View",
-                                                                                      "viewIdResourceName": null,
-                                                                                      "text": null,
-                                                                                      "contentDescription": null,
-                                                                                      "isSelected": false,
-                                                                                      "isScrollable": false,
-                                                                                      "isClickable": true,
-                                                                                      "isVisibleToUser": true,
-                                                                                      "bounds": {
-                                                                                        "left": 837,
-                                                                                        "top": 2502,
-                                                                                        "right": 1059,
-                                                                                        "bottom": 2660
-                                                                                      },
-                                                                                      "children": [
-                                                                                        {
-                                                                                          "packageName": "com.linkedin.android",
-                                                                                          "className": "android.view.View",
-                                                                                          "viewIdResourceName": null,
-                                                                                          "text": null,
-                                                                                          "contentDescription": "[REDACTED len=19]",
-                                                                                          "isSelected": false,
-                                                                                          "isScrollable": false,
-                                                                                          "isClickable": false,
-                                                                                          "isVisibleToUser": true,
-                                                                                          "bounds": {
-                                                                                            "left": 837,
-                                                                                            "top": 2547,
-                                                                                            "right": 1059,
-                                                                                            "bottom": 2637
-                                                                                          },
-                                                                                          "children": []
-                                                                                        },
-                                                                                        {
-                                                                                          "packageName": "com.linkedin.android",
-                                                                                          "className": "android.view.View",
-                                                                                          "viewIdResourceName": null,
-                                                                                          "text": null,
-                                                                                          "contentDescription": null,
-                                                                                          "isSelected": false,
-                                                                                          "isScrollable": false,
-                                                                                          "isClickable": false,
-                                                                                          "isVisibleToUser": true,
-                                                                                          "bounds": {
-                                                                                            "left": 882,
-                                                                                            "top": 2566,
-                                                                                            "right": 1014,
-                                                                                            "bottom": 2619
-                                                                                          },
-                                                                                          "children": []
-                                                                                        },
-                                                                                        {
-                                                                                          "packageName": "com.linkedin.android",
-                                                                                          "className": "android.widget.Button",
-                                                                                          "viewIdResourceName": null,
-                                                                                          "text": null,
-                                                                                          "contentDescription": null,
-                                                                                          "isSelected": false,
-                                                                                          "isScrollable": false,
-                                                                                          "isClickable": false,
-                                                                                          "isVisibleToUser": true,
-                                                                                          "bounds": {
-                                                                                            "left": 837,
-                                                                                            "top": 2547,
-                                                                                            "right": 1059,
-                                                                                            "bottom": 2637
-                                                                                          },
-                                                                                          "children": []
-                                                                                        }
-                                                                                      ]
-                                                                                    }
-                                                                                  ]
-                                                                                }
-                                                                              ]
-                                                                            },
-                                                                            {
-                                                                              "packageName": "com.linkedin.android",
-                                                                              "className": "android.widget.TextView",
-                                                                              "viewIdResourceName": null,
-                                                                              "text": "[REDACTED len=110]",
-                                                                              "contentDescription": null,
-                                                                              "isSelected": false,
-                                                                              "isScrollable": false,
-                                                                              "isClickable": false,
-                                                                              "isVisibleToUser": true,
-                                                                              "bounds": {
-                                                                                "left": 240,
-                                                                                "top": 2660,
-                                                                                "right": 1200,
-                                                                                "bottom": 2699
-                                                                              },
-                                                                              "children": []
-                                                                            }
-                                                                          ]
-                                                                        },
-                                                                        {
-                                                                          "packageName": "com.linkedin.android",
-                                                                          "className": "android.widget.Button",
-                                                                          "viewIdResourceName": null,
-                                                                          "text": null,
-                                                                          "contentDescription": null,
-                                                                          "isSelected": false,
-                                                                          "isScrollable": false,
-                                                                          "isClickable": false,
-                                                                          "isVisibleToUser": true,
-                                                                          "bounds": {
-                                                                            "left": 60,
-                                                                            "top": 2487,
-                                                                            "right": 1200,
-                                                                            "bottom": 2728
-                                                                          },
-                                                                          "children": []
-                                                                        }
-                                                                      ]
-                                                                    },
-                                                                    {
-                                                                      "packageName": "com.linkedin.android",
-                                                                      "className": "android.widget.Button",
-                                                                      "viewIdResourceName": null,
-                                                                      "text": "[REDACTED len=44]",
-                                                                      "contentDescription": null,
-                                                                      "isSelected": false,
-                                                                      "isScrollable": false,
-                                                                      "isClickable": true,
-                                                                      "isVisibleToUser": true,
-                                                                      "bounds": {
-                                                                        "left": 0,
-                                                                        "top": 2699,
-                                                                        "right": 1200,
-                                                                        "bottom": 2879
-                                                                      },
-                                                                      "children": []
-                                                                    }
-                                                                  ]
-                                                                }
-                                                              ]
-                                                            },
-                                                            {
-                                                              "packageName": "com.linkedin.android",
-                                                              "className": "android.view.View",
-                                                              "viewIdResourceName": null,
-                                                              "text": null,
-                                                              "contentDescription": null,
-                                                              "isSelected": false,
-                                                              "isScrollable": false,
-                                                              "isClickable": false,
-                                                              "isVisibleToUser": true,
-                                                              "bounds": {
-                                                                "left": 1200,
-                                                                "top": 1599,
-                                                                "right": 1440,
-                                                                "bottom": 2820
-                                                              },
-                                                              "children": [
-                                                                {
-                                                                  "packageName": "com.linkedin.android",
-                                                                  "className": "android.view.View",
-                                                                  "viewIdResourceName": null,
-                                                                  "text": null,
-                                                                  "contentDescription": null,
-                                                                  "isSelected": false,
-                                                                  "isScrollable": false,
-                                                                  "isClickable": false,
-                                                                  "isVisibleToUser": true,
-                                                                  "bounds": {
-                                                                    "left": 1200,
-                                                                    "top": 1599,
-                                                                    "right": 1440,
-                                                                    "bottom": 1826
-                                                                  },
-                                                                  "children": [
-                                                                    {
-                                                                      "packageName": "com.linkedin.android",
-                                                                      "className": "android.view.View",
-                                                                      "viewIdResourceName": null,
-                                                                      "text": null,
-                                                                      "contentDescription": null,
-                                                                      "isSelected": false,
-                                                                      "isScrollable": false,
-                                                                      "isClickable": false,
-                                                                      "isVisibleToUser": true,
-                                                                      "bounds": {
-                                                                        "left": 1200,
-                                                                        "top": 1599,
-                                                                        "right": 1440,
-                                                                        "bottom": 1826
-                                                                      },
-                                                                      "children": [
-                                                                        {
-                                                                          "packageName": "com.linkedin.android",
-                                                                          "className": "android.view.View",
-                                                                          "viewIdResourceName": null,
-                                                                          "text": null,
-                                                                          "contentDescription": null,
-                                                                          "isSelected": false,
-                                                                          "isScrollable": false,
-                                                                          "isClickable": true,
-                                                                          "isVisibleToUser": true,
-                                                                          "bounds": {
-                                                                            "left": 1200,
-                                                                            "top": 1599,
-                                                                            "right": 1440,
-                                                                            "bottom": 1826
-                                                                          },
-                                                                          "children": [
-                                                                            {
-                                                                              "packageName": "com.linkedin.android",
-                                                                              "className": "android.view.View",
-                                                                              "viewIdResourceName": null,
-                                                                              "text": null,
-                                                                              "contentDescription": "[REDACTED len=34]",
-                                                                              "isSelected": false,
-                                                                              "isScrollable": false,
-                                                                              "isClickable": false,
-                                                                              "isVisibleToUser": true,
-                                                                              "bounds": {
-                                                                                "left": 1260,
-                                                                                "top": 1614,
-                                                                                "right": 1380,
-                                                                                "bottom": 1734
-                                                                              },
-                                                                              "children": []
-                                                                            },
-                                                                            {
-                                                                              "packageName": "com.linkedin.android",
-                                                                              "className": "android.widget.TextView",
-                                                                              "viewIdResourceName": null,
-                                                                              "text": "[REDACTED len=4]",
-                                                                              "contentDescription": "[REDACTED len=15]",
-                                                                              "isSelected": false,
-                                                                              "isScrollable": false,
-                                                                              "isClickable": false,
-                                                                              "isVisibleToUser": true,
-                                                                              "bounds": {
-                                                                                "left": 1266,
-                                                                                "top": 1749,
-                                                                                "right": 1374,
-                                                                                "bottom": 1811
-                                                                              },
-                                                                              "children": []
-                                                                            },
-                                                                            {
-                                                                              "packageName": "com.linkedin.android",
-                                                                              "className": "android.widget.Button",
-                                                                              "viewIdResourceName": null,
-                                                                              "text": null,
-                                                                              "contentDescription": null,
-                                                                              "isSelected": false,
-                                                                              "isScrollable": false,
-                                                                              "isClickable": false,
-                                                                              "isVisibleToUser": true,
-                                                                              "bounds": {
-                                                                                "left": 1200,
-                                                                                "top": 1599,
-                                                                                "right": 1440,
-                                                                                "bottom": 1826
-                                                                              },
-                                                                              "children": []
-                                                                            }
-                                                                          ]
-                                                                        }
-                                                                      ]
-                                                                    }
-                                                                  ]
-                                                                },
-                                                                {
-                                                                  "packageName": "com.linkedin.android",
-                                                                  "className": "android.view.View",
-                                                                  "viewIdResourceName": null,
-                                                                  "text": null,
-                                                                  "contentDescription": null,
-                                                                  "isSelected": false,
-                                                                  "isScrollable": false,
-                                                                  "isClickable": true,
-                                                                  "isVisibleToUser": true,
-                                                                  "bounds": {
-                                                                    "left": 1200,
-                                                                    "top": 1871,
-                                                                    "right": 1440,
-                                                                    "bottom": 2098
-                                                                  },
-                                                                  "children": [
-                                                                    {
-                                                                      "packageName": "com.linkedin.android",
-                                                                      "className": "android.view.View",
-                                                                      "viewIdResourceName": null,
-                                                                      "text": null,
-                                                                      "contentDescription": "Comment",
-                                                                      "isSelected": false,
-                                                                      "isScrollable": false,
-                                                                      "isClickable": false,
-                                                                      "isVisibleToUser": true,
-                                                                      "bounds": {
-                                                                        "left": 1200,
-                                                                        "top": 1871,
-                                                                        "right": 1440,
-                                                                        "bottom": 2098
-                                                                      },
-                                                                      "children": []
-                                                                    },
-                                                                    {
-                                                                      "packageName": "com.linkedin.android",
-                                                                      "className": "android.view.View",
-                                                                      "viewIdResourceName": null,
-                                                                      "text": null,
-                                                                      "contentDescription": null,
-                                                                      "isSelected": false,
-                                                                      "isScrollable": false,
-                                                                      "isClickable": false,
-                                                                      "isVisibleToUser": true,
-                                                                      "bounds": {
-                                                                        "left": 1260,
-                                                                        "top": 1886,
-                                                                        "right": 1380,
-                                                                        "bottom": 2006
-                                                                      },
-                                                                      "children": []
-                                                                    },
-                                                                    {
-                                                                      "packageName": "com.linkedin.android",
-                                                                      "className": "android.widget.TextView",
-                                                                      "viewIdResourceName": null,
-                                                                      "text": "[REDACTED len=3]",
-                                                                      "contentDescription": null,
-                                                                      "isSelected": false,
-                                                                      "isScrollable": false,
-                                                                      "isClickable": false,
-                                                                      "isVisibleToUser": true,
-                                                                      "bounds": {
-                                                                        "left": 1275,
-                                                                        "top": 2021,
-                                                                        "right": 1365,
-                                                                        "bottom": 2083
-                                                                      },
-                                                                      "children": []
-                                                                    },
-                                                                    {
-                                                                      "packageName": "com.linkedin.android",
-                                                                      "className": "android.widget.Button",
-                                                                      "viewIdResourceName": null,
-                                                                      "text": null,
-                                                                      "contentDescription": null,
-                                                                      "isSelected": false,
-                                                                      "isScrollable": false,
-                                                                      "isClickable": false,
-                                                                      "isVisibleToUser": true,
-                                                                      "bounds": {
-                                                                        "left": 1200,
-                                                                        "top": 1871,
-                                                                        "right": 1440,
-                                                                        "bottom": 2098
-                                                                      },
-                                                                      "children": []
-                                                                    }
-                                                                  ]
-                                                                },
-                                                                {
-                                                                  "packageName": "com.linkedin.android",
-                                                                  "className": "android.view.View",
-                                                                  "viewIdResourceName": null,
-                                                                  "text": null,
-                                                                  "contentDescription": null,
-                                                                  "isSelected": false,
-                                                                  "isScrollable": false,
-                                                                  "isClickable": false,
-                                                                  "isVisibleToUser": true,
-                                                                  "bounds": {
-                                                                    "left": 1200,
-                                                                    "top": 2143,
-                                                                    "right": 1440,
-                                                                    "bottom": 2370
-                                                                  },
-                                                                  "children": [
-                                                                    {
-                                                                      "packageName": "com.linkedin.android",
-                                                                      "className": "android.view.View",
-                                                                      "viewIdResourceName": null,
-                                                                      "text": null,
-                                                                      "contentDescription": null,
-                                                                      "isSelected": false,
-                                                                      "isScrollable": false,
-                                                                      "isClickable": true,
-                                                                      "isVisibleToUser": true,
-                                                                      "bounds": {
-                                                                        "left": 1200,
-                                                                        "top": 2143,
-                                                                        "right": 1440,
-                                                                        "bottom": 2370
-                                                                      },
-                                                                      "children": [
-                                                                        {
-                                                                          "packageName": "com.linkedin.android",
-                                                                          "className": "android.view.View",
-                                                                          "viewIdResourceName": null,
-                                                                          "text": null,
-                                                                          "contentDescription": "[REDACTED len=6]",
-                                                                          "isSelected": false,
-                                                                          "isScrollable": false,
-                                                                          "isClickable": false,
-                                                                          "isVisibleToUser": true,
-                                                                          "bounds": {
-                                                                            "left": 1200,
-                                                                            "top": 2143,
-                                                                            "right": 1440,
-                                                                            "bottom": 2370
-                                                                          },
-                                                                          "children": []
-                                                                        },
-                                                                        {
-                                                                          "packageName": "com.linkedin.android",
-                                                                          "className": "android.view.View",
-                                                                          "viewIdResourceName": null,
-                                                                          "text": null,
-                                                                          "contentDescription": null,
-                                                                          "isSelected": false,
-                                                                          "isScrollable": false,
-                                                                          "isClickable": false,
-                                                                          "isVisibleToUser": true,
-                                                                          "bounds": {
-                                                                            "left": 1260,
-                                                                            "top": 2158,
-                                                                            "right": 1380,
-                                                                            "bottom": 2278
-                                                                          },
-                                                                          "children": []
-                                                                        },
-                                                                        {
-                                                                          "packageName": "com.linkedin.android",
-                                                                          "className": "android.widget.TextView",
-                                                                          "viewIdResourceName": null,
-                                                                          "text": "[REDACTED len=2]",
-                                                                          "contentDescription": null,
-                                                                          "isSelected": false,
-                                                                          "isScrollable": false,
-                                                                          "isClickable": false,
-                                                                          "isVisibleToUser": true,
-                                                                          "bounds": {
-                                                                            "left": 1290,
-                                                                            "top": 2293,
-                                                                            "right": 1350,
-                                                                            "bottom": 2355
-                                                                          },
-                                                                          "children": []
-                                                                        },
-                                                                        {
-                                                                          "packageName": "com.linkedin.android",
-                                                                          "className": "android.widget.Button",
-                                                                          "viewIdResourceName": null,
-                                                                          "text": null,
-                                                                          "contentDescription": null,
-                                                                          "isSelected": false,
-                                                                          "isScrollable": false,
-                                                                          "isClickable": false,
-                                                                          "isVisibleToUser": true,
-                                                                          "bounds": {
-                                                                            "left": 1200,
-                                                                            "top": 2143,
-                                                                            "right": 1440,
-                                                                            "bottom": 2370
-                                                                          },
-                                                                          "children": []
-                                                                        }
-                                                                      ]
-                                                                    }
-                                                                  ]
-                                                                },
-                                                                {
-                                                                  "packageName": "com.linkedin.android",
-                                                                  "className": "android.view.View",
-                                                                  "viewIdResourceName": null,
-                                                                  "text": null,
-                                                                  "contentDescription": null,
-                                                                  "isSelected": false,
-                                                                  "isScrollable": false,
-                                                                  "isClickable": true,
-                                                                  "isVisibleToUser": true,
-                                                                  "bounds": {
-                                                                    "left": 1200,
-                                                                    "top": 2415,
-                                                                    "right": 1440,
-                                                                    "bottom": 2595
-                                                                  },
-                                                                  "children": [
-                                                                    {
-                                                                      "packageName": "com.linkedin.android",
-                                                                      "className": "android.view.View",
-                                                                      "viewIdResourceName": null,
-                                                                      "text": null,
-                                                                      "contentDescription": "Share",
-                                                                      "isSelected": false,
-                                                                      "isScrollable": false,
-                                                                      "isClickable": false,
-                                                                      "isVisibleToUser": true,
-                                                                      "bounds": {
-                                                                        "left": 1200,
-                                                                        "top": 2415,
-                                                                        "right": 1440,
-                                                                        "bottom": 2595
-                                                                      },
-                                                                      "children": []
-                                                                    },
-                                                                    {
-                                                                      "packageName": "com.linkedin.android",
-                                                                      "className": "android.view.View",
-                                                                      "viewIdResourceName": null,
-                                                                      "text": null,
-                                                                      "contentDescription": null,
-                                                                      "isSelected": false,
-                                                                      "isScrollable": false,
-                                                                      "isClickable": false,
-                                                                      "isVisibleToUser": true,
-                                                                      "bounds": {
-                                                                        "left": 1260,
-                                                                        "top": 2445,
-                                                                        "right": 1380,
-                                                                        "bottom": 2565
-                                                                      },
-                                                                      "children": []
-                                                                    },
-                                                                    {
-                                                                      "packageName": "com.linkedin.android",
-                                                                      "className": "android.widget.Button",
-                                                                      "viewIdResourceName": null,
-                                                                      "text": null,
-                                                                      "contentDescription": null,
-                                                                      "isSelected": false,
-                                                                      "isScrollable": false,
-                                                                      "isClickable": false,
-                                                                      "isVisibleToUser": true,
-                                                                      "bounds": {
-                                                                        "left": 1200,
-                                                                        "top": 2415,
-                                                                        "right": 1440,
-                                                                        "bottom": 2595
-                                                                      },
-                                                                      "children": []
-                                                                    }
-                                                                  ]
-                                                                },
-                                                                {
-                                                                  "packageName": "com.linkedin.android",
-                                                                  "className": "android.view.View",
-                                                                  "viewIdResourceName": null,
-                                                                  "text": null,
-                                                                  "contentDescription": null,
-                                                                  "isSelected": false,
-                                                                  "isScrollable": false,
-                                                                  "isClickable": false,
-                                                                  "isVisibleToUser": true,
-                                                                  "bounds": {
-                                                                    "left": 1200,
-                                                                    "top": 2640,
-                                                                    "right": 1440,
-                                                                    "bottom": 2820
-                                                                  },
-                                                                  "children": [
-                                                                    {
-                                                                      "packageName": "com.linkedin.android",
-                                                                      "className": "android.view.View",
-                                                                      "viewIdResourceName": null,
-                                                                      "text": null,
-                                                                      "contentDescription": null,
-                                                                      "isSelected": false,
-                                                                      "isScrollable": false,
-                                                                      "isClickable": true,
-                                                                      "isVisibleToUser": true,
-                                                                      "bounds": {
-                                                                        "left": 1200,
-                                                                        "top": 2640,
-                                                                        "right": 1440,
-                                                                        "bottom": 2820
-                                                                      },
-                                                                      "children": [
-                                                                        {
-                                                                          "packageName": "com.linkedin.android",
-                                                                          "className": "android.view.View",
-                                                                          "viewIdResourceName": null,
-                                                                          "text": null,
-                                                                          "contentDescription": "[REDACTED len=17]",
-                                                                          "isSelected": false,
-                                                                          "isScrollable": false,
-                                                                          "isClickable": false,
-                                                                          "isVisibleToUser": true,
-                                                                          "bounds": {
-                                                                            "left": 1200,
-                                                                            "top": 2640,
-                                                                            "right": 1440,
-                                                                            "bottom": 2820
-                                                                          },
-                                                                          "children": []
-                                                                        },
-                                                                        {
-                                                                          "packageName": "com.linkedin.android",
-                                                                          "className": "android.view.View",
-                                                                          "viewIdResourceName": null,
-                                                                          "text": null,
-                                                                          "contentDescription": null,
-                                                                          "isSelected": false,
-                                                                          "isScrollable": false,
-                                                                          "isClickable": false,
-                                                                          "isVisibleToUser": true,
-                                                                          "bounds": {
-                                                                            "left": 1275,
-                                                                            "top": 2685,
-                                                                            "right": 1365,
-                                                                            "bottom": 2775
-                                                                          },
-                                                                          "children": []
-                                                                        },
-                                                                        {
-                                                                          "packageName": "com.linkedin.android",
-                                                                          "className": "android.widget.Button",
-                                                                          "viewIdResourceName": null,
-                                                                          "text": null,
-                                                                          "contentDescription": null,
-                                                                          "isSelected": false,
-                                                                          "isScrollable": false,
-                                                                          "isClickable": false,
-                                                                          "isVisibleToUser": true,
-                                                                          "bounds": {
-                                                                            "left": 1200,
-                                                                            "top": 2640,
-                                                                            "right": 1440,
-                                                                            "bottom": 2820
-                                                                          },
-                                                                          "children": []
-                                                                        }
-                                                                      ]
-                                                                    }
-                                                                  ]
-                                                                }
-                                                              ]
-                                                            }
-                                                          ]
-                                                        },
-                                                        {
-                                                          "packageName": "com.linkedin.android",
-                                                          "className": "android.widget.SeekBar",
-                                                          "viewIdResourceName": null,
-                                                          "text": null,
-                                                          "contentDescription": null,
-                                                          "isSelected": false,
-                                                          "isScrollable": false,
-                                                          "isClickable": false,
-                                                          "isVisibleToUser": true,
-                                                          "bounds": {
-                                                            "left": 22,
-                                                            "top": 2880,
-                                                            "right": 1418,
-                                                            "bottom": 2940
-                                                          },
-                                                          "children": []
-                                                        }
-                                                      ]
-                                                    }
-                                                  ]
-                                                }
-                                              ]
-                                            },
-                                            {
-                                              "packageName": "com.linkedin.android",
-                                              "className": "android.view.View",
-                                              "viewIdResourceName": null,
-                                              "text": null,
-                                              "contentDescription": null,
-                                              "isSelected": false,
-                                              "isScrollable": false,
-                                              "isClickable": true,
-                                              "isVisibleToUser": true,
-                                              "bounds": {
-                                                "left": 630,
-                                                "top": 1470,
-                                                "right": 810,
-                                                "bottom": 1650
-                                              },
-                                              "children": [
-                                                {
-                                                  "packageName": "com.linkedin.android",
-                                                  "className": "android.view.View",
-                                                  "viewIdResourceName": null,
-                                                  "text": null,
-                                                  "contentDescription": "[REDACTED len=4]",
-                                                  "isSelected": false,
-                                                  "isScrollable": false,
-                                                  "isClickable": false,
-                                                  "isVisibleToUser": true,
-                                                  "bounds": {
-                                                    "left": 672,
-                                                    "top": 1512,
-                                                    "right": 768,
-                                                    "bottom": 1608
-                                                  },
-                                                  "children": []
-                                                },
-                                                {
-                                                  "packageName": "com.linkedin.android",
-                                                  "className": "android.widget.Button",
-                                                  "viewIdResourceName": null,
-                                                  "text": null,
-                                                  "contentDescription": null,
-                                                  "isSelected": false,
-                                                  "isScrollable": false,
-                                                  "isClickable": false,
-                                                  "isVisibleToUser": true,
-                                                  "bounds": {
-                                                    "left": 660,
-                                                    "top": 1500,
-                                                    "right": 780,
-                                                    "bottom": 1620
-                                                  },
-                                                  "children": []
-                                                }
-                                              ]
-                                            }
-                                          ]
-                                        }
-                                      ]
-                                    }
-                                  ]
-                                }
-                              ]
+                              "children": []
                             }
                           ]
                         }
                       ]
                     }
                   ]
+                }
+              ]
+            },
+            {
+              "packageName": "com.linkedin.android",
+              "className": "android.widget.LinearLayout",
+              "viewIdResourceName": "com.linkedin.android:id/home_bottom_bar",
+              "text": null,
+              "contentDescription": null,
+              "isSelected": false,
+              "isScrollable": false,
+              "isClickable": true,
+              "isVisibleToUser": true,
+              "bounds": {
+                "left": 0,
+                "top": 2880,
+                "right": 1440,
+                "bottom": 3120
+              },
+              "children": [
+                {
+                  "packageName": "com.linkedin.android",
+                  "className": "Tab",
+                  "viewIdResourceName": "com.linkedin.android:id/tab_feed",
+                  "text": null,
+                  "contentDescription": "[REDACTED len=11]",
+                  "isSelected": false,
+                  "isScrollable": false,
+                  "isClickable": true,
+                  "isVisibleToUser": true,
+                  "bounds": {
+                    "left": 7,
+                    "top": 2884,
+                    "right": 292,
+                    "bottom": 3064
+                  },
+                  "children": [
+                    {
+                      "packageName": "com.linkedin.android",
+                      "className": "android.widget.TextView",
+                      "viewIdResourceName": "com.linkedin.android:id/slim_notification_badge_label",
+                      "text": "Home",
+                      "contentDescription": null,
+                      "isSelected": false,
+                      "isScrollable": false,
+                      "isClickable": false,
+                      "isVisibleToUser": true,
+                      "bounds": {
+                        "left": 99,
+                        "top": 2997,
+                        "right": 201,
+                        "bottom": 3049
+                      },
+                      "children": []
+                    }
+                  ]
                 },
                 {
                   "packageName": "com.linkedin.android",
-                  "className": "android.view.View",
-                  "viewIdResourceName": null,
+                  "className": "Tab",
+                  "viewIdResourceName": "com.linkedin.android:id/tab_relationships",
                   "text": null,
-                  "contentDescription": null,
+                  "contentDescription": "[REDACTED len=17]",
                   "isSelected": false,
                   "isScrollable": false,
-                  "isClickable": false,
+                  "isClickable": true,
                   "isVisibleToUser": true,
                   "bounds": {
-                    "left": 0,
-                    "top": 0,
-                    "right": 4,
-                    "bottom": 4
+                    "left": 292,
+                    "top": 2884,
+                    "right": 577,
+                    "bottom": 3064
                   },
-                  "children": []
+                  "children": [
+                    {
+                      "packageName": "com.linkedin.android",
+                      "className": "android.widget.TextView",
+                      "viewIdResourceName": "com.linkedin.android:id/slim_notification_badge_label",
+                      "text": "My Network",
+                      "contentDescription": null,
+                      "isSelected": false,
+                      "isScrollable": false,
+                      "isClickable": false,
+                      "isVisibleToUser": true,
+                      "bounds": {
+                        "left": 333,
+                        "top": 2997,
+                        "right": 536,
+                        "bottom": 3049
+                      },
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "packageName": "com.linkedin.android",
+                  "className": "Tab",
+                  "viewIdResourceName": "com.linkedin.android:id/tab_notifications",
+                  "text": null,
+                  "contentDescription": "[REDACTED len=20]",
+                  "isSelected": false,
+                  "isScrollable": false,
+                  "isClickable": true,
+                  "isVisibleToUser": true,
+                  "bounds": {
+                    "left": 577,
+                    "top": 2884,
+                    "right": 862,
+                    "bottom": 3064
+                  },
+                  "children": [
+                    {
+                      "packageName": "com.linkedin.android",
+                      "className": "android.widget.TextView",
+                      "viewIdResourceName": "com.linkedin.android:id/slim_notification_badge_label",
+                      "text": "Notifications",
+                      "contentDescription": null,
+                      "isSelected": false,
+                      "isScrollable": false,
+                      "isClickable": false,
+                      "isVisibleToUser": true,
+                      "bounds": {
+                        "left": 612,
+                        "top": 2997,
+                        "right": 828,
+                        "bottom": 3049
+                      },
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "packageName": "com.linkedin.android",
+                  "className": "Tab",
+                  "viewIdResourceName": "com.linkedin.android:id/tab_video",
+                  "text": null,
+                  "contentDescription": "[REDACTED len=12]",
+                  "isSelected": true,
+                  "isScrollable": false,
+                  "isClickable": true,
+                  "isVisibleToUser": true,
+                  "bounds": {
+                    "left": 862,
+                    "top": 2884,
+                    "right": 1147,
+                    "bottom": 3064
+                  },
+                  "children": [
+                    {
+                      "packageName": "com.linkedin.android",
+                      "className": "android.widget.TextView",
+                      "viewIdResourceName": "com.linkedin.android:id/slim_notification_badge_label",
+                      "text": "Video",
+                      "contentDescription": null,
+                      "isSelected": true,
+                      "isScrollable": false,
+                      "isClickable": false,
+                      "isVisibleToUser": true,
+                      "bounds": {
+                        "left": 957,
+                        "top": 2997,
+                        "right": 1053,
+                        "bottom": 3049
+                      },
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "packageName": "com.linkedin.android",
+                  "className": "Tab",
+                  "viewIdResourceName": "com.linkedin.android:id/tab_jobs",
+                  "text": null,
+                  "contentDescription": "[REDACTED len=11]",
+                  "isSelected": false,
+                  "isScrollable": false,
+                  "isClickable": true,
+                  "isVisibleToUser": true,
+                  "bounds": {
+                    "left": 1147,
+                    "top": 2884,
+                    "right": 1432,
+                    "bottom": 3064
+                  },
+                  "children": [
+                    {
+                      "packageName": "com.linkedin.android",
+                      "className": "android.widget.TextView",
+                      "viewIdResourceName": "com.linkedin.android:id/slim_notification_badge_label",
+                      "text": "Jobs",
+                      "contentDescription": null,
+                      "isSelected": false,
+                      "isScrollable": false,
+                      "isClickable": false,
+                      "isVisibleToUser": true,
+                      "bounds": {
+                        "left": 1248,
+                        "top": 2997,
+                        "right": 1332,
+                        "bottom": 3049
+                      },
+                      "children": []
+                    }
+                  ]
                 }
               ]
             }
