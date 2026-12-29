@@ -2,4 +2,9 @@
 <resources>
     <string name="accessibility_service_label">AntiScroll</string>
     <string name="accessibility_service_description">Detects short-form feeds in the apps you choose, so AntiScroll can close them or suggest a break. It only reads the screen in apps you turn on. While you use one, it also checks which app is in front, to notice when you leave. It never saves or logs what is on your screen and has no internet access.</string>
+    <string name="overlay_leave_app">Leave app</string>
+    <string name="overlay_continue_locked">Continue in %1$d s</string>
+    <string name="overlay_continue_minutes">Continue %1$d min</string>
+    <string name="overlay_continue_seconds">Continue %1$d s</string>
+    <string name="overlay_snapshot_captured">Screen layout captured. Open AntiScroll to save it.</string>
 </resources>
