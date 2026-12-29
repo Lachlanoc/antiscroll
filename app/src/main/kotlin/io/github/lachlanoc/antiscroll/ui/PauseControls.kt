@@ -40,7 +40,9 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -142,7 +144,13 @@ fun ActivePause(
 ) {
     val remaining = untilMillis - nowMillis
     val total = rememberSaveable(untilMillis) { likelyPauseMillis(remaining, presets) }
-    val ring = @Composable { CountdownRing(remaining / total.toFloat(), formatRemaining(remaining)) }
+    val ring = @Composable {
+        CountdownRing(
+            progress = remaining / total.toFloat(),
+            label = formatRemaining(remaining),
+            description = stringResource(R.string.pause_time_left, formatRemaining(remaining)),
+        )
+    }
     val details = @Composable {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Headline(title)
@@ -166,24 +174,30 @@ fun ActivePause(
     }
 }
 
+/** Amber, like everything that is paused or waiting. The friction gate uses it too. */
 @Composable
-private fun CountdownRing(progress: Float, label: String) {
-    val description = stringResource(R.string.pause_time_left, label)
+fun CountdownRing(
+    progress: Float,
+    label: String,
+    description: String,
+    size: Dp = RING_SIZE,
+    textStyle: TextStyle = MaterialTheme.typography.headlineSmall,
+) {
     Box(
-        Modifier.size(RING_SIZE).clearAndSetSemantics { contentDescription = description },
+        Modifier.size(size).clearAndSetSemantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
         CircularProgressIndicator(
             progress = { progress.coerceIn(0f, 1f) },
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.tertiary,
-            strokeWidth = 8.dp,
-            trackColor = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.14f),
+            strokeWidth = size * 0.08f,
+            trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
             strokeCap = StrokeCap.Round,
             gapSize = 0.dp,
         )
         LimitedFontScale(1.1f) {
-            Text(label, style = MaterialTheme.typography.headlineSmall.copy(fontFeatureSettings = "tnum"))
+            Text(label, style = textStyle.copy(fontFeatureSettings = "tnum"))
         }
     }
 }

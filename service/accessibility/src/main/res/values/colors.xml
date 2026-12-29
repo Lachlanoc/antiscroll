@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The part of the app's palette that overlays need. OverlayColorsTest in :app keeps it in step with ui/Theme.kt. -->
+    <color name="overlay_background">#07090B</color>
+    <color name="overlay_container">#11161A</color>
+    <color name="overlay_track">#1D262B</color>
+    <color name="overlay_outline">#242D32</color>
+    <color name="overlay_text">#E3EAED</color>
+    <color name="overlay_text_muted">#8F9FA6</color>
+    <!-- Blue for what is on, amber for waiting. -->
+    <color name="overlay_blue">#86C5D6</color>
+    <color name="overlay_on_blue">#04222B</color>
+    <color name="overlay_amber">#EEB06A</color>
+    <color name="overlay_on_amber">#3A2100</color>
+</resources>

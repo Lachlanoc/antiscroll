@@ -3,9 +3,7 @@ package io.github.lachlanoc.antiscroll.service
 import android.accessibilityservice.AccessibilityService
 import android.annotation.SuppressLint
 import android.content.Context
-import android.graphics.Color
 import android.graphics.PixelFormat
-import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -17,8 +15,6 @@ import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.WindowInsets
 import android.view.WindowManager
 import android.widget.Button
-import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TextView
 import io.github.lachlanoc.antiscroll.model.NodeBounds
 import io.github.lachlanoc.antiscroll.model.RuleDecision
@@ -38,6 +34,7 @@ internal class OverlayController(service: AccessibilityService) {
     // Must come from the service itself: its window token is what allows accessibility overlays.
     private val windowManager = service.getSystemService(Context.WINDOW_SERVICE) as WindowManager
     private val context = ContextThemeWrapper(service, android.R.style.Theme_DeviceDefault)
+    private val views = OverlayViews(context)
     private val handler = Handler(Looper.getMainLooper())
 
     private class Cover(val app: TargetApp, val surface: SurfaceType, val view: TextView, var bounds: NodeBounds) {
@@ -57,16 +54,10 @@ internal class OverlayController(service: AccessibilityService) {
 
     fun showBanner(message: String) {
         removeBanner()
-        val view = text(message, sizeSp = 16f).apply {
-            setPadding(dp(20), dp(12), dp(20), dp(12))
-            background = GradientDrawable().apply {
-                setColor(CARD_COLOR)
-                cornerRadius = dp(24).toFloat()
-            }
-        }
+        val view = views.banner(message)
         val params = overlayParams(WRAP_CONTENT, WRAP_CONTENT, WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE).apply {
             gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
-            y = dp(72)
+            y = context.dp(72)
         }
         if (attach(view, params)) {
             banner = view
@@ -104,11 +95,7 @@ internal class OverlayController(service: AccessibilityService) {
         }
 
         hideCover()
-        val view = text(decision.message, sizeSp = 18f).apply {
-            setPadding(dp(24), dp(24), dp(24), dp(24))
-            setBackgroundColor(CARD_COLOR)
-            isClickable = true // Swallows touches, so the feed below cannot be used.
-        }
+        val view = views.cover(decision.message)
         if (!attach(view, params)) return false
         cover = Cover(decision.app, decision.surface, view, bounds)
         return true
@@ -127,8 +114,10 @@ internal class OverlayController(service: AccessibilityService) {
     }
 
     /** Returns whether the card is now showing. */
-    fun showBlockCard(message: String, onLeave: () -> Unit): Boolean =
-        showCard(listOf(text(message, sizeSp = 24f), leaveButton(onLeave)))
+    fun showBlockCard(app: TargetApp, message: String, onLeave: () -> Unit): Boolean {
+        val leave = views.filledButton(leaveLabel(app), R.color.overlay_blue, R.color.overlay_on_blue, onLeave)
+        return showCard(CardView(context, words = listOf(views.headline(message)), ring = null, buttons = listOf(leave)))
+    }
 
     fun showPauseCard(
         decision: RuleDecision.ShowAntiScrollOverlay,
@@ -136,16 +125,19 @@ internal class OverlayController(service: AccessibilityService) {
         onLeave: () -> Unit,
         onContinue: () -> Unit,
     ): Boolean {
-        val continueButton = button("", onContinue).apply { isEnabled = false }
-        val views = listOfNotNull(
-            text(decision.message, sizeSp = 24f),
-            decision.recallPrompt?.let { text(it, sizeSp = 18f) },
-            leaveButton(onLeave),
-            continueButton,
+        val leaveButton =
+            views.filledButton(leaveLabel(decision.app), R.color.overlay_amber, R.color.overlay_on_amber, onLeave)
+        val continueButton = views.quietButton("", onContinue).apply { isEnabled = false }
+        val ring = CountdownRingView(context, decision.countdownSeconds)
+        val root = CardView(
+            context,
+            words = listOfNotNull(views.headline(decision.message), decision.recallPrompt?.let(views::note)),
+            ring = ring,
+            buttons = listOf(leaveButton, continueButton),
         )
-        if (!showCard(views)) return false
+        if (!showCard(root)) return false
         isPauseCardShowing = true
-        startCountdown(continueButton, decision.countdownSeconds, snoozeSeconds)
+        startCountdown(continueButton, ring, decision.countdownSeconds, snoozeSeconds)
         return true
     }
 
@@ -163,10 +155,13 @@ internal class OverlayController(service: AccessibilityService) {
         hideCard()
     }
 
-    private fun startCountdown(button: Button, seconds: Int, snoozeSeconds: Int) {
+    private fun leaveLabel(app: TargetApp) = context.getString(R.string.overlay_leave_app, app.displayName)
+
+    private fun startCountdown(button: Button, ring: CountdownRingView, seconds: Int, snoozeSeconds: Int) {
         var remaining = seconds
         val tick = object : Runnable {
             override fun run() {
+                ring.show(remaining)
                 if (remaining > 0) {
                     button.text = context.getString(R.string.overlay_continue_locked, remaining)
                     remaining--
@@ -185,23 +180,8 @@ internal class OverlayController(service: AccessibilityService) {
         tick.run()
     }
 
-    private fun showCard(views: List<View>): Boolean {
+    private fun showCard(root: View): Boolean {
         hideCard()
-        val column = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(dp(32), dp(48), dp(32), dp(48))
-            views.forEach { view ->
-                addView(view, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { bottomMargin = dp(16) })
-            }
-        }
-        // Scrolls, so the buttons stay reachable in landscape or with large text.
-        val root = ScrollView(context).apply {
-            setBackgroundColor(CARD_COLOR)
-            isFillViewport = true
-            isClickable = true // Swallows touches, so nothing behind the card can be tapped.
-            addView(column)
-        }
         val params = overlayParams(MATCH_PARENT, MATCH_PARENT)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             // Leave the three-button navigation bar uncovered. This is empty with gesture navigation.
@@ -253,25 +233,5 @@ internal class OverlayController(service: AccessibilityService) {
         handler.removeCallbacks(hideBanner)
         banner?.let(::detach)
         banner = null
-    }
-
-    private fun leaveButton(onLeave: () -> Unit) = button(context.getString(R.string.overlay_leave_app), onLeave)
-
-    private fun button(label: String, onClick: () -> Unit) = Button(context).apply {
-        text = label
-        setOnClickListener { onClick() }
-    }
-
-    private fun text(message: String, sizeSp: Float) = TextView(context).apply {
-        text = message
-        textSize = sizeSp
-        gravity = Gravity.CENTER
-        setTextColor(Color.WHITE)
-    }
-
-    private fun dp(value: Int): Int = (value * context.resources.displayMetrics.density).toInt()
-
-    private companion object {
-        val CARD_COLOR = Color.rgb(0x14, 0x16, 0x1C)
     }
 }

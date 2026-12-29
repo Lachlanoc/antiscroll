@@ -13,6 +13,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
@@ -114,6 +115,9 @@ class ScreenSizesTest(private val name: String, qualifiers: String, fontScale: F
             .performScrollTo().performClick()
         compose.onNodeWithTag("friction_gate").assertExists()
         check("gate")
+        compose.mainClock.advanceTimeBy(61_000)
+        compose.onNode(hasSetTextAction()).assertExists()
+        check("gate-phrase")
 
         assertWithMessage("problems on $name").that(problems).isEmpty()
     }

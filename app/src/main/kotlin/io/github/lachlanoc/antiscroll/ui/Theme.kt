@@ -14,13 +14,13 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import io.github.lachlanoc.antiscroll.R
+import io.github.lachlanoc.antiscroll.service.R as ServiceR
 
 /**
  * Blue (primary) means switched on or selected. Amber (tertiary) means paused or waiting, and
  * nothing else. The background matches `@color/window_background`, which shows before Compose draws.
  */
-private val Colors = darkColorScheme(
+internal val AppColors = darkColorScheme(
     primary = Color(0xFF86C5D6),
     onPrimary = Color(0xFF04222B),
     primaryContainer = Color(0xFF1B4453),
@@ -65,7 +65,7 @@ val StatusPanelColor = Color(0xFF122A35)
 @OptIn(ExperimentalTextApi::class)
 private val HeadingFont = FontFamily(
     Font(
-        R.font.red_hat_display,
+        ServiceR.font.red_hat_display,
         weight = FontWeight.Bold,
         variationSettings = FontVariation.Settings(FontVariation.weight(FontWeight.Bold.weight)),
     ),
@@ -95,4 +95,4 @@ private val AppShapes = Shapes(
 /** Dark whatever the phone's own setting is. */
 @Composable
 fun AntiScrollTheme(content: @Composable () -> Unit) =
-    MaterialTheme(colorScheme = Colors, typography = AppTypography, shapes = AppShapes, content = content)
+    MaterialTheme(colorScheme = AppColors, typography = AppTypography, shapes = AppShapes, content = content)
