@@ -3,6 +3,7 @@ package io.github.lachlanoc.antiscroll.ui
 import com.google.common.truth.Truth.assertThat
 import io.github.lachlanoc.antiscroll.model.AntiScrollSettings
 import io.github.lachlanoc.antiscroll.model.ScheduleProfile
+import io.github.lachlanoc.antiscroll.model.SurfaceType
 import io.github.lachlanoc.antiscroll.model.TargetApp
 import io.github.lachlanoc.antiscroll.model.TimeWindow
 import io.github.lachlanoc.antiscroll.model.defaultAppConfigs
@@ -76,5 +77,22 @@ class SettingsChangesTest {
         val windows = work.windows + night.windows + TimeWindow(emptySet(), 0, 1439)
         val saved = with(WindowsSaver) { androidx.compose.runtime.saveable.SaverScope { true }.save(windows) }
         assertThat(WindowsSaver.restore(saved!!)).isEqualTo(windows)
+    }
+
+    @Test
+    fun `deleting a schedule moves its surfaces to Always On, not to the app's schedule`() {
+        val mornings = ScheduleProfile("mornings", "Mornings", windows = listOf(TimeWindow(setOf(1), 420, 540)))
+        val work = ScheduleProfile("work", "Work", windows = listOf(TimeWindow(setOf(1), 540, 1020)))
+        val settings = AntiScrollSettings().withSchedule(mornings).withSchedule(work).withApp(TargetApp.LINKEDIN) {
+            it.copy(scheduleId = "work", blockedSurfaces = setOf(SurfaceType.VIDEO, SurfaceType.HOME_FEED))
+                .withSurfaceSchedule(SurfaceType.HOME_FEED, "mornings")
+        }
+        assertThat(settings.appsUsing(mornings)).containsExactly(TargetApp.LINKEDIN)
+        assertThat(settings.appsUsing(work)).containsExactly(TargetApp.LINKEDIN)
+
+        val deleted = settings.withoutSchedule("mornings")
+        val config = deleted.configFor(TargetApp.LINKEDIN)
+        assertThat(deleted.scheduleFor(config, SurfaceType.HOME_FEED)).isEqualTo(ScheduleProfile.ALWAYS_ON)
+        assertThat(deleted.scheduleFor(config, SurfaceType.VIDEO)).isEqualTo(work)
     }
 }

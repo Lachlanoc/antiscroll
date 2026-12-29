@@ -16,10 +16,12 @@ import android.view.accessibility.AccessibilityWindowInfo
 import io.github.lachlanoc.antiscroll.model.AccessibilityInputEvent
 import io.github.lachlanoc.antiscroll.model.AntiScrollOutcome
 import io.github.lachlanoc.antiscroll.model.AntiScrollSettings
+import io.github.lachlanoc.antiscroll.model.AppRuleConfig
 import io.github.lachlanoc.antiscroll.model.RuleDecision
 import io.github.lachlanoc.antiscroll.model.StatsRepository
 import io.github.lachlanoc.antiscroll.model.SurfaceType
 import io.github.lachlanoc.antiscroll.model.TargetApp
+import io.github.lachlanoc.antiscroll.rules.rulesOnSchedule
 import java.io.IOException
 import java.time.LocalDateTime
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -69,6 +71,9 @@ class AntiScrollAccessibilityService : AccessibilityService() {
 
     private lateinit var dependencies: ServiceDependencies
     private lateinit var overlays: OverlayController
+
+    /** The time that schedules follow. Replaced in tests. */
+    internal var localTime: () -> LocalDateTime = LocalDateTime::now
 
     private var isConnected = false
     private var settings = AntiScrollSettings()
@@ -244,12 +249,14 @@ class AntiScrollAccessibilityService : AccessibilityService() {
         }
     }
 
-    private fun checkContent(packageName: String) {
-        if (isPaused(packageName)) return
-        val root = watchedRoot(packageName) ?: return
+    /** Returns whether the screen could be checked. */
+    private fun checkContent(packageName: String): Boolean {
+        if (isPaused(packageName)) return false
+        val root = watchedRoot(packageName) ?: return false
         startSession(packageName)
         val snapshot = readTree(root)
         evaluate(AccessibilityInputEvent.WindowContentChanged(packageName, now(), snapshot), isInFront = true)
+        return true
     }
 
     private fun onScrolled(packageName: String, event: AccessibilityEvent) {
@@ -328,13 +335,32 @@ class AntiScrollAccessibilityService : AccessibilityService() {
         val app = TargetApp.fromPackage(packageName) ?: return
         // No event arrives from unwatched apps, so leaving can only be noticed by looking.
         val pollJob = scope.launch {
+            var appliedRules = rulesOnSchedule(app)
             while (true) {
                 delay(FOREGROUND_POLL_MILLIS)
                 val focused = focusedPackage()
-                if (focused != null && focused != packageName) endSession()
+                if (focused != null && focused != packageName) {
+                    endSession()
+                    break
+                }
+                val rules = rulesOnSchedule(app)
+                // If the screen cannot be checked now, the next round tries again.
+                if (rules != appliedRules && applyScheduleChange(packageName, rules)) appliedRules = rules
             }
         }
         session = Session(app, packageName, now(), pollJob)
+    }
+
+    /**
+     * Looks at the screen again after a schedule started or ended, because a user who sits still
+     * causes no event. An open pause card stays until the user answers it.
+     */
+    private fun applyScheduleChange(packageName: String, rules: AppRuleConfig?): Boolean {
+        // Events are ignored while the block card shows, so it would never go away by itself.
+        if (overlays.isBlockCardShowing && rules?.blockedSurfaces?.contains(SurfaceType.FULL_APP) != true) {
+            overlays.hideCard()
+        }
+        return checkContent(packageName)
     }
 
     private fun endSession() {
@@ -396,7 +422,7 @@ class AntiScrollAccessibilityService : AccessibilityService() {
     }
 
     private fun evaluateWithLocalTime(event: AccessibilityInputEvent): RuleDecision {
-        val local = LocalDateTime.now()
+        val local = localTime()
         return dependencies.ruleEngine.evaluate(
             event = event,
             settings = settings,
@@ -404,6 +430,11 @@ class AntiScrollAccessibilityService : AccessibilityService() {
             localMinuteOfDay = local.hour * 60 + local.minute,
             nowWallMillis = System.currentTimeMillis(),
         )
+    }
+
+    private fun rulesOnSchedule(app: TargetApp): AppRuleConfig? {
+        val local = localTime()
+        return settings.rulesOnSchedule(app, local.dayOfWeek.value, local.hour * 60 + local.minute)
     }
 
     private fun goBack(decision: RuleDecision.BlockAndGoBack) {

@@ -78,11 +78,16 @@ class DataStoreSettingsRepositoryTest {
                     allowSingleItemFromDmOrLink = true,
                     scheduleId = "bed",
                     antiScrollEnabled = true,
+                    surfaceScheduleIds = mapOf(
+                        SurfaceType.VIDEO to ScheduleProfile.ALWAYS_ON_ID,
+                        SurfaceType.HOME_FEED to "mornings",
+                    ),
                 ),
             ),
             schedules = listOf(
                 ScheduleProfile.ALWAYS_ON,
                 ScheduleProfile("bed", "Bedtime 🌙", windows = listOf(TimeWindow(setOf(5, 7), 1320, 420))),
+                ScheduleProfile("mornings", "Mornings", windows = listOf(TimeWindow((1..7).toSet(), 420, 540))),
             ),
             antiScroll = AntiScrollConfig(30, 60, 240, 20, 15, 180, "Stop \"scrolling\"\n", false),
             strictMode = StrictModeConfig(true, FrictionMode.COUNTDOWN_AND_PHRASE, 120, "I mean it"),

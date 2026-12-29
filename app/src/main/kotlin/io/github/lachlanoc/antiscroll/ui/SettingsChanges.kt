@@ -39,13 +39,29 @@ fun AntiScrollSettings.withSchedule(profile: ScheduleProfile): AntiScrollSetting
     else -> copy(schedules = schedules + profile)
 }
 
-/** Deletes a schedule and moves its apps to Always On. Always On cannot be deleted. */
+/** Gives [surface] its own schedule, or with null lets it follow the app's again. */
+fun AppRuleConfig.withSurfaceSchedule(surface: SurfaceType, scheduleId: String?): AppRuleConfig = copy(
+    surfaceScheduleIds =
+        if (scheduleId == null) surfaceScheduleIds - surface else surfaceScheduleIds + (surface to scheduleId),
+)
+
+/** The apps for which [schedule] decides something, now or once they are turned on. */
+fun AntiScrollSettings.appsUsing(schedule: ScheduleProfile): List<TargetApp> = TargetApp.entries.filter { app ->
+    val config = configFor(app)
+    scheduleFor(config).id == schedule.id || config.blockedSurfaces.any { scheduleFor(config, it).id == schedule.id }
+}
+
+/** Deletes a schedule and moves its apps and surfaces to Always On. Always On cannot be deleted. */
 fun AntiScrollSettings.withoutSchedule(id: String): AntiScrollSettings {
     if (id == ScheduleProfile.ALWAYS_ON_ID) return this
     return copy(
         schedules = schedules.filterNot { it.id == id },
         appConfigs = appConfigs.mapValues { (_, config) ->
-            if (config.scheduleId == id) config.copy(scheduleId = ScheduleProfile.ALWAYS_ON_ID) else config
+            fun replaced(scheduleId: String) = if (scheduleId == id) ScheduleProfile.ALWAYS_ON_ID else scheduleId
+            config.copy(
+                scheduleId = replaced(config.scheduleId),
+                surfaceScheduleIds = config.surfaceScheduleIds.mapValues { replaced(it.value) },
+            )
         },
     )
 }

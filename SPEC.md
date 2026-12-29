@@ -41,7 +41,7 @@ Every module, PR, and third-party dependency MUST preserve these invariants:
 
 ## 3. v1 Target Apps & Granular Blocking Toggles
 
-Each app has an overall enable toggle, a **Schedule Profile** assignment (default `"Always On"`), granular surface toggles, and an independent **Anti-Scroll** toggle.
+Each app has an overall enable toggle, a **Schedule Profile** assignment (default `"Always On"`), granular surface toggles, and an independent **Anti-Scroll** toggle. Each surface follows the app's schedule unless it is given its own (section 6).
 
 | App | Package Name(s) | Blocked Surfaces (Granular Toggles) | Default On | Explicitly Preserved |
 |---|---|---|---|---|
@@ -110,7 +110,10 @@ Designed to break autopilot scrolling **without** interrupting calm, intentional
 - Users can create/edit custom profiles (e.g. `"Work Hours"`, `"Bedtime"`), each containing 1+ time windows:
   - Days of week (`Mon..Sun`)
   - Start time (`HH:mm`) & End time (`HH:mm`), supporting overnight wrap (e.g. `22:00` → `07:00`). An overnight window belongs to the day it **starts**: Sunday `22:00` → `07:00` is active on Monday at `06:00`, even if Monday is not selected.
-- Each app is assigned a schedule profile. If that profile no longer exists, the app falls back to `"Always On"`, so a deleted schedule never silently stops blocking. Blocking and Anti-Scroll only fire when the app's assigned schedule is active at the current local time.
+- Each app is assigned a schedule profile. If that profile no longer exists, the app falls back to `"Always On"`, so a deleted schedule never silently stops blocking.
+- Each surface can be assigned its own profile, e.g. Instagram Reels always and the home feed only from `07:00` to `09:00`. A surface without one follows the app's profile. A surface whose own profile no longer exists falls back to `"Always On"`, not to the app's profile.
+- A surface is only blocked while its schedule is active at the current local time. Anti-Scroll always follows the app's own profile, whatever the schedules of its surfaces. A pause applies to the whole app.
+- A schedule that starts or ends while the app is open takes effect within about a second, even if the user does nothing: covers and the full-app block card appear or go away. An open Anti-Scroll pause card stays until the user answers it.
 
 ---
 
@@ -120,7 +123,8 @@ Prevents impulsive mid-craving rule weakening without spying on Android Settings
 
 - **Asymmetric gating:**
   - **Tightening protection** (enabling a blocker, enabling Strict Mode, adding schedule hours, lowering scroll thresholds) is **always instant**.
-  - **Weakening protection** (disabling an app/surface blocker, disabling Anti-Scroll, disabling Strict Mode, widening/removing a schedule, raising scroll thresholds) requires passing the configured friction gate.
+  - **Weakening protection** (disabling an app/surface blocker, disabling Anti-Scroll, disabling Strict Mode, shortening a schedule or moving to one that leaves out hours that were covered, raising scroll thresholds) requires passing the configured friction gate.
+  - Schedules are compared per surface: each surface that was blocked must stay blocked at every time of the week at which it was. The app's own schedule is compared only for Anti-Scroll, if that was on, and for the surfaces that follow it.
 - **Configurable friction types:**
   1. **Hold-screen countdown** (configurable `15–180s`, default `60s`): screen stays awake; leaving the app or backgrounding resets the timer to 0.
   2. **Confirmation phrase:** user must type an exact phrase (random mindfulness sentence or user-defined phrase; paste disabled).
