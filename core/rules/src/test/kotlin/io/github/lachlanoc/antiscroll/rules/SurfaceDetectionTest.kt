@@ -208,6 +208,19 @@ class SurfaceDetectionTest {
         bounds == NodeBounds(664, 354, 1245, 534)
 
     @Test
+    fun `X's Following tab may be slightly out of line with For you`() {
+        fun decideWithTabAt(bounds: NodeBounds) = decide(
+            checkNotNull(Fixtures.load("x/for_you").edit { if (it.isFollowingTab()) it.copy(bounds = bounds) else it }),
+        )
+
+        val shifted = NodeBounds(664, 370, 1245, 518)
+        assertThat((decideWithTabAt(shifted) as SwitchTab).targetBounds).isEqualTo(shifted)
+        assertThat(decideWithTabAt(NodeBounds(664, 371, 1245, 534))).isInstanceOf(CoverRegion::class.java)
+        // A follow button right below the tabs.
+        assertThat(decideWithTabAt(NodeBounds(1000, 530, 1400, 650))).isInstanceOf(CoverRegion::class.java)
+    }
+
+    @Test
     fun `X covers the feed when the Following tab is missing`() {
         val screen = checkNotNull(Fixtures.load("x/for_you").edit { it.takeIf { node -> !node.isFollowingTab() } })
         val expected = CoverRegion(

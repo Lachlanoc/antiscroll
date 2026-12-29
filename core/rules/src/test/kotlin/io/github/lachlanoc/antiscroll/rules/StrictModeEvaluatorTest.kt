@@ -48,6 +48,8 @@ class StrictModeEvaluatorTest {
         "countdown dropped" to gate { copy(frictionMode = FrictionMode.PHRASE_ONLY) },
         "phrase dropped" to gate { copy(frictionMode = FrictionMode.COUNTDOWN_ONLY) },
         "shorter phrase" to gate { copy(customPhrase = "a") },
+        "same length but trivial phrase" to gate { copy(customPhrase = "a".repeat("I choose this".length)) },
+        "longer but trivial phrase" to gate { copy(customPhrase = "a".repeat(100)) },
         "custom phrase removed" to gate { copy(customPhrase = null) },
         "app off" to instagram { copy(enabled = false) },
         "app removed" to strict.copy(appConfigs = strict.appConfigs - TargetApp.INSTAGRAM),
@@ -72,7 +74,7 @@ class StrictModeEvaluatorTest {
     private val notWeaker = mapOf(
         "unchanged" to strict,
         "longer countdown" to gate { copy(countdownSeconds = 180) },
-        "longer phrase" to gate { copy(customPhrase = "I choose this on purpose") },
+        "phrase with outer spaces" to gate { copy(customPhrase = " I choose this ") },
         "surface on" to instagram { copy(blockedSurfaces = blockedSurfaces + SurfaceType.HOME_FEED) },
         "app on" to edit(TargetApp.LINKEDIN) { copy(enabled = true, antiScrollEnabled = true) },
         "rules of a disabled app" to edit(TargetApp.LINKEDIN) { copy(blockedSurfaces = emptySet()) },
@@ -118,6 +120,14 @@ class StrictModeEvaluatorTest {
         val changed = countdownOnly.copy(strictMode = countdownOnly.strictMode.copy(customPhrase = "a"))
 
         assertWithMessage("phrase").that(StrictModeEvaluator.requiresFriction(countdownOnly, changed)).isFalse()
+    }
+
+    @Test
+    fun `replacing the built-in phrase needs friction in phrase-only mode`() {
+        val builtIn = gate { copy(frictionMode = FrictionMode.PHRASE_ONLY, customPhrase = null) }
+        val custom = builtIn.copy(strictMode = builtIn.strictMode.copy(customPhrase = "a".repeat(100)))
+
+        assertWithMessage("built-in to custom").that(StrictModeEvaluator.requiresFriction(builtIn, custom)).isTrue()
     }
 
     @Test

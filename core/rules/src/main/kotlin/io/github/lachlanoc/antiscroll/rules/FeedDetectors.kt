@@ -1,6 +1,8 @@
 package io.github.lachlanoc.antiscroll.rules
 
+import io.github.lachlanoc.antiscroll.model.NodeBounds
 import io.github.lachlanoc.antiscroll.model.SurfaceType
+import kotlin.math.abs
 
 internal object YouTubeDetector : SurfaceDetector {
     // Exact IDs only: ordinary screens keep a `reel_time_bar`.
@@ -40,6 +42,8 @@ internal object FacebookDetector : SurfaceDetector {
 }
 
 internal object XDetector : SurfaceDetector {
+    private const val ROW_TOLERANCE_PX = 16
+
     override fun detect(tree: UiTree): DetectedSurface? {
         // Explore also has a "For you" tab, and must stay usable for search.
         val homeTab = tree.selectedBottomTab("Home")
@@ -54,7 +58,7 @@ internal object XDetector : SurfaceDetector {
         // "Following" is also the label of follow buttons in the feed, so stay in the same row.
         val following = tree.nodes.firstOrNull {
             it !== forYou && it.isClickable && it.isLabelled("Following") &&
-                it.bounds?.top == row.top && it.bounds?.bottom == row.bottom
+                it.bounds?.isInRow(row) == true
         }?.bounds
         return if (following != null) {
             DetectedSurface(SurfaceType.FOR_YOU, SurfaceAction.SwitchTab(following))
@@ -62,6 +66,10 @@ internal object XDetector : SurfaceDetector {
             cover(SurfaceType.FOR_YOU, tree.region(top = row.bottom, bottom = homeTab?.bounds?.top))
         }
     }
+
+    /** Both edges must match, so a button that merely touches the row does not count. */
+    private fun NodeBounds.isInRow(row: NodeBounds) =
+        abs(top - row.top) <= ROW_TOLERANCE_PX && abs(bottom - row.bottom) <= ROW_TOLERANCE_PX
 }
 
 internal object LinkedInDetector : SurfaceDetector {
