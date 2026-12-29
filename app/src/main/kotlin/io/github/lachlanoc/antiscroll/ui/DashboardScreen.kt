@@ -1,6 +1,9 @@
 package io.github.lachlanoc.antiscroll.ui
 
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,6 +11,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.CardDefaults
@@ -16,9 +20,11 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -31,8 +37,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -283,74 +293,138 @@ private fun AppCard(
     val app = config.app
     val globallyPaused = pauseState.isGloballyPaused(nowMillis)
     val directlyPaused = pauseState.isAppPausedDirectly(app, nowMillis)
+    var expanded by rememberSaveable(app) { mutableStateOf(false) }
+    val chevronRotation by animateFloatAsState(if (expanded) 180f else 0f, label = "chevron")
+
+    val summary = appSummaryText(config, schedule, globallyPaused, directlyPaused, pauseState.pausedUntil(app), nowMillis)
+    val highlightSummary = config.enabled && directlyPaused
 
     SectionCard(Modifier.testTag("app_${app.name}")) {
-        SwitchRow(
-            title = app.displayName,
-            checked = config.enabled,
-            onCheckedChange = { enabled -> onChange { it.copy(enabled = enabled) } },
-            supporting = when {
-                !config.enabled -> stringResource(R.string.app_off)
-                config.blockedSurfaces.isEmpty() && !config.antiScrollEnabled ->
-                    stringResource(R.string.app_nothing_blocked)
-                else -> null
-            },
-        )
-        if (!config.enabled) return@SectionCard
-
-        HorizontalDivider()
-        AppPauseRow(
-            globallyPaused = globallyPaused,
-            directlyPaused = directlyPaused,
-            pausedUntilMillis = pauseState.pausedUntil(app),
-            presets = pausePresets,
-            nowMillis = nowMillis,
-            onPause = onPause,
-            onResume = onResume,
-        )
-        HorizontalDivider()
-        Column {
-            Text(stringResource(R.string.app_block_heading), style = MaterialTheme.typography.bodyLarge)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                app.surfaces.forEach { surface ->
-                    val selected = surface in config.blockedSurfaces
-                    FilterChip(
-                        selected = selected,
-                        onClick = {
-                            onChange {
-                                it.copy(
-                                    blockedSurfaces =
-                                        if (selected) it.blockedSurfaces - surface else it.blockedSurfaces + surface,
-                                )
-                            }
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .clickable(
+                        onClickLabel = stringResource(if (expanded) R.string.app_collapse else R.string.app_expand),
+                    ) { expanded = !expanded }
+                    .padding(vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(app.displayName, style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        summary,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = if (highlightSummary) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
                         },
-                        label = { Text(stringResource(surface.label)) },
                     )
                 }
+                Icon(
+                    painter = painterResource(R.drawable.ic_chevron_down),
+                    contentDescription = null,
+                    modifier = Modifier.rotate(chevronRotation),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
-        }
-        if (app.supportsSingleItem) {
-            SwitchRow(
-                title = stringResource(
-                    if (app == TargetApp.TIKTOK) R.string.app_single_item_link else R.string.app_single_item,
-                ),
-                supporting = stringResource(R.string.app_single_item_body),
-                checked = config.allowSingleItemFromDmOrLink,
-                onCheckedChange = { allow -> onChange { it.copy(allowSingleItemFromDmOrLink = allow) } },
+            Switch(
+                checked = config.enabled,
+                onCheckedChange = { enabled -> onChange { it.copy(enabled = enabled) } },
+                modifier = Modifier.semantics { contentDescription = app.displayName },
             )
         }
-        SwitchRow(
-            title = stringResource(R.string.app_anti_scroll),
-            supporting = stringResource(R.string.app_anti_scroll_body),
-            checked = config.antiScrollEnabled,
-            onCheckedChange = { enabled -> onChange { it.copy(antiScrollEnabled = enabled) } },
-        )
-        SchedulePicker(
-            selected = schedule,
-            schedules = schedules,
-            onSelect = { id -> onChange { it.copy(scheduleId = id) } },
-            onManageSchedules = onManageSchedules,
-        )
+
+        AnimatedVisibility(visible = expanded) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (config.enabled) {
+                    HorizontalDivider()
+                    AppPauseRow(
+                        globallyPaused = globallyPaused,
+                        directlyPaused = directlyPaused,
+                        pausedUntilMillis = pauseState.pausedUntil(app),
+                        presets = pausePresets,
+                        nowMillis = nowMillis,
+                        onPause = onPause,
+                        onResume = onResume,
+                    )
+                }
+                HorizontalDivider()
+                Column {
+                    Text(stringResource(R.string.app_block_heading), style = MaterialTheme.typography.bodyLarge)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        app.surfaces.forEach { surface ->
+                            val selected = surface in config.blockedSurfaces
+                            FilterChip(
+                                selected = selected,
+                                onClick = {
+                                    onChange {
+                                        it.copy(
+                                            blockedSurfaces =
+                                                if (selected) it.blockedSurfaces - surface else it.blockedSurfaces + surface,
+                                        )
+                                    }
+                                },
+                                label = { Text(stringResource(surface.label)) },
+                            )
+                        }
+                    }
+                }
+                if (app.supportsSingleItem) {
+                    SwitchRow(
+                        title = stringResource(
+                            if (app == TargetApp.TIKTOK) R.string.app_single_item_link else R.string.app_single_item,
+                        ),
+                        supporting = stringResource(R.string.app_single_item_body),
+                        checked = config.allowSingleItemFromDmOrLink,
+                        onCheckedChange = { allow -> onChange { it.copy(allowSingleItemFromDmOrLink = allow) } },
+                    )
+                }
+                SwitchRow(
+                    title = stringResource(R.string.app_anti_scroll),
+                    supporting = stringResource(R.string.app_anti_scroll_body),
+                    checked = config.antiScrollEnabled,
+                    onCheckedChange = { enabled -> onChange { it.copy(antiScrollEnabled = enabled) } },
+                )
+                SchedulePicker(
+                    selected = schedule,
+                    schedules = schedules,
+                    onSelect = { id -> onChange { it.copy(scheduleId = id) } },
+                    onManageSchedules = onManageSchedules,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun appSummaryText(
+    config: AppRuleConfig,
+    schedule: ScheduleProfile,
+    globallyPaused: Boolean,
+    directlyPaused: Boolean,
+    pausedUntilMillis: Long,
+    nowMillis: Long,
+): String = when {
+    !config.enabled -> stringResource(R.string.app_off)
+    directlyPaused -> stringResource(R.string.pause_app_active, formatRemaining(pausedUntilMillis - nowMillis))
+    globallyPaused -> stringResource(R.string.pause_app_global_active, formatRemaining(pausedUntilMillis - nowMillis))
+    config.blockedSurfaces.isEmpty() && !config.antiScrollEnabled -> stringResource(R.string.app_nothing_blocked)
+    else -> {
+        val parts = mutableListOf<String>()
+        val surfaceLabels = config.app.surfaces
+            .filter { it in config.blockedSurfaces }
+            .map { stringResource(it.label) }
+        if (surfaceLabels.isNotEmpty()) parts += surfaceLabels.joinToString()
+        if (config.antiScrollEnabled) parts += stringResource(R.string.app_anti_scroll)
+        if (!schedule.isBuiltInAlwaysOn) parts += schedule.name
+        parts.joinToString(" · ")
     }
 }
 

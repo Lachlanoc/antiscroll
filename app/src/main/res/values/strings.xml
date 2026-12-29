@@ -62,6 +62,8 @@
     <string name="pause_option_label">Min #%1$d</string>
     <string name="pause_edit_error">Enter a number from 1 to 60 for each option.</string>
     <string name="app_off">Off</string>
+    <string name="app_expand">Expand options</string>
+    <string name="app_collapse">Collapse options</string>
     <string name="app_nothing_blocked">Nothing chosen yet. Pick something to block, or turn on Anti-Scroll.</string>
     <string name="app_block_heading">Block</string>
     <string name="surface_reels">Reels</string>
