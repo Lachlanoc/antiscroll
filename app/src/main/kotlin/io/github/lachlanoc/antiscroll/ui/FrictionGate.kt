@@ -6,8 +6,10 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -16,7 +18,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -37,15 +38,13 @@ import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.Clipboard
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -95,56 +94,69 @@ fun FrictionGate(
 
     BackHandler(onBack = onCancel)
 
-    Surface(Modifier.fillMaxSize().testTag("friction_gate")) {
-        Box(Modifier.safeDrawingPadding(), contentAlignment = Alignment.Center) {
-            Column(
-                Modifier.verticalScroll(rememberScrollState()).widthIn(max = 480.dp).fillMaxWidth().padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(20.dp),
-            ) {
-                Text(
-                    stringResource(R.string.gate_title),
-                    Modifier.semantics { heading() },
-                    style = MaterialTheme.typography.headlineMedium,
+    val passed = !counting && (!config.frictionMode.hasPhrase || phraseMatches(phrase, typed))
+    val intro = @Composable {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Headline(stringResource(R.string.gate_title))
+            Text(
+                stringResource(
+                    when (reason) {
+                        GateReason.STRICT_MODE -> R.string.gate_body
+                        GateReason.REPEATED_PAUSE -> R.string.gate_body_repeated_pause
+                    },
+                ),
+            )
+        }
+    }
+    val task = @Composable {
+        Column(
+            Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            if (counting) {
+                CountdownRing(
+                    progress = remaining / total.toFloat(),
+                    label = remaining.toString(),
+                    description = stringResource(R.string.gate_countdown_description, remaining),
+                    size = 176.dp,
+                    textStyle = MaterialTheme.typography.displayMedium,
                 )
-                Text(
-                    stringResource(
-                        when (reason) {
-                            GateReason.STRICT_MODE -> R.string.gate_body
-                            GateReason.REPEATED_PAUSE -> R.string.gate_body_repeated_pause
-                        },
-                    ),
-                    textAlign = TextAlign.Center,
-                )
-
-                if (counting) {
-                    Countdown(remaining, total)
-                    SupportingText(stringResource(R.string.gate_countdown_hint))
-                } else if (config.frictionMode.hasPhrase) {
-                    PhraseInput(phrase, typed, onTyped = { typed = it })
-                }
-
-                val passed = !counting && (!config.frictionMode.hasPhrase || phraseMatches(phrase, typed))
-                Button(onClick = onCancel, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.gate_cancel))
-                }
-                TextButton(onClick = onPassed, enabled = passed, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.gate_confirm))
-                }
+                SupportingText(stringResource(R.string.gate_countdown_hint))
+            } else if (config.frictionMode.hasPhrase) {
+                PhraseInput(phrase, typed, onTyped = { typed = it })
             }
         }
     }
-}
+    val buttons = @Composable {
+        Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(4.dp)) {
+            Button(onClick = onCancel, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+                Text(stringResource(R.string.gate_cancel))
+            }
+            TextButton(onClick = onPassed, enabled = passed, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+                Text(stringResource(R.string.gate_confirm))
+            }
+        }
+    }
 
-@Composable
-private fun Countdown(remaining: Int, total: Int) {
-    val description = stringResource(R.string.gate_countdown_description, remaining)
-    Box(
-        Modifier.size(160.dp).clearAndSetSemantics { contentDescription = description },
-        contentAlignment = Alignment.Center,
-    ) {
-        CircularProgressIndicator(progress = { remaining / total.toFloat() }, modifier = Modifier.fillMaxSize())
-        Text(remaining.toString(), style = MaterialTheme.typography.displayMedium)
+    // Not the space left by the keyboard: rearranging while it opens would close it again.
+    val window = LocalWindowInfo.current.containerSize
+    val isWide = with(LocalDensity.current) { window.width > window.height && window.width.toDp() >= 560.dp }
+    Surface(Modifier.fillMaxSize().testTag("friction_gate")) {
+        Box(Modifier.safeDrawingPadding(), contentAlignment = Alignment.Center) {
+            val page = Modifier.verticalScroll(rememberScrollState())
+                .widthIn(max = if (isWide) 880.dp else 480.dp)
+                .fillMaxWidth()
+                .padding(24.dp)
+            if (isWide) {
+                Row(page, Arrangement.spacedBy(32.dp), Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), Arrangement.spacedBy(24.dp)) { intro(); buttons() }
+                    Box(Modifier.weight(1f)) { task() }
+                }
+            } else {
+                Column(page, Arrangement.spacedBy(32.dp)) { intro(); task(); buttons() }
+            }
+        }
     }
 }
 
@@ -153,8 +165,16 @@ private fun PhraseInput(phrase: String, typed: String, onTyped: (String) -> Unit
     var pasteBlocked by remember { mutableStateOf(false) }
     val context = LocalContext.current
 
-    SupportingText(stringResource(R.string.gate_phrase_hint))
-    Text(phrase, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+    Surface(
+        Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+    ) {
+        Column(Modifier.padding(16.dp), Arrangement.spacedBy(4.dp)) {
+            SupportingText(stringResource(R.string.gate_phrase_hint))
+            LimitedFontScale(1.4f) { Text(phrase, style = MaterialTheme.typography.titleLarge) }
+        }
+    }
     // The empty clipboard covers the text menu, keyboard shortcuts and accessibility actions.
     CompositionLocalProvider(LocalClipboard provides remember(context) { EmptyClipboard(context) }) {
         OutlinedTextField(
