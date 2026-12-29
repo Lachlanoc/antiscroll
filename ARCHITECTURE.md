@@ -118,6 +118,8 @@ data class AppRuleConfig(
     val allowSingleItemFromDmOrLink: Boolean = false, // only supported by Instagram, YouTube and TikTok
     val scheduleId: String = ScheduleProfile.ALWAYS_ON_ID,
     val antiScrollEnabled: Boolean = false,
+    /** Schedules of single surfaces, by id. A surface that is not listed follows [scheduleId]. */
+    val surfaceScheduleIds: Map<SurfaceType, String> = emptyMap(),
 )
 
 @Serializable
@@ -179,6 +181,12 @@ data class AntiScrollSettings(
     /** The schedule assigned to [config], or Always On if that schedule no longer exists. */
     fun scheduleFor(config: AppRuleConfig): ScheduleProfile =
         schedules.firstOrNull { it.id == config.scheduleId } ?: ScheduleProfile.ALWAYS_ON
+
+    /** The schedule for blocking [surface]: its own if it has one, and otherwise that of the app. */
+    fun scheduleFor(config: AppRuleConfig, surface: SurfaceType): ScheduleProfile =
+        config.surfaceScheduleIds[surface]
+            ?.let { id -> schedules.firstOrNull { it.id == id } ?: ScheduleProfile.ALWAYS_ON }
+            ?: scheduleFor(config)
 
     /** May be empty, which Android treats as "every app": the service must use `scopedPackageNames()`. */
     fun activePackageNames(): Set<String> =

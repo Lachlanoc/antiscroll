@@ -9,8 +9,10 @@ import io.github.lachlanoc.antiscroll.model.StatsRepository
 import io.github.lachlanoc.antiscroll.model.SurfaceType
 import io.github.lachlanoc.antiscroll.model.TargetApp
 import java.io.IOException
+import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 
 class FakeSettingsRepository(initial: AntiScrollSettings = AntiScrollSettings()) : SettingsRepository {
@@ -44,13 +46,19 @@ class FakeDebugSnapshotSource : DebugSnapshotSource {
     }
 }
 
-class FakeStatsRepository(initial: List<DailyAppStats> = emptyList()) : StatsRepository {
-    private val stats = MutableStateFlow(initial)
+/** [initial] counts as today. [earlier] has the time at which each other entry happened. */
+class FakeStatsRepository(
+    initial: List<DailyAppStats> = emptyList(),
+    earlier: List<Pair<Long, DailyAppStats>> = emptyList(),
+) : StatsRepository {
+    private val stats = MutableStateFlow(earlier + initial.map { Long.MAX_VALUE to it })
     val requestedSince = mutableListOf<Long>()
 
     override fun observeStatsSince(sinceMillis: Long): Flow<List<DailyAppStats>> {
         requestedSince += sinceMillis
-        return stats
+        return stats.map { all ->
+            listOf(DayStats(LocalDate.EPOCH, all.filter { (time, _) -> time >= sinceMillis }.map { it.second })).combined()
+        }
     }
 
     override suspend fun clearAllStats() {

@@ -21,7 +21,9 @@ import io.github.lachlanoc.antiscroll.R
 import io.github.lachlanoc.antiscroll.service.AntiScrollAccessibilityService
 import kotlinx.coroutines.delay
 
-data class DeviceStatus(val serviceRunning: Boolean, val batteryUnrestricted: Boolean)
+data class DeviceStatus(val serviceRunning: Boolean, val batteryUnrestricted: Boolean) {
+    val isReady: Boolean get() = serviceRunning && batteryUnrestricted
+}
 
 /**
  * Android lists only the services it has connected to, so this is also false when the switch is

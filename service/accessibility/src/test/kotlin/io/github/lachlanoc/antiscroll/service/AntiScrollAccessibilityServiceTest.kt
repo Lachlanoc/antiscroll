@@ -36,6 +36,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadow.api.Shadow
+import org.robolectric.shadows.ShadowChoreographer
 import org.robolectric.shadows.ShadowWindowManagerImpl
 import org.robolectric.util.ReflectionHelpers
 
@@ -84,6 +85,12 @@ class AntiScrollAccessibilityServiceTest {
         val (recordedApp, duration) = stats.sessions.single()
         assertThat(recordedApp).isEqualTo(app)
         assertThat(duration).isIn(Range.closed(millis, millis + 20)) // Drawing advances Robolectric's clock a little.
+    }
+
+    /** Otherwise each frame of the countdown ring moves the clock on, even while nothing waits. */
+    private fun keepAnimationsInRealTime() {
+        ShadowChoreographer.setPaused(true)
+        ShadowChoreographer.setFrameDelay(Duration.ofMillis(16))
     }
 
     private fun idle(millis: Long = 0) = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(millis))
@@ -447,7 +454,7 @@ class AntiScrollAccessibilityServiceTest {
     }
 
     @Test
-    fun `the block card stays until Leave app, which is not undone by late events`() {
+    fun `the block card stays until Leave is tapped, which is not undone by late events`() {
         engine.decision = blockCard
         openScreen()
         engine.decision = RuleDecision.Allow
@@ -456,7 +463,7 @@ class AntiScrollAccessibilityServiceTest {
         assertThat(overlays().single().windowParams.flags and FLAG_NOT_FOCUSABLE).isNotEqualTo(0)
 
         engine.decision = blockCard
-        button("Leave app").performClick()
+        button("Leave Instagram").performClick()
         changeContent()
         idle(200)
 
@@ -470,11 +477,12 @@ class AntiScrollAccessibilityServiceTest {
 
     @Test
     fun `the pause card unlocks Continue after the countdown`() {
+        keepAnimationsInRealTime()
         engine.decision = pauseCard
         openScreen()
         engine.decision = RuleDecision.Allow
         assertThat(overlays().single().allTexts().map { it.text.toString() })
-            .containsExactly("Take a breath", "On purpose?", "Leave app", "Continue in 3 s").inOrder()
+            .containsExactly("Take a breath", "On purpose?", "Leave Instagram", "Continue in 3 s").inOrder()
         assertThat(button("Continue in 3 s").isEnabled).isFalse()
 
         idle(1_000)
@@ -493,7 +501,7 @@ class AntiScrollAccessibilityServiceTest {
     fun `leaving from the pause card is recorded once`() {
         engine.decision = pauseCard
         openScreen()
-        button("Leave app").performClick()
+        button("Leave Instagram").performClick()
         show(LAUNCHER)
         idle(2_000)
 
@@ -581,6 +589,7 @@ class AntiScrollAccessibilityServiceTest {
 
     @Test
     fun `onDestroy removes overlays, records the session and stops all work`() {
+        keepAnimationsInRealTime()
         engine.decision = pauseCard
         openScreen()
         changeContent()

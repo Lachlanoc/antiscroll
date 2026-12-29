@@ -12,25 +12,40 @@
     <string name="cannot_open_settings">Couldn\'t open that screen. Open it from your phone\'s Settings app.</string>
 
     <!-- Navigation -->
-    <string name="nav_apps">Apps</string>
-    <string name="nav_schedules">Schedules</string>
-    <string name="nav_anti_scroll">Anti-Scroll</string>
-    <string name="nav_strict">Strict</string>
+    <string name="nav_home">Home</string>
     <string name="nav_stats">Stats</string>
-    <string name="title_strict_mode">Strict Mode</string>
     <string name="title_settings">Settings</string>
+    <string name="title_schedules">Schedules</string>
+    <string name="title_anti_scroll">Anti-Scroll</string>
+    <string name="title_strict_mode">Strict Mode</string>
     <string name="title_setup">Setup guide</string>
+    <string name="title_about">Privacy and about</string>
     <string name="title_new_schedule">New schedule</string>
     <string name="title_edit_schedule">Edit schedule</string>
+
+    <!-- First use -->
+    <string name="welcome_title">Block the feeds, keep the apps</string>
+    <string name="welcome_body">AntiScroll closes Reels, Shorts and other endless feeds. Your messages, searches and subscriptions keep working.</string>
+    <string name="welcome_offline">It has no internet access, so nothing about you can leave this phone.</string>
+    <string name="welcome_scope">It only reads the screen in apps you turn on.</string>
+    <string name="welcome_free">It is free and open source, with no ads or accounts.</string>
+    <string name="welcome_start">Get started</string>
+    <string name="welcome_skip">Skip setup</string>
+    <string name="welcome_continue">Continue</string>
+    <string name="welcome_later">Later</string>
+    <string name="welcome_finish">Finish</string>
+    <string name="welcome_progress">Step %1$d of %2$d</string>
+    <string name="welcome_apps_title">Which apps should it watch?</string>
+    <string name="welcome_apps_body">You can fine-tune each one afterwards.</string>
+    <string name="welcome_blocks">Blocks %1$s</string>
+    <string name="welcome_blocks_all">Blocks the whole app</string>
 
     <!-- Service status and setup -->
     <string name="status_off_title">AntiScroll isn\'t running</string>
     <string name="status_off_body">Nothing is blocked until you turn on its accessibility service.</string>
     <string name="status_off_action">Set up</string>
-    <string name="status_on">AntiScroll is running</string>
     <string name="status_battery_title">Android may stop AntiScroll</string>
-    <string name="status_battery_body">Set Battery to Unrestricted so Android doesn\'t kill the service.</string>
-    <string name="status_battery_action">Show me how</string>
+    <string name="status_battery_body">Set its Battery to Unrestricted to prevent this.</string>
     <string name="setup_done">Done</string>
     <string name="setup_service_title">Turn on the accessibility service</string>
     <string name="setup_service_privacy">AntiScroll uses it to notice feeds in the apps you choose and close them. It only reads the screen in apps you turn on, never saves or logs what is on it, and has no internet access.</string>
@@ -42,30 +57,53 @@
     <string name="setup_battery_body">Set Battery to Unrestricted so Android doesn\'t kill the service.\n\n• Samsung (One UI): App info → Battery → Unrestricted. Also check that AntiScroll isn\'t listed under Sleeping apps in Settings → Battery → Background usage limits.\n• Other phones: App info → App battery usage → Unrestricted. Names vary a little by Android version.</string>
     <string name="setup_open_app_info">Open App info</string>
 
-    <!-- Apps -->
-    <string name="pause_title">Pause restrictions</string>
+    <!-- Home -->
+    <plurals name="home_blocking">
+        <item quantity="one">Blocking feeds in %1$d app</item>
+        <item quantity="other">Blocking feeds in %1$d apps</item>
+    </plurals>
+    <plurals name="home_watching">
+        <item quantity="one">Anti-Scroll is on in %1$d app</item>
+        <item quantity="other">Anti-Scroll is on in %1$d apps</item>
+    </plurals>
+    <string name="home_paused">Everything is paused</string>
+    <string name="home_nothing_chosen">Nothing is blocked yet</string>
+    <string name="home_nothing_chosen_body">Turn on an app below. Tap its name to choose what to block.</string>
+    <string name="home_nothing_active">Nothing is blocked right now</string>
+    <string name="home_nothing_active_body">Your apps are paused or outside their schedule.</string>
+    <string name="home_no_blocks_today">None blocked so far today</string>
+    <plurals name="home_blocks_today">
+        <item quantity="one">%1$d blocked so far today</item>
+        <item quantity="other">%1$d blocked so far today</item>
+    </plurals>
+
+    <!-- Pauses -->
+    <string name="pause_everything">Pause everything for</string>
+    <string name="pause_everything_description">Pause everything for %1$s</string>
+    <string name="pause_app_description">Pause %1$s for %2$s</string>
+    <string name="pause_edit_description">Edit pause lengths</string>
+    <string name="pause_app_heading">Pause %1$s for</string>
+    <string name="pause_time_left">%1$s left</string>
     <string name="pause_edit_durations">Edit</string>
-    <string name="pause_intro">Pause all enabled apps for a few minutes. Pausing 3 times in a row triggers an extra check.</string>
-    <string name="pause_no_apps">Turn on an app below to pause its restrictions.</string>
     <string name="pause_streak_one_left">1 quick pause left before an extra check.</string>
     <string name="pause_streak_next_gated">Next pause needs an extra check (3 in a row).</string>
     <string name="pause_minutes_label">%1$d min</string>
-    <string name="pause_minutes_short">%1$dm</string>
-    <string name="pause_global_active">All restrictions paused · %1$s left</string>
     <string name="pause_resume_now">Resume now</string>
-    <string name="pause_app_label">Pause</string>
     <string name="pause_app_active">Paused · %1$s left</string>
-    <string name="pause_app_global_active">Paused (all apps · %1$s left)</string>
+    <string name="pause_app_global_active">Everything is paused · %1$s left</string>
     <string name="pause_resume">Resume</string>
     <string name="pause_edit_title">Pause durations</string>
-    <string name="pause_edit_body">Choose the minutes for each quick pause button (1–60).</string>
-    <string name="pause_option_label">Min #%1$d</string>
-    <string name="pause_edit_error">Enter a number from 1 to 60 for each option.</string>
+    <string name="pause_option_label">Button %1$d</string>
+
+    <!-- Apps -->
     <string name="app_off">Off</string>
-    <string name="app_expand">Expand options</string>
-    <string name="app_collapse">Collapse options</string>
+    <string name="app_off_note">%1$s is off, so nothing is blocked. These settings apply once you turn it on.</string>
+    <string name="app_off_schedule_note">Outside its schedule right now, so nothing is blocked.</string>
+    <string name="app_paused">%1$s is paused</string>
+    <string name="app_rules_heading">Rules</string>
+    <string name="app_not_installed">Not installed</string>
     <string name="app_nothing_blocked">Nothing chosen yet. Pick something to block, or turn on Anti-Scroll.</string>
-    <string name="app_block_heading">Block</string>
+    <string name="app_block_heading">What to block</string>
     <string name="surface_reels">Reels</string>
     <string name="surface_explore">Explore</string>
     <string name="surface_shorts">Shorts</string>
@@ -82,7 +120,7 @@
     <string name="app_manage_schedules">Manage schedules…</string>
 
     <!-- Schedules -->
-    <string name="schedules_intro">Choose when blocking and Anti-Scroll apply, then pick a schedule for each app on the Apps screen.</string>
+    <string name="schedules_intro">Blocking and Anti-Scroll only apply during an app\'s schedule. Pick it on the app\'s page.</string>
     <string name="always_on_body">Every day, all day. Built in.</string>
     <string name="schedule_used_by">Used by %1$s</string>
     <string name="schedule_new">New schedule</string>
@@ -92,14 +130,15 @@
     <string name="schedule_every_day">Every day</string>
     <string name="schedule_window_summary">%1$s, %2$s</string>
     <string name="schedule_window_heading">Time %1$d</string>
-    <string name="schedule_start">Starts %1$s</string>
-    <string name="schedule_end">Ends %1$s</string>
     <string name="schedule_start_title">Start time</string>
     <string name="schedule_end_title">End time</string>
     <string name="schedule_overnight_hint">Runs overnight. The days are the ones it starts on.</string>
     <string name="schedule_24_hours_hint">All day (24 hours), counted from the start time on each chosen day.</string>
-    <string name="schedule_all_day_tip">For all day, set the same start and end time.</string>
     <string name="schedule_all_day">all day</string>
+    <string name="schedule_all_day_switch">All day</string>
+    <string name="schedule_starts">Starts</string>
+    <string name="schedule_ends">Ends</string>
+    <string name="schedule_active_now">Active now</string>
     <string name="schedule_add_window">Add another time</string>
     <string name="schedule_remove_window">Remove</string>
     <string name="schedule_delete">Delete schedule</string>
@@ -110,7 +149,11 @@
     <string name="schedule_error_no_days">Pick at least one day.</string>
 
     <!-- Anti-Scroll -->
-    <string name="anti_scroll_intro">When you scroll on autopilot, AntiScroll shows a pause card. Turn it on for each app on the Apps screen. Watching a video without scrolling never triggers it.</string>
+    <string name="anti_scroll_intro">When you scroll on autopilot, a pause card steps in. Watching a video without scrolling never triggers it.</string>
+    <string name="anti_scroll_apps">On for %1$s. Change this on each app\'s page.</string>
+    <string name="anti_scroll_no_apps">Not on for any app yet. Turn it on from an app\'s page.</string>
+    <string name="anti_scroll_preview">Preview of the pause card: %1$s</string>
+    <string name="anti_scroll_recall_example">What was the last post even about?</string>
     <string name="anti_scroll_trigger_heading">When to pause</string>
     <string name="anti_scroll_bursts">Fast scrolling</string>
     <string name="anti_scroll_bursts_value">%1$d swipes in %2$d seconds</string>
@@ -128,7 +171,8 @@
     <string name="block_card_message_support">Used for TikTok. Leave empty for \"TikTok is blocked\".</string>
 
     <!-- Strict Mode -->
-    <string name="strict_toggle">Strict Mode</string>
+    <string name="strict_is_on">Strict Mode is on</string>
+    <string name="strict_is_off">Strict Mode is off</string>
     <string name="strict_toggle_body">Makes you wait or type a phrase before you can weaken your protection. Making it stronger is always instant.</string>
     <string name="strict_method_heading">Before weakening protection</string>
     <string name="strict_countdown">Countdown</string>
@@ -159,14 +203,38 @@
     <string name="gate_cancel">Keep my protection</string>
 
     <!-- Stats -->
-    <string name="stats_today">Today</string>
-    <string name="stats_week">Last 7 days</string>
-    <string name="stats_blocks">Feeds blocked</string>
-    <string name="stats_pauses">Anti-Scroll pauses</string>
-    <string name="stats_pauses_split">Left the app: %1$d · Continued: %2$d</string>
-    <string name="stats_time">Estimated time in watched apps</string>
+    <plurals name="stats_blocked_today">
+        <item quantity="one">%1$d feed blocked today</item>
+        <item quantity="other">%1$d feeds blocked today</item>
+    </plurals>
+    <plurals name="stats_blocked_day">
+        <item quantity="one">%1$d feed blocked on %2$s</item>
+        <item quantity="other">%1$d feeds blocked on %2$s</item>
+    </plurals>
+    <plurals name="stats_blocked_week">
+        <item quantity="one">%1$d feed blocked in 7 days</item>
+        <item quantity="other">%1$d feeds blocked in 7 days</item>
+    </plurals>
+    <string name="stats_none_today">No feeds blocked today</string>
+    <string name="stats_none_day">No feeds blocked on %1$s</string>
+    <string name="stats_none_week">No feeds blocked in 7 days</string>
+    <plurals name="stats_week_total">
+        <item quantity="one">%1$d in the last 7 days</item>
+        <item quantity="other">%1$d in the last 7 days</item>
+    </plurals>
+    <plurals name="stats_bar_description">
+        <item quantity="one">%1$s, %2$d blocked</item>
+        <item quantity="other">%1$s, %2$d blocked</item>
+    </plurals>
+    <string name="stats_whole_week">All 7 days</string>
+    <string name="stats_no_pauses">No Anti-Scroll pauses</string>
+    <plurals name="stats_left_of">
+        <item quantity="one">You left %1$d of %2$d time</item>
+        <item quantity="other">You left %1$d of %2$d times</item>
+    </plurals>
+    <string name="stats_left_of_body">when an Anti-Scroll pause came up</string>
+    <string name="stats_time">About %1$s in watched apps</string>
     <string name="stats_time_note">A rough estimate, counted only while AntiScroll is running and only in apps you turned on.</string>
-    <string name="stats_by_app">By app</string>
     <string name="stats_app_line">Blocked: %1$d · Pauses: %2$d</string>
     <string name="stats_empty">Nothing recorded yet for this period.</string>
     <string name="stats_local">Stats stay on this phone.</string>
@@ -180,12 +248,28 @@
     <string name="duration_hours">%1$d h %2$d min</string>
 
     <!-- Settings -->
+    <string name="settings_schedules_none">Always On is the only one</string>
+    <plurals name="settings_schedules_count">
+        <item quantity="one">Always On and %1$d of your own</item>
+        <item quantity="other">Always On and %1$d of your own</item>
+    </plurals>
+    <string name="settings_anti_scroll_body">When it steps in, and what it says</string>
+    <string name="settings_strict_on">On</string>
+    <string name="settings_strict_off">Off</string>
+    <string name="settings_setup_done">All done</string>
+    <string name="settings_setup_service">AntiScroll isn\'t running</string>
+    <string name="settings_setup_battery">Battery needs a change</string>
+    <string name="settings_about_body">What AntiScroll can see, license, version</string>
+
+    <!-- Privacy and about -->
     <string name="trust_title">Fully offline</string>
     <string name="trust_body">AntiScroll has no internet permission, so it can\'t send your data anywhere. No accounts, analytics or ads.</string>
     <string name="trust_screen">It reads the screen only in apps you turn on, and never saves or logs what it sees.</string>
     <string name="trust_other_apps">While you use one of those apps, it also checks the name of the app in front, only to notice when you leave.</string>
+    <string name="trust_icons">It checks whether the apps it supports are installed, to show their icons. It doesn\'t look for any others.</string>
     <string name="license_title">Free software, GPLv3</string>
     <string name="license_body">You can use, study, share and change AntiScroll under the GNU General Public License, version 3. It comes with absolutely no warranty.</string>
+    <string name="license_font">Headings use the Red Hat Display font, under the SIL Open Font License 1.1.</string>
     <string name="version_label">Version</string>
     <string name="debug_title">Debug tools</string>
     <string name="debug_toggle">Screen structure export</string>

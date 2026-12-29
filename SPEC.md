@@ -21,6 +21,7 @@ Every module, PR, and third-party dependency MUST preserve these invariants:
    - `packageNames` MUST never be `null` **or empty**: Android treats both as "every app on the phone". When no apps are enabled, it is set to AntiScroll's own package.
    - AntiScroll NEVER receives events from, or reads the screen content of, any other app (banking apps, password managers, `com.android.settings`, ...). `packageNames` filters events only, so every screen read MUST also check the window's package first.
    - The one thing read about other apps is the **package name of the focused app**, and only while a watched app is active, to notice that the user has left it. It is compared in memory and never stored or logged.
+   - The manifest's `<queries>` lists exactly the package names in section 3, so the UI can show each app's own icon and whether it is installed. This is not a permission. A Gradle test in `:app` fails if anything else is listed.
 4. **Zero screen-content logging or persistence:**
    - `AccessibilityNodeInfo.text` and `contentDescription` MUST NEVER be logged (`android.util.Log`, Timber, etc.) or written to disk/Room/DataStore.
    - Any optional debug UI-structure export MUST redact arbitrary text content by default and only run on explicit manual user action.
@@ -32,7 +33,8 @@ Every module, PR, and third-party dependency MUST preserve these invariants:
 - **Platform:** Android-only native (**Kotlin + Jetpack Compose + Material 3**).
 - **SDK:** `minSdk = 29` (Android 10+), `targetSdk = 35`, `compileSdk = 35`.
 - **Package ID:** `io.github.lachlanoc.antiscroll`.
-- **License:** GNU GPLv3.
+- **Theme:** always dark, whatever the phone's own setting.
+- **License:** GNU GPLv3. The bundled heading font, Red Hat Display, is under the SIL Open Font License 1.1.
 - **Updates:** Signed APKs published via GitHub Releases (Obtainium-compatible for easy updates without giving AntiScroll network access) and F-Droid-ready metadata/reproducible build hygiene.
 
 ---
@@ -66,11 +68,11 @@ When a blocked surface (`REELS`, `EXPLORE`, `SHORTS`, `FOR_YOU`, `VIDEO`, `HOME_
    | `HOME_FEED` (Instagram, LinkedIn) | Cover only the feed. Back would exit the app from its launch screen. The top bar, bottom tabs and Instagram's Stories tray stay usable. |
 
 2. For Back and tab switches, show a brief, non-blocking `TYPE_ACCESSIBILITY_OVERLAY` toast/banner (~1.8s, e.g. *"Reels blocked by AntiScroll"*) that does not intercept touch input.
-3. **Loop protection:** If the same blocked surface is still active after **2 attempts (Back or tab switch) within 1.5s** (e.g., an app's bottom-tab navigation traps Back on the Reels/Shorts tab), escalate to `GLOBAL_ACTION_HOME` (or show the full-screen pause card with a "Leave app" button) and apply a short 1s cooldown so the user is never stuck in an infinite loop. The same surface is ignored for **500ms after each attempt**, so events sent during the transition animation do not count as new attempts.
+3. **Loop protection:** If the same blocked surface is still active after **2 attempts (Back or tab switch) within 1.5s** (e.g., an app's bottom-tab navigation traps Back on the Reels/Shorts tab), escalate to `GLOBAL_ACTION_HOME` (or show the full-screen pause card with a "Leave Instagram" button) and apply a short 1s cooldown so the user is never stuck in an infinite loop. The same surface is ignored for **500ms after each attempt**, so events sent during the transition animation do not count as new attempts.
 
 ### 4.2 Full-App Blocking (TikTok)
 When TikTok is launched during an active schedule (and no 1-video external-link exception is active):
-- Show a **full-screen `TYPE_ACCESSIBILITY_OVERLAY` block card** displaying the user's custom message (`fullAppBlockMessage`, or default *"TikTok is blocked"*) with a **"Leave app"** button (`GLOBAL_ACTION_HOME`).
+- Show a **full-screen `TYPE_ACCESSIBILITY_OVERLAY` block card** displaying the user's custom message (`fullAppBlockMessage`, or default *"TikTok is blocked"*) with a **"Leave TikTok"** button (`GLOBAL_ACTION_HOME`).
 
 ### 4.3 One-Video DM / External-Link Exception
 Users can optionally allow viewing a **single** short-form video sent by a friend (Instagram Reels, YouTube Shorts, and optionally TikTok):
@@ -97,7 +99,7 @@ Designed to break autopilot scrolling **without** interrupting calm, intentional
   - Displays a configurable **countdown** (default `10s`, range `5–30s`) before the continue action unlocks.
   - Displays the user's **custom break message** and an optional rotating **Recall / Mindfulness prompt** (e.g. *"What was the last post even about?"*, *"Did you open this app on purpose?"*).
   - Actions:
-    - **"Leave app"** (always immediately enabled) → `GLOBAL_ACTION_HOME`, logs `LEFT_APP`.
+    - **"Leave Instagram"** (the app's own name; always immediately enabled) → `GLOBAL_ACTION_HOME`, logs `LEFT_APP`.
     - **"Continue 2 min"** (enabled after countdown finishes) → grants a 2-minute snooze for that app, logs `CONTINUED`.
 
 ---

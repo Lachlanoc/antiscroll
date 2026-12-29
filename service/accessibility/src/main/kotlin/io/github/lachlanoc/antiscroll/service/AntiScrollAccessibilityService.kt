@@ -370,7 +370,7 @@ class AntiScrollAccessibilityService : AccessibilityService() {
             is RuleDecision.CoverRegion ->
                 if (overlays.showCover(decision)) recordBlock(decision.app, decision.surface)
             is RuleDecision.ShowFullBlockOverlay ->
-                if (overlays.showBlockCard(decision.message, onLeave = ::leaveApp)) {
+                if (overlays.showBlockCard(decision.app, decision.message, onLeave = ::leaveApp)) {
                     recordBlock(decision.app, decision.surface)
                 }
             is RuleDecision.ShowAntiScrollOverlay -> showPauseCard(decision, event.packageName)

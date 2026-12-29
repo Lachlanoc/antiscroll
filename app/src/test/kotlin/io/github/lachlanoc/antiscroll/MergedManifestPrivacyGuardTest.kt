@@ -2,6 +2,7 @@ package io.github.lachlanoc.antiscroll
 
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
+import io.github.lachlanoc.antiscroll.model.TargetApp
 import java.io.File
 import org.junit.Test
 
@@ -14,6 +15,21 @@ class MergedManifestPrivacyGuardTest {
     @Test
     fun `merged manifest has no unexpected permissions`() {
         assertThat(mergedManifest.inputStream().use(ManifestPrivacyGuard::findViolations)).isEmpty()
+    }
+
+    @Test
+    fun `only the supported apps can be looked up`() {
+        assertThat(mergedManifest.inputStream().use(ManifestPrivacyGuard::findQueries))
+            .containsExactlyElementsIn(TargetApp.entries.flatMap { it.packageNames })
+    }
+
+    @Test
+    fun `guard sees broader queries too`() {
+        val manifest = manifestWith(
+            "<queries><package android:name=\"com.example\" />" +
+                "<intent><action android:name=\"android.intent.action.MAIN\" /></intent></queries>",
+        )
+        assertThat(ManifestPrivacyGuard.findQueries(manifest.byteInputStream())).containsExactly("com.example", "<intent>")
     }
 
     @Test

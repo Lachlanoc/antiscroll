@@ -3,7 +3,6 @@ package io.github.lachlanoc.antiscroll.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.lachlanoc.antiscroll.model.AntiScrollSettings
-import io.github.lachlanoc.antiscroll.model.DailyAppStats
 import io.github.lachlanoc.antiscroll.model.FrictionMode
 import io.github.lachlanoc.antiscroll.model.SettingsRepository
 import io.github.lachlanoc.antiscroll.model.StatsRepository
@@ -14,14 +13,13 @@ import java.io.IOException
 import java.time.ZonedDateTime
 import java.util.UUID
 import kotlin.random.Random
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.emitAll
-import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -38,14 +36,6 @@ class PendingChange(
     val reason: GateReason = GateReason.STRICT_MODE,
     internal val transform: (AntiScrollSettings) -> AntiScrollSettings,
 )
-
-enum class StatsRange(private val daysBack: Long) {
-    TODAY(0),
-    LAST_7_DAYS(6);
-
-    fun startMillis(now: ZonedDateTime): Long =
-        now.toLocalDate().minusDays(daysBack).atStartOfDay(now.zone).toInstant().toEpochMilli()
-}
 
 class MainViewModel(
     private val settingsRepository: SettingsRepository,
@@ -70,16 +60,15 @@ class MainViewModel(
     private val _saveFailed = MutableStateFlow(false)
     val saveFailed = _saveFailed.asStateFlow()
 
-    private val _statsRange = MutableStateFlow(StatsRange.TODAY)
-    val statsRange = _statsRange.asStateFlow()
-
     /** Null until loaded. Resubscribing, e.g. on returning to the app, works out "today" again. */
-    @OptIn(ExperimentalCoroutinesApi::class)
-    val stats: StateFlow<List<DailyAppStats>?> = _statsRange
-        .flatMapLatest { range ->
-            flow { emitAll(statsRepository.observeStatsSince(range.startMillis(now()))) }
-        }
+    val week: StateFlow<List<DayStats>?> = flow { emitAll(statsRepository.observeWeek(now())) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** How often feeds were blocked today. Works like [week]. */
+    val blocksToday: StateFlow<Int?> = flow {
+        val midnight = now().run { toLocalDate().atStartOfDay(zone) }.toInstant().toEpochMilli()
+        emitAll(statsRepository.observeStatsSince(midnight).map { stats -> stats.sumOf { it.blocksCount } })
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /**
      * The only way the UI changes settings. Saves right away, or opens the friction gate if Strict
@@ -180,10 +169,6 @@ class MainViewModel(
 
     fun saveFailureShown() {
         _saveFailed.value = false
-    }
-
-    fun selectStatsRange(range: StatsRange) {
-        _statsRange.value = range
     }
 
     fun clearStats() {

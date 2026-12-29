@@ -2,12 +2,26 @@
 <!-- Never add INTERNET or other sensitive permissions: MergedManifestPrivacyGuardTest fails the build. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!--
+        Lets AntiScroll show the icons of the apps it supports, and whether they are installed. This
+        is not a permission. MergedManifestPrivacyGuardTest fails if any other app is listed.
+    -->
+    <queries>
+        <package android:name="com.instagram.android" />
+        <package android:name="com.google.android.youtube" />
+        <package android:name="com.facebook.katana" />
+        <package android:name="com.twitter.android" />
+        <package android:name="com.zhiliaoapp.musically" />
+        <package android:name="com.ss.android.ugc.trill" />
+        <package android:name="com.linkedin.android" />
+    </queries>
+
     <!-- Backups are off so settings and usage stats never leave the device. -->
     <application
         android:name=".AntiScrollApplication"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
-        android:icon="@drawable/ic_launcher"
+        android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/Theme.AntiScroll">

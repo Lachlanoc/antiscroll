@@ -111,21 +111,19 @@ class MainViewModelTest {
     }
 
     @Test
-    fun `stats ranges start at local midnight, also across a clock change`() = runTest {
+    fun `each day of the week starts at local midnight, also across a clock change`() = runTest {
         // Clocks went forward in Sydney on 4 October 2026.
         val sydney = ZoneId.of("Australia/Sydney")
         val stats = FakeStatsRepository()
         val viewModel = MainViewModel(FakeSettingsRepository(), stats) {
             ZonedDateTime.of(2026, 10, 7, 15, 30, 0, 0, sydney)
         }
-        viewModel.stats.launchIn(backgroundScope)
-        testScheduler.runCurrent()
-        viewModel.selectStatsRange(StatsRange.LAST_7_DAYS)
+        viewModel.week.launchIn(backgroundScope)
         testScheduler.runCurrent()
 
         fun midnight(month: Int, day: Int) =
             ZonedDateTime.of(2026, month, day, 0, 0, 0, 0, sydney).toInstant().toEpochMilli()
-        assertThat(stats.requestedSince).containsExactly(midnight(10, 7), midnight(10, 1)).inOrder()
+        assertThat(stats.requestedSince).containsExactlyElementsIn((1..7).map { midnight(10, it) }).inOrder()
     }
 
     @Test
