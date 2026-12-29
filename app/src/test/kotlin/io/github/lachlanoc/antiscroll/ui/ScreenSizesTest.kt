@@ -42,6 +42,7 @@ import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowDialog
 
 /**
  * Opens every screen at a range of window and text sizes, and checks that text is not cut off,
@@ -106,6 +107,9 @@ class ScreenSizesTest(private val name: String, qualifiers: String, fontScale: F
             if (section == "Schedules") {
                 compose.onNode(hasText("Work hours") and hasClickAction()).performScrollTo().performClick()
                 check("settings-schedule-editor")
+                compose.onNode(hasText("Starts") and hasClickAction()).performScrollTo().performClick()
+                check("settings-schedule-time")
+                compose.onNodeWithText("Cancel").performClick()
                 compose.onNode(hasContentDescription("Back")).performClick()
             }
             closePage()
@@ -188,7 +192,12 @@ class ScreenSizesTest(private val name: String, qualifiers: String, fontScale: F
     private fun savePicture(screen: String) = compose.runOnIdle {
         val view = compose.activity.window.decorView
         val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
-        view.draw(Canvas(bitmap))
+        val canvas = Canvas(bitmap)
+        view.draw(canvas)
+        ShadowDialog.getShownDialogs().lastOrNull { it.isShowing }?.window?.decorView?.let { dialog ->
+            canvas.translate((view.width - dialog.width) / 2f, (view.height - dialog.height) / 2f)
+            dialog.draw(canvas)
+        }
         val file = File("build/reports/ui-screens/$name/$screen.png").apply { parentFile!!.mkdirs() }
         file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }

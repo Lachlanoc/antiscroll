@@ -346,6 +346,7 @@ private fun Screens(
             initial = settings.schedules.firstOrNull { it.id == id },
             schedules = settings.schedules,
             lastAppliedId = lastAppliedId,
+            currentTimeMillis = viewModel::currentTimeMillis,
             onSave = { profile -> viewModel.change { it.withSchedule(profile) } },
             onDelete = { deletedId -> viewModel.change { it.withoutSchedule(deletedId) } },
             onClose = navController::goBack,
@@ -367,6 +368,7 @@ private fun Screens(
     fun Section(section: SettingsSection) = when (section) {
         SettingsSection.SCHEDULES -> SchedulesScreen(
             settings = settings,
+            currentTimeMillis = viewModel::currentTimeMillis,
             onEdit = { navController.open(EDIT_SCHEDULE.replace("{$SCHEDULE_ID}", it)) },
             onCreate = { navController.open(NEW_SCHEDULE) },
         )

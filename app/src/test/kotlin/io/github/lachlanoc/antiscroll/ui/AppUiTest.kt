@@ -304,7 +304,7 @@ class AppUiTest {
         compose.onNodeWithText("Enter a name.").assertExists()
 
         compose.onNode(hasSetTextAction()).performTextInput("Work")
-        compose.onNodeWithText("Fri").performClick()
+        compose.onNodeWithContentDescription("Friday").performScrollTo().assertIsOn().performClick()
         compose.onNodeWithText("Save").performScrollTo().performClick()
 
         compose.onNodeWithText("New schedule").performScrollTo().assertIsDisplayed()
@@ -397,6 +397,32 @@ class AppUiTest {
     }
 
     @Test
+    fun `a start time is picked on the clock`() {
+        val night = ScheduleProfile("night", "Night", windows = listOf(TimeWindow(setOf(7), 1320, 420)))
+        launch(AntiScrollSettings().withSchedule(night))
+        openSection("Schedules")
+        compose.onNodeWithText("Night").performClick()
+        compose.onNode(hasText("Starts") and hasClickAction()).performScrollTo().performClick()
+        compose.onNodeWithText("Start time").assertIsDisplayed()
+        compose.onNode(hasText("AM") and hasAnyAncestor(isDialog())).performClick()
+        compose.onNodeWithText("OK").performClick()
+        compose.onNodeWithText("Save").performScrollTo().performClick()
+        assertThat(repository.current.schedules.last().windows).containsExactly(TimeWindow(setOf(7), 600, 420))
+    }
+
+    @Test
+    fun `days are needed, and the error is shown with them`() {
+        val monday = ScheduleProfile("mon", "Mondays", windows = listOf(TimeWindow(setOf(1), 540, 600)))
+        launch(AntiScrollSettings().withSchedule(monday))
+        openSection("Schedules")
+        compose.onNodeWithText("Mondays").performClick()
+        compose.onNodeWithContentDescription("Monday").performScrollTo().performClick()
+        compose.onNodeWithText("Save").performScrollTo().performClick()
+        compose.onNodeWithText("Pick at least one day.").assertExists()
+        assertThat(repository.current.schedules.last()).isEqualTo(monday)
+    }
+
+    @Test
     fun `equal start and end times are shown as all day`() {
         val saturday = ScheduleProfile("sat", "Saturdays", windows = listOf(TimeWindow(setOf(6), 0, 0)))
         launch(AntiScrollSettings().withSchedule(saturday))
@@ -404,7 +430,14 @@ class AppUiTest {
         compose.onNodeWithText("Sat, all day").assertIsDisplayed()
 
         compose.onNodeWithText("Saturdays").performClick()
-        compose.onNodeWithText("All day (24 hours), counted from the start time on each chosen day.").assertExists()
+        val allDay = compose.onNode(hasText("All day") and isToggleable())
+        allDay.performScrollTo().assertIsOn()
+        compose.onNodeWithText("Starts").assertDoesNotExist()
+
+        // Switching it off offers times again, and on once more removes them.
+        allDay.performClick()
+        compose.onNodeWithText("Starts").assertExists()
+        allDay.performClick()
         compose.onNodeWithText("Save").performScrollTo().performClick()
         compose.onNodeWithText("Sat, all day").assertIsDisplayed()
     }

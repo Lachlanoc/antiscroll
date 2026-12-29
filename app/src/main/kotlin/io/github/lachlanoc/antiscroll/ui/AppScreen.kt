@@ -33,7 +33,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.lachlanoc.antiscroll.R
@@ -148,14 +147,6 @@ fun AppScreen(
         )
     }
 }
-
-@Composable
-private fun GroupHeading(text: String) = Text(
-    text,
-    Modifier.padding(top = 8.dp).semantics { heading() },
-    style = MaterialTheme.typography.titleSmall,
-    color = MaterialTheme.colorScheme.onSurfaceVariant,
-)
 
 /** What choosing a surface does right now, so that a tile never says "Blocked" when it is not. */
 private enum class SurfaceEffect(@StringRes val label: Int) {
