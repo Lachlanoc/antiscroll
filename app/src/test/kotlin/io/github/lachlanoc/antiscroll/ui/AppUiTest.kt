@@ -19,8 +19,10 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -100,8 +102,12 @@ class AppUiTest {
         compose.onNode(hasText(label) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)).performClick()
 
     private fun switchFor(app: TargetApp) = compose.onNode(
-        hasText(app.displayName) and isToggleable() and hasAnyAncestor(hasTestTag("app_${app.name}")),
+        hasContentDescription(app.displayName) and isToggleable() and hasAnyAncestor(hasTestTag("app_${app.name}")),
     )
+
+    private fun expandApp(app: TargetApp) = compose.onNode(
+        hasText(app.displayName) and hasAnyAncestor(hasTestTag("app_${app.name}")),
+    ).performScrollTo().performClick()
 
     private fun passSeconds(seconds: Int) {
         compose.mainClock.advanceTimeBy(seconds * 1_000L + 100) // the extra lets the last tick be drawn
@@ -115,9 +121,15 @@ class AppUiTest {
     }
 
     @Test
-    fun `enabling an app shows its options and saves changes`() {
+    fun `apps expand and collapse independently of their on-off switch and save changes`() {
         launch()
+        // Cards start collapsed; toggling on does not expand them.
         switchFor(TargetApp.INSTAGRAM).performScrollTo().performClick()
+        switchFor(TargetApp.INSTAGRAM).assertIsOn()
+        compose.onNodeWithText("Home feed").assertDoesNotExist()
+
+        // Clicking the app row expands it without changing its on/off state.
+        expandApp(TargetApp.INSTAGRAM)
         switchFor(TargetApp.INSTAGRAM).assertIsOn()
         compose.onNodeWithText("Home feed").performScrollTo().performClick()
         compose.onNodeWithText("Explore").performClick()
@@ -127,6 +139,16 @@ class AppUiTest {
         assertThat(config.enabled).isTrue()
         assertThat(config.blockedSurfaces).containsExactly(SurfaceType.REELS, SurfaceType.HOME_FEED)
         assertThat(config.allowSingleItemFromDmOrLink).isFalse()
+
+        // Clicking the app row again collapses it while leaving it enabled.
+        expandApp(TargetApp.INSTAGRAM)
+        compose.onNodeWithText("Home feed").assertDoesNotExist()
+        switchFor(TargetApp.INSTAGRAM).assertIsOn()
+
+        // Expanding a disabled app works without turning it on.
+        expandApp(TargetApp.YOUTUBE)
+        switchFor(TargetApp.YOUTUBE).assertIsOff()
+        compose.onNodeWithText("Shorts").performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -409,7 +431,8 @@ class AppUiTest {
         assertThat(repository.current.pauseConfig.presetMinutes).containsExactly(2, 4, 8).inOrder()
         compose.onNodeWithText("2 min").performScrollTo().assertIsDisplayed()
 
-        // Pause #1: per-app Instagram 2m, then resume.
+        // Pause #1: expand Instagram, pause 2m, then resume.
+        expandApp(TargetApp.INSTAGRAM)
         compose.onNode(hasText("2m") and hasAnyAncestor(hasTestTag("app_INSTAGRAM"))).performScrollTo().performClick()
         assertThat(repository.current.pauseState.isAppPausedDirectly(TargetApp.INSTAGRAM, now)).isTrue()
         compose.onNode(hasText("Resume") and hasAnyAncestor(hasTestTag("app_INSTAGRAM"))).performScrollTo().performClick()
