@@ -16,4 +16,7 @@ class AppContainer(context: Context) : ServiceDependencies {
     override val settingsRepository: SettingsRepository by lazy { DataStoreSettingsRepository(appContext) }
     override val statsRepository: StatsRepository by lazy { RoomStatsRepository(appContext) }
     override val ruleEngine: RuleEngine by lazy { DefaultRuleEngine() }
+
+    /** Replace with the service's capture hook during integration. */
+    val debugSnapshotSource: DebugSnapshotSource = UnavailableDebugSnapshotSource
 }
