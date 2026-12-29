@@ -1,5 +1,178 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">AntiScroll</string>
-    <string name="hello_message">Block the feeds, keep the good parts. Setup is coming soon.</string>
+
+    <!-- Shared -->
+    <string name="back">Back</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
+    <string name="ok">OK</string>
+    <string name="save_failed">Couldn\'t save that change. Try again.</string>
+    <string name="cannot_open_settings">Couldn\'t open that screen. Open it from your phone\'s Settings app.</string>
+
+    <!-- Navigation -->
+    <string name="nav_apps">Apps</string>
+    <string name="nav_schedules">Schedules</string>
+    <string name="nav_anti_scroll">Anti-Scroll</string>
+    <string name="nav_strict">Strict</string>
+    <string name="nav_stats">Stats</string>
+    <string name="title_strict_mode">Strict Mode</string>
+    <string name="title_settings">Settings</string>
+    <string name="title_setup">Setup guide</string>
+    <string name="title_new_schedule">New schedule</string>
+    <string name="title_edit_schedule">Edit schedule</string>
+
+    <!-- Service status and setup -->
+    <string name="status_off_title">AntiScroll isn\'t running</string>
+    <string name="status_off_body">Nothing is blocked until you turn on its accessibility service.</string>
+    <string name="status_off_action">Set up</string>
+    <string name="status_on">AntiScroll is running</string>
+    <string name="status_battery_title">Android may stop AntiScroll</string>
+    <string name="status_battery_body">Set Battery to Unrestricted so Android doesn\'t kill the service.</string>
+    <string name="status_battery_action">Show me how</string>
+    <string name="setup_done">Done</string>
+    <string name="setup_service_title">Turn on the accessibility service</string>
+    <string name="setup_service_privacy">AntiScroll uses it to notice feeds in the apps you choose and close them. It only reads the screen in apps you turn on, never saves or logs what is on it, and has no internet access.</string>
+    <string name="setup_service_steps">In Accessibility, find AntiScroll and turn it on. On Samsung phones it is under Installed apps.\n\nAlready on there, but not running? Turn it off and on again.</string>
+    <string name="setup_open_accessibility">Open Accessibility settings</string>
+    <string name="setup_restricted_title">If Android says \"Restricted setting\"</string>
+    <string name="setup_restricted_body">Android 13 and newer can block this for apps installed outside an app store. To allow it:\n\n1. Try to turn the service on once, and close the message.\n2. Open App info, tap ⋮ in the top corner, then \"Allow restricted settings\".\n3. Turn the service on again.\n\nThe ⋮ option only appears after step 1.</string>
+    <string name="setup_battery_title">Keep it running in the background</string>
+    <string name="setup_battery_body">Set Battery to Unrestricted so Android doesn\'t kill the service.\n\n• Samsung (One UI): App info → Battery → Unrestricted. Also check that AntiScroll isn\'t listed under Sleeping apps in Settings → Battery → Background usage limits.\n• Other phones: App info → App battery usage → Unrestricted. Names vary a little by Android version.</string>
+    <string name="setup_open_app_info">Open App info</string>
+
+    <!-- Apps -->
+    <string name="app_off">Off</string>
+    <string name="app_nothing_blocked">Nothing chosen yet. Pick something to block, or turn on Anti-Scroll.</string>
+    <string name="app_block_heading">Block</string>
+    <string name="surface_reels">Reels</string>
+    <string name="surface_explore">Explore</string>
+    <string name="surface_shorts">Shorts</string>
+    <string name="surface_for_you">For You</string>
+    <string name="surface_video">Video</string>
+    <string name="surface_home_feed">Home feed</string>
+    <string name="surface_full_app">Whole app</string>
+    <string name="app_single_item">Allow one video from a DM or link</string>
+    <string name="app_single_item_body">Swiping to the next video is still blocked.</string>
+    <string name="app_single_item_link">Allow one video from a link</string>
+    <string name="app_anti_scroll">Anti-Scroll</string>
+    <string name="app_anti_scroll_body">Suggest a pause after a lot of scrolling.</string>
+    <string name="app_schedule">Schedule</string>
+    <string name="app_manage_schedules">Manage schedules…</string>
+
+    <!-- Schedules -->
+    <string name="schedules_intro">Choose when blocking and Anti-Scroll apply, then pick a schedule for each app on the Apps screen.</string>
+    <string name="always_on_body">Every day, all day. Built in.</string>
+    <string name="schedule_used_by">Used by %1$s</string>
+    <string name="schedule_new">New schedule</string>
+    <string name="schedule_name">Name</string>
+    <string name="schedule_time_range">%1$s – %2$s</string>
+    <string name="schedule_time_range_overnight">%1$s – %2$s the next day</string>
+    <string name="schedule_every_day">Every day</string>
+    <string name="schedule_window_summary">%1$s, %2$s</string>
+    <string name="schedule_window_heading">Time %1$d</string>
+    <string name="schedule_start">Starts %1$s</string>
+    <string name="schedule_end">Ends %1$s</string>
+    <string name="schedule_start_title">Start time</string>
+    <string name="schedule_end_title">End time</string>
+    <string name="schedule_overnight_hint">Runs overnight. The days are the ones it starts on.</string>
+    <string name="schedule_add_window">Add another time</string>
+    <string name="schedule_remove_window">Remove</string>
+    <string name="schedule_delete">Delete schedule</string>
+    <string name="schedule_delete_title">Delete \"%1$s\"?</string>
+    <string name="schedule_delete_body">Apps using it switch to Always On.</string>
+    <string name="schedule_error_name_blank">Enter a name.</string>
+    <string name="schedule_error_name_taken">Another schedule already has this name.</string>
+    <string name="schedule_error_no_days">Pick at least one day.</string>
+    <string name="schedule_error_same_time">Start and end must be different. For a whole day, use 00:00 to 23:59.</string>
+
+    <!-- Anti-Scroll -->
+    <string name="anti_scroll_intro">When you scroll on autopilot, AntiScroll shows a pause card. Turn it on for each app on the Apps screen. Watching a video without scrolling never triggers it.</string>
+    <string name="anti_scroll_trigger_heading">When to pause</string>
+    <string name="anti_scroll_bursts">Fast scrolling</string>
+    <string name="anti_scroll_bursts_value">%1$d swipes in %2$d seconds</string>
+    <string name="anti_scroll_minutes">Non-stop scrolling</string>
+    <string name="anti_scroll_minutes_value">%1$d min</string>
+    <string name="anti_scroll_card_heading">Pause card</string>
+    <string name="anti_scroll_countdown">Wait before you can continue</string>
+    <string name="seconds_value">%1$d seconds</string>
+    <string name="anti_scroll_message">Break message</string>
+    <string name="anti_scroll_message_support">Leave empty to use the default.</string>
+    <string name="anti_scroll_recall">Recall prompts</string>
+    <string name="anti_scroll_recall_body">Adds a question such as \"What was the last post even about?\"</string>
+    <string name="block_card_heading">Block card</string>
+    <string name="block_card_message">Message when a whole app is blocked</string>
+    <string name="block_card_message_support">Used for TikTok. Leave empty for \"TikTok is blocked\".</string>
+
+    <!-- Strict Mode -->
+    <string name="strict_toggle">Strict Mode</string>
+    <string name="strict_toggle_body">Makes you wait or type a phrase before you can weaken your protection. Making it stronger is always instant.</string>
+    <string name="strict_method_heading">Before weakening protection</string>
+    <string name="strict_countdown">Countdown</string>
+    <string name="strict_countdown_body">Keep AntiScroll open until the timer ends.</string>
+    <string name="strict_phrase">Phrase</string>
+    <string name="strict_phrase_body">Type a sentence exactly. Pasting is off.</string>
+    <string name="strict_both">Both</string>
+    <string name="strict_both_body">Countdown first, then the phrase.</string>
+    <string name="strict_duration">Countdown length</string>
+    <string name="strict_custom_phrase">Your own phrase</string>
+    <string name="strict_custom_phrase_support">Leave empty to use a random built-in one.</string>
+    <string-array name="friction_phrases">
+        <item>I am choosing this on purpose, not out of habit.</item>
+        <item>The feed will still be there tomorrow.</item>
+        <item>I know what I want to do when I open this app.</item>
+        <item>My attention is worth more than this scroll.</item>
+        <item>I have taken a breath and I still want this.</item>
+    </string-array>
+    <string name="gate_title">Take a moment</string>
+    <string name="gate_body">Strict Mode is on, and this change would weaken your protection.</string>
+    <string name="gate_countdown_hint">Stay on this screen. Leaving restarts the timer.</string>
+    <string name="gate_countdown_description">%1$d seconds left</string>
+    <string name="gate_phrase_hint">Type this exactly:</string>
+    <string name="gate_phrase_label">Phrase</string>
+    <string name="gate_paste_blocked">Pasting is off. Type it out.</string>
+    <string name="gate_confirm">Make the change</string>
+    <string name="gate_cancel">Keep my protection</string>
+
+    <!-- Stats -->
+    <string name="stats_today">Today</string>
+    <string name="stats_week">Last 7 days</string>
+    <string name="stats_blocks">Feeds blocked</string>
+    <string name="stats_pauses">Anti-Scroll pauses</string>
+    <string name="stats_pauses_split">Left the app: %1$d · Continued: %2$d</string>
+    <string name="stats_time">Estimated time in watched apps</string>
+    <string name="stats_time_note">A rough estimate, counted only while AntiScroll is running and only in apps you turned on.</string>
+    <string name="stats_by_app">By app</string>
+    <string name="stats_app_line">Blocked: %1$d · Pauses: %2$d</string>
+    <string name="stats_empty">Nothing recorded yet for this period.</string>
+    <string name="stats_local">Stats stay on this phone.</string>
+    <string name="stats_clear">Clear all stats</string>
+    <string name="stats_clear_title">Clear all stats?</string>
+    <string name="stats_clear_body">This deletes every block, pause and time record, not only the period shown. It can\'t be undone.</string>
+    <string name="stats_clear_confirm">Clear</string>
+    <string name="duration_none">0 min</string>
+    <string name="duration_under_minute">Under 1 min</string>
+    <string name="duration_minutes">%1$d min</string>
+    <string name="duration_hours">%1$d h %2$d min</string>
+
+    <!-- Settings -->
+    <string name="trust_title">Fully offline</string>
+    <string name="trust_body">AntiScroll has no internet permission, so it can\'t send your data anywhere. No accounts, analytics or ads.</string>
+    <string name="trust_screen">It reads the screen only in apps you turn on, and never saves or logs what it sees.</string>
+    <string name="trust_other_apps">While you use one of those apps, it also checks the name of the app in front, only to notice when you leave.</string>
+    <string name="license_title">Free software, GPLv3</string>
+    <string name="license_body">You can use, study, share and change AntiScroll under the GNU General Public License, version 3. It comes with absolutely no warranty.</string>
+    <string name="version_label">Version</string>
+    <string name="debug_title">Debug tools</string>
+    <string name="debug_toggle">Screen structure export</string>
+    <string name="debug_toggle_body">For reporting a feed that isn\'t blocked. Saves the layout of one screen as a file. Text is replaced, except for common button labels such as \"Home\".</string>
+    <string name="debug_unavailable">Capturing isn\'t available in this build.</string>
+    <string name="debug_capture">Start a capture</string>
+    <string name="debug_capture_body">Then open the screen you want to report, and come back here to save it.</string>
+    <string name="debug_ready">Capture ready. Check the file before you share it.</string>
+    <string name="debug_save">Save to a file…</string>
+    <string name="debug_discard">Discard</string>
+    <string name="debug_saved">Saved.</string>
+    <string name="debug_save_failed">Couldn\'t save the file.</string>
 </resources>
