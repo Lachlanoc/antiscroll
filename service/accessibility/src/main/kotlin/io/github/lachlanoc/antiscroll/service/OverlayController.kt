@@ -48,6 +48,7 @@ internal class OverlayController(service: AccessibilityService) {
     val isCardShowing: Boolean get() = card != null
     var isPauseCardShowing = false
         private set
+    val isBlockCardShowing: Boolean get() = isCardShowing && !isPauseCardShowing
 
     private val hideBanner = Runnable { removeBanner() }
     private var countdown: Runnable? = null

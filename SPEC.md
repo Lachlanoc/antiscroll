@@ -113,6 +113,7 @@ Designed to break autopilot scrolling **without** interrupting calm, intentional
 - Each app is assigned a schedule profile. If that profile no longer exists, the app falls back to `"Always On"`, so a deleted schedule never silently stops blocking.
 - Each surface can be assigned its own profile, e.g. Instagram Reels always and the home feed only from `07:00` to `09:00`. A surface without one follows the app's profile. A surface whose own profile no longer exists falls back to `"Always On"`, not to the app's profile.
 - A surface is only blocked while its schedule is active at the current local time. Anti-Scroll always follows the app's own profile, whatever the schedules of its surfaces. A pause applies to the whole app.
+- A schedule that starts or ends while the app is open takes effect within about a second, even if the user does nothing: covers and the full-app block card appear or go away. An open Anti-Scroll pause card stays until the user answers it.
 
 ---
 
