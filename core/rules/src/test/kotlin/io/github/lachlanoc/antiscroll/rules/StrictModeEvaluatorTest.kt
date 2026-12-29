@@ -1,22 +1,129 @@
 package io.github.lachlanoc.antiscroll.rules
 
-import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
+import io.github.lachlanoc.antiscroll.model.AntiScrollConfig
 import io.github.lachlanoc.antiscroll.model.AntiScrollSettings
+import io.github.lachlanoc.antiscroll.model.AppRuleConfig
+import io.github.lachlanoc.antiscroll.model.FrictionMode
+import io.github.lachlanoc.antiscroll.model.ScheduleProfile
 import io.github.lachlanoc.antiscroll.model.StrictModeConfig
+import io.github.lachlanoc.antiscroll.model.SurfaceType
+import io.github.lachlanoc.antiscroll.model.TargetApp
+import io.github.lachlanoc.antiscroll.model.TimeWindow
 import org.junit.Test
 
 class StrictModeEvaluatorTest {
-    private val relaxed = AntiScrollSettings()
-    private val strict = AntiScrollSettings(strictMode = StrictModeConfig(enabled = true))
+    private val weekdays = (1..5).toSet()
+    private val work = ScheduleProfile("work", "Work", windows = listOf(TimeWindow(weekdays, 9 * 60, 17 * 60)))
+    private val bedtime = ScheduleProfile("bed", "Bedtime", windows = listOf(TimeWindow(weekdays, 22 * 60, 7 * 60)))
+    private val strict = AntiScrollSettings(
+        appConfigs = mapOf(
+            TargetApp.INSTAGRAM to AppRuleConfig(
+                TargetApp.INSTAGRAM,
+                enabled = true,
+                blockedSurfaces = setOf(SurfaceType.REELS, SurfaceType.EXPLORE),
+                scheduleId = "work",
+                antiScrollEnabled = true,
+            ),
+            TargetApp.LINKEDIN to AppRuleConfig(TargetApp.LINKEDIN, blockedSurfaces = setOf(SurfaceType.VIDEO)),
+        ),
+        schedules = listOf(ScheduleProfile.ALWAYS_ON, work, bedtime),
+        strictMode = StrictModeConfig(enabled = true, frictionMode = FrictionMode.COUNTDOWN_AND_PHRASE, customPhrase = "I choose this"),
+    )
+
+    private fun edit(app: TargetApp, change: AppRuleConfig.() -> AppRuleConfig) =
+        strict.copy(appConfigs = strict.appConfigs + (app to strict.appConfigs.getValue(app).change()))
+
+    private fun instagram(change: AppRuleConfig.() -> AppRuleConfig) = edit(TargetApp.INSTAGRAM, change)
+    private fun gate(change: StrictModeConfig.() -> StrictModeConfig) = strict.copy(strictMode = strict.strictMode.change())
+    private fun antiScroll(change: AntiScrollConfig.() -> AntiScrollConfig) =
+        strict.copy(antiScroll = strict.antiScroll.change())
+
+    private fun workWindows(vararg windows: TimeWindow) =
+        strict.copy(schedules = listOf(ScheduleProfile.ALWAYS_ON, work.copy(windows = windows.toList()), bedtime))
+
+    private val weaker = mapOf(
+        "strict mode off" to gate { copy(enabled = false) },
+        "shorter countdown" to gate { copy(countdownSeconds = 59) },
+        "countdown dropped" to gate { copy(frictionMode = FrictionMode.PHRASE_ONLY) },
+        "phrase dropped" to gate { copy(frictionMode = FrictionMode.COUNTDOWN_ONLY) },
+        "shorter phrase" to gate { copy(customPhrase = "a") },
+        "custom phrase removed" to gate { copy(customPhrase = null) },
+        "app off" to instagram { copy(enabled = false) },
+        "app removed" to strict.copy(appConfigs = strict.appConfigs - TargetApp.INSTAGRAM),
+        "surface off" to instagram { copy(blockedSurfaces = setOf(SurfaceType.REELS)) },
+        "surface swapped" to instagram { copy(blockedSurfaces = setOf(SurfaceType.REELS, SurfaceType.HOME_FEED)) },
+        "one-video exception on" to instagram { copy(allowSingleItemFromDmOrLink = true) },
+        "anti-scroll off" to instagram { copy(antiScrollEnabled = false) },
+        "other schedule" to instagram { copy(scheduleId = "bed") },
+        "schedule ends earlier" to workWindows(TimeWindow(weekdays, 9 * 60, 17 * 60 - 1)),
+        "schedule loses a day" to workWindows(TimeWindow(setOf(1, 2, 3, 4), 9 * 60, 17 * 60)),
+        "schedule shifted" to workWindows(TimeWindow(weekdays, 10 * 60, 18 * 60)),
+        "schedule emptied" to workWindows(),
+        "more bursts" to antiScroll { copy(scrollBurstThreshold = 21) },
+        "shorter window" to antiScroll { copy(rollingWindowSeconds = 89) },
+        "longer streak" to antiScroll { copy(continuousScrollSeconds = 181) },
+        "faster streak reset" to antiScroll { copy(inactivityResetSeconds = 14) },
+        "shorter pause" to antiScroll { copy(pauseCountdownSeconds = 9) },
+        "longer snooze" to antiScroll { copy(snoozeDurationSeconds = 121) },
+        "tighter and weaker at once" to antiScroll { copy(scrollBurstThreshold = 5, pauseCountdownSeconds = 5) },
+    )
+
+    private val notWeaker = mapOf(
+        "unchanged" to strict,
+        "longer countdown" to gate { copy(countdownSeconds = 180) },
+        "longer phrase" to gate { copy(customPhrase = "I choose this on purpose") },
+        "surface on" to instagram { copy(blockedSurfaces = blockedSurfaces + SurfaceType.HOME_FEED) },
+        "app on" to edit(TargetApp.LINKEDIN) { copy(enabled = true, antiScrollEnabled = true) },
+        "rules of a disabled app" to edit(TargetApp.LINKEDIN) { copy(blockedSurfaces = emptySet()) },
+        "always on" to instagram { copy(scheduleId = ScheduleProfile.ALWAYS_ON_ID) },
+        // The app falls back to Always On.
+        "schedule deleted" to strict.copy(schedules = listOf(ScheduleProfile.ALWAYS_ON)),
+        "schedule longer" to workWindows(TimeWindow(weekdays, 8 * 60, 18 * 60)),
+        "same hours in two windows" to
+            workWindows(TimeWindow(weekdays, 12 * 60, 17 * 60), TimeWindow(weekdays, 9 * 60, 12 * 60)),
+        "unused schedule emptied" to strict.copy(schedules = listOf(work, bedtime.copy(windows = emptyList()))),
+        "stricter anti-scroll" to antiScroll {
+            AntiScrollConfig(10, 120, 60, 30, 30, 60)
+        },
+        "texts and debug" to antiScroll { copy(customMessage = "Hi", showRecallPrompts = false) }
+            .copy(fullAppBlockMessage = "No", debugDumpEnabled = true),
+    )
 
     @Test
-    fun `turning strict mode off needs friction but turning it on does not`() {
-        assertThat(StrictModeEvaluator.requiresFriction(strict, relaxed)).isTrue()
-        assertThat(StrictModeEvaluator.requiresFriction(relaxed, strict)).isFalse()
+    fun `weakening changes need friction`() {
+        for ((name, new) in weaker) {
+            assertWithMessage(name).that(StrictModeEvaluator.requiresFriction(strict, new)).isTrue()
+        }
     }
 
     @Test
-    fun `saving unchanged settings needs no friction`() {
-        assertThat(StrictModeEvaluator.requiresFriction(strict, strict)).isFalse()
+    fun `tightening and neutral changes are instant`() {
+        for ((name, new) in notWeaker) {
+            assertWithMessage(name).that(StrictModeEvaluator.requiresFriction(strict, new)).isFalse()
+        }
+    }
+
+    @Test
+    fun `nothing needs friction while strict mode is off`() {
+        val relaxed = gate { copy(enabled = false) }
+        for ((name, new) in weaker + notWeaker) {
+            assertWithMessage(name).that(StrictModeEvaluator.requiresFriction(relaxed, new)).isFalse()
+        }
+    }
+
+    @Test
+    fun `parts of the gate that are not in use can change freely`() {
+        val countdownOnly = gate { copy(frictionMode = FrictionMode.COUNTDOWN_ONLY) }
+        val changed = countdownOnly.copy(strictMode = countdownOnly.strictMode.copy(customPhrase = "a"))
+
+        assertWithMessage("phrase").that(StrictModeEvaluator.requiresFriction(countdownOnly, changed)).isFalse()
+    }
+
+    @Test
+    fun `leaving always on needs friction`() {
+        val alwaysOn = instagram { copy(scheduleId = ScheduleProfile.ALWAYS_ON_ID) }
+
+        assertWithMessage("always on to work").that(StrictModeEvaluator.requiresFriction(alwaysOn, strict)).isTrue()
     }
 }
