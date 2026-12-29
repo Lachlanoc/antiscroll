@@ -40,7 +40,9 @@ internal class OverlayController(service: AccessibilityService) {
     private val context = ContextThemeWrapper(service, android.R.style.Theme_DeviceDefault)
     private val handler = Handler(Looper.getMainLooper())
 
-    private class Cover(val app: TargetApp, val surface: SurfaceType, val view: TextView, var bounds: NodeBounds)
+    private class Cover(val app: TargetApp, val surface: SurfaceType, val view: TextView, var bounds: NodeBounds) {
+        var isAttached = true
+    }
 
     private var banner: View? = null
     private var cover: Cover? = null
@@ -92,10 +94,12 @@ internal class OverlayController(service: AccessibilityService) {
         val current = cover
         if (current != null && current.app == decision.app && current.surface == decision.surface) {
             if (current.view.text.toString() != decision.message) current.view.text = decision.message
-            if (current.bounds != bounds) {
-                windowManager.updateViewLayout(current.view, params)
-                current.bounds = bounds
+            if (!current.isAttached) {
+                current.isAttached = attach(current.view, params)
+            } else if (current.bounds != bounds && !tryWindowCall { windowManager.updateViewLayout(current.view, params) }) {
+                hideCover() // The window is gone. The next decision makes a new one.
             }
+            current.bounds = bounds
             return false
         }
 
@@ -111,8 +115,15 @@ internal class OverlayController(service: AccessibilityService) {
     }
 
     fun hideCover() {
-        cover?.let { detach(it.view) }
+        suspendCover()
         cover = null
+    }
+
+    /** Hides the cover until the next [showCover], which does not count as newly appearing. */
+    fun suspendCover() {
+        val current = cover ?: return
+        if (current.isAttached) detach(current.view)
+        current.isAttached = false
     }
 
     /** Returns whether the card is now showing. */
@@ -221,15 +232,22 @@ internal class OverlayController(service: AccessibilityService) {
         }
     }
 
-    /** False if the system has already taken the service's window token away. */
-    private fun attach(view: View, params: WindowManager.LayoutParams): Boolean = try {
-        windowManager.addView(view, params)
+    private fun attach(view: View, params: WindowManager.LayoutParams): Boolean =
+        tryWindowCall { windowManager.addView(view, params) }
+
+    private fun detach(view: View) {
+        tryWindowCall { windowManager.removeViewImmediate(view) }
+    }
+
+    /** False if the system has already taken the window, or the service's window token, away. */
+    private inline fun tryWindowCall(call: () -> Unit): Boolean = try {
+        call()
         true
     } catch (_: WindowManager.BadTokenException) {
         false
+    } catch (_: IllegalArgumentException) {
+        false
     }
-
-    private fun detach(view: View) = windowManager.removeViewImmediate(view)
 
     private fun removeBanner() {
         handler.removeCallbacks(hideBanner)
