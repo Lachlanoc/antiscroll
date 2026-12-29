@@ -1,20 +1,26 @@
 package io.github.lachlanoc.antiscroll.ui
 
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardColors
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
@@ -22,6 +28,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -30,6 +37,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -37,6 +47,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.text.KeyboardOptions
 import io.github.lachlanoc.antiscroll.R
@@ -83,6 +94,77 @@ fun SupportingText(text: String, modifier: Modifier = Modifier) = Text(
     style = MaterialTheme.typography.bodyMedium,
     color = MaterialTheme.colorScheme.onSurfaceVariant,
 )
+
+/** Text so large that names no longer fit beside icons and buttons, so rows should stack instead. */
+@Composable
+fun isLargeText(): Boolean = LocalDensity.current.fontScale >= 1.5f
+
+/** Text in a bar of fixed height, which may grow with the phone's text size only up to [max]. */
+@Composable
+fun LimitedFontScale(max: Float, content: @Composable () -> Unit) {
+    val density = LocalDensity.current
+    CompositionLocalProvider(
+        LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(max)),
+        content = content,
+    )
+}
+
+/** Rows that belong together, drawn as one block with thin gaps. */
+@Composable
+fun RowGroup(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) = Column(
+    modifier = modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium),
+    verticalArrangement = Arrangement.spacedBy(3.dp),
+    content = content,
+)
+
+/**
+ * A row, for use in a [RowGroup], that opens another page. [selected] is null when that page
+ * replaces this one, and otherwise says whether it is the page now open beside the row.
+ */
+@Composable
+fun NavigationRow(
+    title: String,
+    supporting: String,
+    @DrawableRes icon: Int,
+    onClick: () -> Unit,
+    selected: Boolean? = null,
+    needsAttention: Boolean = false,
+) {
+    val colors = MaterialTheme.colorScheme
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(if (selected == true) colors.secondaryContainer else colors.surfaceContainer)
+            .then(
+                if (selected == null) {
+                    Modifier.clickable(role = Role.Button, onClick = onClick)
+                } else {
+                    Modifier.selectable(selected = selected, role = Role.Tab, onClick = onClick)
+                },
+            )
+            .heightIn(min = 72.dp)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(painterResource(icon), contentDescription = null, tint = colors.onSurfaceVariant)
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            Text(
+                supporting,
+                style = MaterialTheme.typography.bodyMedium,
+                color = when {
+                    needsAttention -> colors.error
+                    selected == true -> colors.onSecondaryContainer
+                    else -> colors.onSurfaceVariant
+                },
+            )
+        }
+        if (selected == null) {
+            Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, tint = colors.onSurfaceVariant)
+        }
+    }
+}
 
 /** The whole row is one switch, for touch and for screen readers. */
 @Composable

@@ -2,8 +2,11 @@ package io.github.lachlanoc.antiscroll.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -34,11 +37,12 @@ fun StatsScreen(
     var confirmClear by rememberSaveable { mutableStateOf(false) }
 
     ScreenColumn {
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
             StatsRange.entries.forEachIndexed { index, option ->
                 SegmentedButton(
                     selected = option == range,
                     onClick = { onSelectRange(option) },
+                    modifier = Modifier.fillMaxHeight(), // Equal halves when large text wraps in only one.
                     shape = SegmentedButtonDefaults.itemShape(index, StatsRange.entries.size),
                 ) {
                     Text(
@@ -105,14 +109,16 @@ private fun AppBreakdown(stats: List<DailyAppStats>) {
         active.sortedByDescending { it.observedDurationMillis }.forEach { app ->
             Row(
                 Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                AppIcon(app.app)
                 Column(Modifier.weight(1f)) {
                     Text(app.app.displayName, style = MaterialTheme.typography.bodyLarge)
+                    if (isLargeText()) Text(durationText(app.observedDurationMillis))
                     SupportingText(stringResource(R.string.stats_app_line, app.blocksCount, app.antiScrollTriggers))
                 }
-                Text(durationText(app.observedDurationMillis))
+                if (!isLargeText()) Text(durationText(app.observedDurationMillis))
             }
         }
     }

@@ -23,8 +23,8 @@ fun ServiceStatusBanner(status: DeviceStatus, onOpenSetup: () -> Unit) {
     when {
         !status.serviceRunning -> SectionCard(
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                containerColor = MaterialTheme.colorScheme.errorContainer,
+                contentColor = MaterialTheme.colorScheme.onErrorContainer,
             ),
         ) {
             CardTitle(stringResource(R.string.status_off_title))
