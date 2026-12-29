@@ -211,10 +211,21 @@ internal class CardView(
         addView(wordColumn)
         addView(actionColumn)
     }
+    private data class LayoutKey(
+        val width: Int,
+        val height: Int,
+        val insetLeft: Int,
+        val insetTop: Int,
+        val insetRight: Int,
+        val insetBottom: Int,
+        val fontScale: Float,
+    )
+
     private var insetLeft = 0
     private var insetTop = 0
     private var insetRight = 0
     private var insetBottom = 0
+    private var lastLayout: LayoutKey? = null
 
     init {
         setBackgroundColor(context.getColor(R.color.overlay_background))
@@ -267,6 +278,10 @@ internal class CardView(
     }
 
     private fun arrange(width: Int, height: Int) {
+        val key = LayoutKey(width, height, insetLeft, insetTop, insetRight, insetBottom, resources.configuration.fontScale)
+        if (key == lastLayout) return
+        lastLayout = key
+
         val isWide = width > height && width >= context.dp(560)
         val margin = context.dp(24)
         val sideSpace = (width - context.dp(if (isWide) 880 else 480)) / 2
