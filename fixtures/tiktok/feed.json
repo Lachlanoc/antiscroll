@@ -1,0 +1,1504 @@
+{
+  "packageName": "com.zhiliaoapp.musically",
+  "className": "android.widget.FrameLayout",
+  "viewIdResourceName": null,
+  "text": null,
+  "contentDescription": null,
+  "isSelected": false,
+  "isScrollable": false,
+  "isClickable": false,
+  "isVisibleToUser": true,
+  "bounds": {
+    "left": 0,
+    "top": 0,
+    "right": 1440,
+    "bottom": 3120
+  },
+  "children": [
+    {
+      "packageName": "com.zhiliaoapp.musically",
+      "className": "X.05SE",
+      "viewIdResourceName": "com.zhiliaoapp.musically:id/viewpager",
+      "text": null,
+      "contentDescription": null,
+      "isSelected": false,
+      "isScrollable": true,
+      "isClickable": false,
+      "isVisibleToUser": true,
+      "bounds": {
+        "left": 0,
+        "top": 0,
+        "right": 1440,
+        "bottom": 3120
+      },
+      "children": [
+        {
+          "packageName": "com.zhiliaoapp.musically",
+          "className": "android.widget.TabHost",
+          "viewIdResourceName": "com.zhiliaoapp.musically:id/q83",
+          "text": null,
+          "contentDescription": null,
+          "isSelected": false,
+          "isScrollable": false,
+          "isClickable": false,
+          "isVisibleToUser": true,
+          "bounds": {
+            "left": 0,
+            "top": 0,
+            "right": 1440,
+            "bottom": 3120
+          },
+          "children": [
+            {
+              "packageName": "com.zhiliaoapp.musically",
+              "className": "X.05SE",
+              "viewIdResourceName": "com.zhiliaoapp.musically:id/viewpager",
+              "text": null,
+              "contentDescription": null,
+              "isSelected": false,
+              "isScrollable": true,
+              "isClickable": false,
+              "isVisibleToUser": true,
+              "bounds": {
+                "left": 0,
+                "top": 0,
+                "right": 1440,
+                "bottom": 3064
+              },
+              "children": [
+                {
+                  "packageName": "com.zhiliaoapp.musically",
+                  "className": "android.widget.FrameLayout",
+                  "viewIdResourceName": "com.zhiliaoapp.musically:id/jyf",
+                  "text": null,
+                  "contentDescription": null,
+                  "isSelected": false,
+                  "isScrollable": false,
+                  "isClickable": true,
+                  "isVisibleToUser": true,
+                  "bounds": {
+                    "left": 0,
+                    "top": 0,
+                    "right": 1440,
+                    "bottom": 3064
+                  },
+                  "children": [
+                    {
+                      "packageName": "com.zhiliaoapp.musically",
+                      "className": "androidx.viewpager.widget.ViewPager",
+                      "viewIdResourceName": "com.zhiliaoapp.musically:id/viewpager",
+                      "text": null,
+                      "contentDescription": null,
+                      "isSelected": false,
+                      "isScrollable": true,
+                      "isClickable": false,
+                      "isVisibleToUser": true,
+                      "bounds": {
+                        "left": 0,
+                        "top": 0,
+                        "right": 1440,
+                        "bottom": 2880
+                      },
+                      "children": [
+                        {
+                          "packageName": "com.zhiliaoapp.musically",
+                          "className": "android.widget.LinearLayout",
+                          "viewIdResourceName": "com.zhiliaoapp.musically:id/n1g",
+                          "text": null,
+                          "contentDescription": null,
+                          "isSelected": false,
+                          "isScrollable": false,
+                          "isClickable": true,
+                          "isVisibleToUser": true,
+                          "bounds": {
+                            "left": 0,
+                            "top": 1295,
+                            "right": 1440,
+                            "bottom": 2880
+                          },
+                          "children": [
+                            {
+                              "packageName": "com.zhiliaoapp.musically",
+                              "className": "android.widget.FrameLayout",
+                              "viewIdResourceName": "com.zhiliaoapp.musically:id/gl_",
+                              "text": null,
+                              "contentDescription": null,
+                              "isSelected": false,
+                              "isScrollable": false,
+                              "isClickable": true,
+                              "isVisibleToUser": true,
+                              "bounds": {
+                                "left": 1260,
+                                "top": 1295,
+                                "right": 1440,
+                                "bottom": 1460
+                              },
+                              "children": [
+                                {
+                                  "packageName": "com.zhiliaoapp.musically",
+                                  "className": "android.widget.FrameLayout",
+                                  "viewIdResourceName": "com.zhiliaoapp.musically:id/tikBotLayout",
+                                  "text": null,
+                                  "contentDescription": null,
+                                  "isSelected": false,
+                                  "isScrollable": false,
+                                  "isClickable": true,
+                                  "isVisibleToUser": true,
+                                  "bounds": {
+                                    "left": 1260,
+                                    "top": 1295,
+                                    "right": 1395,
+                                    "bottom": 1430
+                                  },
+                                  "children": []
+                                }
+                              ]
+                            },
+                            {
+                              "packageName": "com.zhiliaoapp.musically",
+                              "className": "android.widget.FrameLayout",
+                              "viewIdResourceName": "com.zhiliaoapp.musically:id/gl_",
+                              "text": null,
+                              "contentDescription": null,
+                              "isSelected": false,
+                              "isScrollable": false,
+                              "isClickable": true,
+                              "isVisibleToUser": true,
+                              "bounds": {
+                                "left": 1199,
+                                "top": 1460,
+                                "right": 1440,
+                                "bottom": 1747
+                              },
+                              "children": [
+                                {
+                                  "packageName": "com.zhiliaoapp.musically",
+                                  "className": "android.widget.FrameLayout",
+                                  "viewIdResourceName": null,
+                                  "text": null,
+                                  "contentDescription": null,
+                                  "isSelected": false,
+                                  "isScrollable": false,
+                                  "isClickable": true,
+                                  "isVisibleToUser": true,
+                                  "bounds": {
+                                    "left": 1199,
+                                    "top": 1460,
+                                    "right": 1440,
+                                    "bottom": 1747
+                                  },
+                                  "children": [
+                                    {
+                                      "packageName": "com.zhiliaoapp.musically",
+                                      "className": "android.widget.RelativeLayout",
+                                      "viewIdResourceName": "com.zhiliaoapp.musically:id/jwh",
+                                      "text": null,
+                                      "contentDescription": null,
+                                      "isSelected": false,
+                                      "isScrollable": false,
+                                      "isClickable": true,
+                                      "isVisibleToUser": true,
+                                      "bounds": {
+                                        "left": 1199,
+                                        "top": 1490,
+                                        "right": 1440,
+                                        "bottom": 1747
+                                      },
+                                      "children": [
+                                        {
+                                          "packageName": "com.zhiliaoapp.musically",
+                                          "className": "android.widget.RelativeLayout",
+                                          "viewIdResourceName": "com.zhiliaoapp.musically:id/df0",
+                                          "text": null,
+                                          "contentDescription": null,
+                                          "isSelected": false,
+                                          "isScrollable": false,
+                                          "isClickable": true,
+                                          "isVisibleToUser": true,
+                                          "bounds": {
+                                            "left": 1214,
+                                            "top": 1490,
+                                            "right": 1440,
+                                            "bottom": 1692
+                                          },
+                                          "children": [
+                                            {
+                                              "packageName": "com.zhiliaoapp.musically",
+                                              "className": "android.view.View",
+                                              "viewIdResourceName": "com.zhiliaoapp.musically:id/user_avatar_border",
+                                              "text": null,
+                                              "contentDescription": null,
+                                              "isSelected": false,
+                                              "isScrollable": false,
+                                              "isClickable": true,
+                                              "isVisibleToUser": true,
+                                              "bounds": {
+                                                "left": 1226,
+                                                "top": 1490,
+                                                "right": 1428,
+                                                "bottom": 1692
+                                              },
+                                              "children": []
+                                            },
+                                            {
+                                              "packageName": "com.zhiliaoapp.musically",
+                                              "className": "X.05Tj",
+                                              "viewIdResourceName": "com.zhiliaoapp.musically:id/user_avatar_live",
+                                              "text": null,
+                                              "contentDescription": null,
+                                              "isSelected": false,
+                                              "isScrollable": false,
+                                              "isClickable": true,
+                                              "isVisibleToUser": true,
+                                              "bounds": {
+                                                "left": 1250,
+                                                "top": 1514,
+                                                "right": 1403,
+                                                "bottom": 1667
+                                              },
+                                              "children": [
+                                                {
+                                                  "packageName": "com.zhiliaoapp.musically",
+                                                  "className": "android.widget.TextView",
+                                                  "viewIdResourceName": null,
+                                                  "text": "[REDACTED len=4]",
+                                                  "contentDescription": null,
+                                                  "isSelected": false,
+                                                  "isScrollable": false,
+                                                  "isClickable": false,
+                                                  "isVisibleToUser": true,
+                                                  "bounds": {
+                                                    "left": 1274,
+                                                    "top": 1514,
+                                                    "right": 1379,
+                                                    "bottom": 1556
+                                                  },
+                                                  "children": []
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "packageName": "com.zhiliaoapp.musically",
+                                          "className": "android.widget.Button",
+                                          "viewIdResourceName": "com.zhiliaoapp.musically:id/kig",
+                                          "text": null,
+                                          "contentDescription": "[REDACTED len=12]",
+                                          "isSelected": false,
+                                          "isScrollable": false,
+                                          "isClickable": true,
+                                          "isVisibleToUser": true,
+                                          "bounds": {
+                                            "left": 1214,
+                                            "top": 1618,
+                                            "right": 1440,
+                                            "bottom": 1747
+                                          },
+                                          "children": []
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "packageName": "com.zhiliaoapp.musically",
+                              "className": "android.widget.FrameLayout",
+                              "viewIdResourceName": "com.zhiliaoapp.musically:id/gl_",
+                              "text": null,
+                              "contentDescription": null,
+                              "isSelected": false,
+                              "isScrollable": false,
+                              "isClickable": true,
+                              "isVisibleToUser": true,
+                              "bounds": {
+                                "left": 1200,
+                                "top": 1747,
+                                "right": 1440,
+                                "bottom": 1972
+                              },
+                              "children": [
+                                {
+                                  "packageName": "com.zhiliaoapp.musically",
+                                  "className": "android.widget.Button",
+                                  "viewIdResourceName": "com.zhiliaoapp.musically:id/hxm",
+                                  "text": null,
+                                  "contentDescription": "[REDACTED len=21]",
+                                  "isSelected": false,
+                                  "isScrollable": false,
+                                  "isClickable": true,
+                                  "isVisibleToUser": true,
+                                  "bounds": {
+                                    "left": 1200,
+                                    "top": 1747,
+                                    "right": 1440,
+                                    "bottom": 1972
+                                  },
+                                  "children": []
+                                }
+                              ]
+                            },
+                            {
+                              "packageName": "com.zhiliaoapp.musically",
+                              "className": "android.widget.FrameLayout",
+                              "viewIdResourceName": "com.zhiliaoapp.musically:id/gl_",
+                              "text": null,
+                              "contentDescription": null,
+                              "isSelected": false,
+                              "isScrollable": false,
+                              "isClickable": true,
+                              "isVisibleToUser": true,
+                              "bounds": {
+                                "left": 1200,
+                                "top": 1972,
+                                "right": 1440,
+                                "bottom": 2197
+                              },
+                              "children": [
+                                {
+                                  "packageName": "com.zhiliaoapp.musically",
+                                  "className": "android.widget.Button",
+                                  "viewIdResourceName": "com.zhiliaoapp.musically:id/gev",
+                                  "text": null,
+                                  "contentDescription": "[REDACTED len=36]",
+                                  "isSelected": false,
+                                  "isScrollable": false,
+                                  "isClickable": true,
+                                  "isVisibleToUser": true,
+                                  "bounds": {
+                                    "left": 1200,
+                                    "top": 1972,
+                                    "right": 1440,
+                                    "bottom": 2197
+                                  },
+                                  "children": [
+                                    {
+                                      "packageName": "com.zhiliaoapp.musically",
+                                      "className": "android.widget.LinearLayout",
+                                      "viewIdResourceName": "com.zhiliaoapp.musically:id/gew",
+                                      "text": null,
+                                      "contentDescription": null,
+                                      "isSelected": false,
+                                      "isScrollable": false,
+                                      "isClickable": false,
+                                      "isVisibleToUser": true,
+                                      "bounds": {
+                                        "left": 1200,
+                                        "top": 1972,
+                                        "right": 1440,
+                                        "bottom": 2197
+                                      },
+                                      "children": []
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "packageName": "com.zhiliaoapp.musically",
+                              "className": "android.widget.FrameLayout",
+                              "viewIdResourceName": "com.zhiliaoapp.musically:id/gl_",
+                              "text": null,
+                              "contentDescription": null,
+                              "isSelected": false,
+                              "isScrollable": false,
+                              "isClickable": true,
+                              "isVisibleToUser": true,
+                              "bounds": {
+                                "left": 1200,
+                                "top": 2197,
+                                "right": 1440,
+                                "bottom": 2422
+                              },
+                              "children": [
+                                {
+                                  "packageName": "com.zhiliaoapp.musically",
+                                  "className": "android.widget.FrameLayout",
+                                  "viewIdResourceName": "com.zhiliaoapp.musically:id/jv0",
+                                  "text": null,
+                                  "contentDescription": null,
+                                  "isSelected": false,
+                                  "isScrollable": false,
+                                  "isClickable": true,
+                                  "isVisibleToUser": true,
+                                  "bounds": {
+                                    "left": 1200,
+                                    "top": 2197,
+                                    "right": 1440,
+                                    "bottom": 2422
+                                  },
+                                  "children": [
+                                    {
+                                      "packageName": "com.zhiliaoapp.musically",
+                                      "className": "android.widget.Button",
+                                      "viewIdResourceName": "com.zhiliaoapp.musically:id/jv1",
+                                      "text": null,
+                                      "contentDescription": "[REDACTED len=41]",
+                                      "isSelected": false,
+                                      "isScrollable": false,
+                                      "isClickable": false,
+                                      "isVisibleToUser": true,
+                                      "bounds": {
+                                        "left": 1200,
+                                        "top": 2197,
+                                        "right": 1440,
+                                        "bottom": 2422
+                                      },
+                                      "children": []
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "packageName": "com.zhiliaoapp.musically",
+                              "className": "android.widget.FrameLayout",
+                              "viewIdResourceName": "com.zhiliaoapp.musically:id/gl_",
+                              "text": null,
+                              "contentDescription": null,
+                              "isSelected": false,
+                              "isScrollable": false,
+                              "isClickable": true,
+                              "isVisibleToUser": true,
+                              "bounds": {
+                                "left": 0,
+                                "top": 2524,
+                                "right": 1440,
+                                "bottom": 2880
+                              },
+                              "children": [
+                                {
+                                  "packageName": "com.zhiliaoapp.musically",
+                                  "className": "android.widget.Button",
+                                  "viewIdResourceName": "com.zhiliaoapp.musically:id/r7k",
+                                  "text": null,
+                                  "contentDescription": "[REDACTED len=38]",
+                                  "isSelected": false,
+                                  "isScrollable": false,
+                                  "isClickable": true,
+                                  "isVisibleToUser": true,
+                                  "bounds": {
+                                    "left": 1200,
+                                    "top": 2647,
+                                    "right": 1440,
+                                    "bottom": 2880
+                                  },
+                                  "children": [
+                                    {
+                                      "packageName": "com.zhiliaoapp.musically",
+                                      "className": "android.widget.FrameLayout",
+                                      "viewIdResourceName": "com.zhiliaoapp.musically:id/r7v",
+                                      "text": null,
+                                      "contentDescription": null,
+                                      "isSelected": false,
+                                      "isScrollable": false,
+                                      "isClickable": true,
+                                      "isVisibleToUser": true,
+                                      "bounds": {
+                                        "left": 1200,
+                                        "top": 2685,
+                                        "right": 1440,
+                                        "bottom": 2835
+                                      },
+                                      "children": []
+                                    },
+                                    {
+                                      "packageName": "com.zhiliaoapp.musically",
+                                      "className": "android.widget.FrameLayout",
+                                      "viewIdResourceName": "com.zhiliaoapp.musically:id/r96",
+                                      "text": null,
+                                      "contentDescription": null,
+                                      "isSelected": false,
+                                      "isScrollable": false,
+                                      "isClickable": true,
+                                      "isVisibleToUser": true,
+                                      "bounds": {
+                                        "left": 1260,
+                                        "top": 2685,
+                                        "right": 1410,
+                                        "bottom": 2835
+                                      },
+                                      "children": []
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "packageName": "com.zhiliaoapp.musically",
+                              "className": "android.widget.FrameLayout",
+                              "viewIdResourceName": "com.zhiliaoapp.musically:id/gl_",
+                              "text": null,
+                              "contentDescription": null,
+                              "isSelected": false,
+                              "isScrollable": false,
+                              "isClickable": true,
+                              "isVisibleToUser": true,
+                              "bounds": {
+                                "left": 1200,
+                                "top": 2422,
+                                "right": 1440,
+                                "bottom": 2647
+                              },
+                              "children": [
+                                {
+                                  "packageName": "com.zhiliaoapp.musically",
+                                  "className": "android.widget.FrameLayout",
+                                  "viewIdResourceName": "com.zhiliaoapp.musically:id/xxq",
+                                  "text": null,
+                                  "contentDescription": null,
+                                  "isSelected": false,
+                                  "isScrollable": false,
+                                  "isClickable": true,
+                                  "isVisibleToUser": true,
+                                  "bounds": {
+                                    "left": 1200,
+                                    "top": 2422,
+                                    "right": 1440,
+                                    "bottom": 2647
+                                  },
+                                  "children": [
+                                    {
+                                      "packageName": "com.zhiliaoapp.musically",
+                                      "className": "android.widget.Button",
+                                      "viewIdResourceName": "com.zhiliaoapp.musically:id/hxm",
+                                      "text": null,
+                                      "contentDescription": "[REDACTED len=25]",
+                                      "isSelected": false,
+                                      "isScrollable": false,
+                                      "isClickable": true,
+                                      "isVisibleToUser": true,
+                                      "bounds": {
+                                        "left": 1200,
+                                        "top": 2422,
+                                        "right": 1440,
+                                        "bottom": 2647
+                                      },
+                                      "children": []
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "packageName": "com.zhiliaoapp.musically",
+                          "className": "android.widget.FrameLayout",
+                          "viewIdResourceName": "com.zhiliaoapp.musically:id/oa3",
+                          "text": null,
+                          "contentDescription": null,
+                          "isSelected": false,
+                          "isScrollable": false,
+                          "isClickable": true,
+                          "isVisibleToUser": true,
+                          "bounds": {
+                            "left": 481,
+                            "top": 2025,
+                            "right": 958,
+                            "bottom": 2137
+                          },
+                          "children": [
+                            {
+                              "packageName": "com.zhiliaoapp.musically",
+                              "className": "androidx.appcompat.widget.LinearLayoutCompat",
+                              "viewIdResourceName": "com.zhiliaoapp.musically:id/krj",
+                              "text": null,
+                              "contentDescription": null,
+                              "isSelected": false,
+                              "isScrollable": false,
+                              "isClickable": true,
+                              "isVisibleToUser": true,
+                              "bounds": {
+                                "left": 496,
+                                "top": 2025,
+                                "right": 913,
+                                "bottom": 2137
+                              },
+                              "children": [
+                                {
+                                  "packageName": "com.zhiliaoapp.musically",
+                                  "className": "android.widget.ImageView",
+                                  "viewIdResourceName": "com.zhiliaoapp.musically:id/kri",
+                                  "text": null,
+                                  "contentDescription": "[REDACTED len=13]",
+                                  "isSelected": false,
+                                  "isScrollable": false,
+                                  "isClickable": false,
+                                  "isVisibleToUser": true,
+                                  "bounds": {
+                                    "left": 541,
+                                    "top": 2051,
+                                    "right": 601,
+                                    "bottom": 2111
+                                  },
+                                  "children": []
+                                },
+                                {
+                                  "packageName": "com.zhiliaoapp.musically",
+                                  "className": "android.widget.TextView",
+                                  "viewIdResourceName": "com.zhiliaoapp.musically:id/krk",
+                                  "text": "[REDACTED len=11]",
+                                  "contentDescription": null,
+                                  "isSelected": false,
+                                  "isScrollable": false,
+                                  "isClickable": false,
+                                  "isVisibleToUser": true,
+                                  "bounds": {
+                                    "left": 616,
+                                    "top": 2051,
+                                    "right": 868,
+                                    "bottom": 2111
+                                  },
+                                  "children": []
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "packageName": "com.zhiliaoapp.musically",
+                          "className": "android.widget.FrameLayout",
+                          "viewIdResourceName": "com.zhiliaoapp.musically:id/dis",
+                          "text": null,
+                          "contentDescription": null,
+                          "isSelected": false,
+                          "isScrollable": false,
+                          "isClickable": false,
+                          "isVisibleToUser": true,
+                          "bounds": {
+                            "left": 0,
+                            "top": 2529,
+                            "right": 1440,
+                            "bottom": 2880
+                          },
+                          "children": [
+                            {
+                              "packageName": "com.zhiliaoapp.musically",
+                              "className": "android.widget.FrameLayout",
+                              "viewIdResourceName": "com.zhiliaoapp.musically:id/gl_",
+                              "text": null,
+                              "contentDescription": null,
+                              "isSelected": false,
+                              "isScrollable": false,
+                              "isClickable": true,
+                              "isVisibleToUser": true,
+                              "bounds": {
+                                "left": 45,
+                                "top": 2544,
+                                "right": 1140,
+                                "bottom": 2649
+                              },
+                              "children": [
+                                {
+                                  "packageName": "com.zhiliaoapp.musically",
+                                  "className": "android.view.ViewGroup",
+                                  "viewIdResourceName": null,
+                                  "text": null,
+                                  "contentDescription": null,
+                                  "isSelected": false,
+                                  "isScrollable": false,
+                                  "isClickable": true,
+                                  "isVisibleToUser": true,
+                                  "bounds": {
+                                    "left": 45,
+                                    "top": 2544,
+                                    "right": 150,
+                                    "bottom": 2649
+                                  },
+                                  "children": []
+                                },
+                                {
+                                  "packageName": "com.zhiliaoapp.musically",
+                                  "className": "android.widget.FrameLayout",
+                                  "viewIdResourceName": null,
+                                  "text": null,
+                                  "contentDescription": null,
+                                  "isSelected": false,
+                                  "isScrollable": false,
+                                  "isClickable": true,
+                                  "isVisibleToUser": true,
+                                  "bounds": {
+                                    "left": 128,
+                                    "top": 2544,
+                                    "right": 424,
+                                    "bottom": 2649
+                                  },
+                                  "children": [
+                                    {
+                                      "packageName": "com.zhiliaoapp.musically",
+                                      "className": "android.widget.TextView",
+                                      "viewIdResourceName": null,
+                                      "text": "[REDACTED len=5]",
+                                      "contentDescription": null,
+                                      "isSelected": false,
+                                      "isScrollable": false,
+                                      "isClickable": false,
+                                      "isVisibleToUser": true,
+                                      "bounds": {
+                                        "left": 203,
+                                        "top": 2564,
+                                        "right": 353,
+                                        "bottom": 2624
+                                      },
+                                      "children": []
+                                    }
+                                  ]
+                                },
+                                {
+                                  "packageName": "com.zhiliaoapp.musically",
+                                  "className": "android.widget.FrameLayout",
+                                  "viewIdResourceName": null,
+                                  "text": null,
+                                  "contentDescription": null,
+                                  "isSelected": false,
+                                  "isScrollable": false,
+                                  "isClickable": true,
+                                  "isVisibleToUser": true,
+                                  "bounds": {
+                                    "left": 402,
+                                    "top": 2544,
+                                    "right": 521,
+                                    "bottom": 2648
+                                  },
+                                  "children": []
+                                },
+                                {
+                                  "packageName": "com.zhiliaoapp.musically",
+                                  "className": "android.widget.LinearLayout",
+                                  "viewIdResourceName": "com.zhiliaoapp.musically:id/ms8",
+                                  "text": null,
+                                  "contentDescription": null,
+                                  "isSelected": false,
+                                  "isScrollable": false,
+                                  "isClickable": true,
+                                  "isVisibleToUser": true,
+                                  "bounds": {
+                                    "left": 45,
+                                    "top": 2544,
+                                    "right": 376,
+                                    "bottom": 2649
+                                  },
+                                  "children": []
+                                }
+                              ]
+                            },
+                            {
+                              "packageName": "com.zhiliaoapp.musically",
+                              "className": "android.widget.LinearLayout",
+                              "viewIdResourceName": "com.zhiliaoapp.musically:id/gl_",
+                              "text": null,
+                              "contentDescription": null,
+                              "isSelected": false,
+                              "isScrollable": false,
+                              "isClickable": true,
+                              "isVisibleToUser": true,
+                              "bounds": {
+                                "left": 45,
+                                "top": 2675,
+                                "right": 1140,
+                                "bottom": 2758
+                              },
+                              "children": [
+                                {
+                                  "packageName": "com.zhiliaoapp.musically",
+                                  "className": "android.widget.LinearLayout",
+                                  "viewIdResourceName": "com.zhiliaoapp.musically:id/wk3",
+                                  "text": null,
+                                  "contentDescription": null,
+                                  "isSelected": false,
+                                  "isScrollable": false,
+                                  "isClickable": true,
+                                  "isVisibleToUser": true,
+                                  "bounds": {
+                                    "left": 45,
+                                    "top": 2675,
+                                    "right": 313,
+                                    "bottom": 2758
+                                  },
+                                  "children": [
+                                    {
+                                      "packageName": "com.zhiliaoapp.musically",
+                                      "className": "android.widget.Button",
+                                      "viewIdResourceName": "com.zhiliaoapp.musically:id/title",
+                                      "text": "[REDACTED len=5]",
+                                      "contentDescription": null,
+                                      "isSelected": false,
+                                      "isScrollable": false,
+                                      "isClickable": true,
+                                      "isVisibleToUser": true,
+                                      "bounds": {
+                                        "left": 45,
+                                        "top": 2675,
+                                        "right": 313,
+                                        "bottom": 2758
+                                      },
+                                      "children": []
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "packageName": "com.zhiliaoapp.musically",
+                              "className": "android.widget.FrameLayout",
+                              "viewIdResourceName": "com.zhiliaoapp.musically:id/gl_",
+                              "text": null,
+                              "contentDescription": null,
+                              "isSelected": false,
+                              "isScrollable": false,
+                              "isClickable": true,
+                              "isVisibleToUser": true,
+                              "bounds": {
+                                "left": 45,
+                                "top": 2773,
+                                "right": 1140,
+                                "bottom": 2846
+                              },
+                              "children": [
+                                {
+                                  "packageName": "com.zhiliaoapp.musically",
+                                  "className": "android.widget.LinearLayout",
+                                  "viewIdResourceName": "com.zhiliaoapp.musically:id/hrt",
+                                  "text": null,
+                                  "contentDescription": null,
+                                  "isSelected": false,
+                                  "isScrollable": false,
+                                  "isClickable": true,
+                                  "isVisibleToUser": true,
+                                  "bounds": {
+                                    "left": 45,
+                                    "top": 2773,
+                                    "right": 1140,
+                                    "bottom": 2846
+                                  },
+                                  "children": [
+                                    {
+                                      "packageName": "com.zhiliaoapp.musically",
+                                      "className": "X.07lf",
+                                      "viewIdResourceName": "com.zhiliaoapp.musically:id/desc",
+                                      "text": "[REDACTED len=4]",
+                                      "contentDescription": null,
+                                      "isSelected": false,
+                                      "isScrollable": false,
+                                      "isClickable": true,
+                                      "isVisibleToUser": true,
+                                      "bounds": {
+                                        "left": 45,
+                                        "top": 2773,
+                                        "right": 1140,
+                                        "bottom": 2846
+                                      },
+                                      "children": []
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "packageName": "com.zhiliaoapp.musically",
+                          "className": "android.view.View",
+                          "viewIdResourceName": "com.zhiliaoapp.musically:id/long_press_layout",
+                          "text": null,
+                          "contentDescription": "Video",
+                          "isSelected": false,
+                          "isScrollable": false,
+                          "isClickable": true,
+                          "isVisibleToUser": true,
+                          "bounds": {
+                            "left": 0,
+                            "top": 0,
+                            "right": 1440,
+                            "bottom": 2880
+                          },
+                          "children": []
+                        },
+                        {
+                          "packageName": "com.zhiliaoapp.musically",
+                          "className": "android.widget.FrameLayout",
+                          "viewIdResourceName": "com.zhiliaoapp.musically:id/oa3",
+                          "text": null,
+                          "contentDescription": null,
+                          "isSelected": false,
+                          "isScrollable": false,
+                          "isClickable": true,
+                          "isVisibleToUser": true,
+                          "bounds": {
+                            "left": 690,
+                            "top": 2880,
+                            "right": 750,
+                            "bottom": 2880
+                          },
+                          "children": []
+                        },
+                        {
+                          "packageName": "com.zhiliaoapp.musically",
+                          "className": "android.view.View",
+                          "viewIdResourceName": "com.zhiliaoapp.musically:id/long_press_layout",
+                          "text": null,
+                          "contentDescription": "Video",
+                          "isSelected": false,
+                          "isScrollable": false,
+                          "isClickable": true,
+                          "isVisibleToUser": true,
+                          "bounds": {
+                            "left": 0,
+                            "top": 2880,
+                            "right": 1440,
+                            "bottom": 2880
+                          },
+                          "children": []
+                        },
+                        {
+                          "packageName": "com.zhiliaoapp.musically",
+                          "className": "android.widget.RelativeLayout",
+                          "viewIdResourceName": "com.zhiliaoapp.musically:id/wjf",
+                          "text": null,
+                          "contentDescription": null,
+                          "isSelected": false,
+                          "isScrollable": false,
+                          "isClickable": false,
+                          "isVisibleToUser": true,
+                          "bounds": {
+                            "left": 0,
+                            "top": 3009,
+                            "right": 1440,
+                            "bottom": 2880
+                          },
+                          "children": []
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "packageName": "com.zhiliaoapp.musically",
+              "className": "android.widget.FrameLayout",
+              "viewIdResourceName": "com.zhiliaoapp.musically:id/wi2",
+              "text": null,
+              "contentDescription": null,
+              "isSelected": false,
+              "isScrollable": false,
+              "isClickable": true,
+              "isVisibleToUser": true,
+              "bounds": {
+                "left": 0,
+                "top": 129,
+                "right": 1440,
+                "bottom": 347
+              },
+              "children": [
+                {
+                  "packageName": "com.zhiliaoapp.musically",
+                  "className": "android.widget.ImageView",
+                  "viewIdResourceName": "com.zhiliaoapp.musically:id/luz",
+                  "text": null,
+                  "contentDescription": null,
+                  "isSelected": false,
+                  "isScrollable": false,
+                  "isClickable": true,
+                  "isVisibleToUser": true,
+                  "bounds": {
+                    "left": 0,
+                    "top": 133,
+                    "right": 210,
+                    "bottom": 343
+                  },
+                  "children": []
+                },
+                {
+                  "packageName": "com.zhiliaoapp.musically",
+                  "className": "android.widget.HorizontalScrollView",
+                  "viewIdResourceName": null,
+                  "text": null,
+                  "contentDescription": null,
+                  "isSelected": false,
+                  "isScrollable": true,
+                  "isClickable": false,
+                  "isVisibleToUser": true,
+                  "bounds": {
+                    "left": 210,
+                    "top": 129,
+                    "right": 1230,
+                    "bottom": 347
+                  },
+                  "children": [
+                    {
+                      "packageName": "com.zhiliaoapp.musically",
+                      "className": "X.004N",
+                      "viewIdResourceName": null,
+                      "text": null,
+                      "contentDescription": null,
+                      "isSelected": false,
+                      "isScrollable": false,
+                      "isClickable": true,
+                      "isVisibleToUser": true,
+                      "bounds": {
+                        "left": 210,
+                        "top": 129,
+                        "right": 358,
+                        "bottom": 347
+                      },
+                      "children": [
+                        {
+                          "packageName": "com.zhiliaoapp.musically",
+                          "className": "android.widget.LinearLayout",
+                          "viewIdResourceName": null,
+                          "text": null,
+                          "contentDescription": "[REDACTED len=4]",
+                          "isSelected": false,
+                          "isScrollable": false,
+                          "isClickable": false,
+                          "isVisibleToUser": true,
+                          "bounds": {
+                            "left": 210,
+                            "top": 129,
+                            "right": 358,
+                            "bottom": 347
+                          },
+                          "children": [
+                            {
+                              "packageName": "com.zhiliaoapp.musically",
+                              "className": "android.widget.TextView",
+                              "viewIdResourceName": "android:id/text1",
+                              "text": "[REDACTED len=4]",
+                              "contentDescription": null,
+                              "isSelected": false,
+                              "isScrollable": false,
+                              "isClickable": false,
+                              "isVisibleToUser": true,
+                              "bounds": {
+                                "left": 210,
+                                "top": 129,
+                                "right": 358,
+                                "bottom": 347
+                              },
+                              "children": []
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "packageName": "com.zhiliaoapp.musically",
+                      "className": "X.004N",
+                      "viewIdResourceName": null,
+                      "text": null,
+                      "contentDescription": null,
+                      "isSelected": false,
+                      "isScrollable": false,
+                      "isClickable": true,
+                      "isVisibleToUser": true,
+                      "bounds": {
+                        "left": 358,
+                        "top": 129,
+                        "right": 686,
+                        "bottom": 347
+                      },
+                      "children": [
+                        {
+                          "packageName": "com.zhiliaoapp.musically",
+                          "className": "android.widget.LinearLayout",
+                          "viewIdResourceName": null,
+                          "text": null,
+                          "contentDescription": "[REDACTED len=9]",
+                          "isSelected": false,
+                          "isScrollable": false,
+                          "isClickable": false,
+                          "isVisibleToUser": true,
+                          "bounds": {
+                            "left": 358,
+                            "top": 129,
+                            "right": 686,
+                            "bottom": 347
+                          },
+                          "children": [
+                            {
+                              "packageName": "com.zhiliaoapp.musically",
+                              "className": "android.widget.TextView",
+                              "viewIdResourceName": "android:id/text1",
+                              "text": "[REDACTED len=9]",
+                              "contentDescription": null,
+                              "isSelected": false,
+                              "isScrollable": false,
+                              "isClickable": false,
+                              "isVisibleToUser": true,
+                              "bounds": {
+                                "left": 358,
+                                "top": 129,
+                                "right": 686,
+                                "bottom": 347
+                              },
+                              "children": []
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "packageName": "com.zhiliaoapp.musically",
+                      "className": "X.004N",
+                      "viewIdResourceName": null,
+                      "text": null,
+                      "contentDescription": null,
+                      "isSelected": false,
+                      "isScrollable": false,
+                      "isClickable": true,
+                      "isVisibleToUser": true,
+                      "bounds": {
+                        "left": 686,
+                        "top": 129,
+                        "right": 969,
+                        "bottom": 347
+                      },
+                      "children": [
+                        {
+                          "packageName": "com.zhiliaoapp.musically",
+                          "className": "android.widget.FrameLayout",
+                          "viewIdResourceName": null,
+                          "text": null,
+                          "contentDescription": "Following",
+                          "isSelected": false,
+                          "isScrollable": false,
+                          "isClickable": false,
+                          "isVisibleToUser": true,
+                          "bounds": {
+                            "left": 686,
+                            "top": 129,
+                            "right": 969,
+                            "bottom": 346
+                          },
+                          "children": [
+                            {
+                              "packageName": "com.zhiliaoapp.musically",
+                              "className": "android.widget.TextView",
+                              "viewIdResourceName": "android:id/text1",
+                              "text": "Following",
+                              "contentDescription": null,
+                              "isSelected": false,
+                              "isScrollable": false,
+                              "isClickable": false,
+                              "isVisibleToUser": true,
+                              "bounds": {
+                                "left": 686,
+                                "top": 129,
+                                "right": 969,
+                                "bottom": 346
+                              },
+                              "children": []
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "packageName": "com.zhiliaoapp.musically",
+                      "className": "X.004N",
+                      "viewIdResourceName": null,
+                      "text": null,
+                      "contentDescription": null,
+                      "isSelected": true,
+                      "isScrollable": false,
+                      "isClickable": true,
+                      "isVisibleToUser": true,
+                      "bounds": {
+                        "left": 969,
+                        "top": 129,
+                        "right": 1230,
+                        "bottom": 347
+                      },
+                      "children": [
+                        {
+                          "packageName": "com.zhiliaoapp.musically",
+                          "className": "android.widget.LinearLayout",
+                          "viewIdResourceName": null,
+                          "text": null,
+                          "contentDescription": "For You",
+                          "isSelected": true,
+                          "isScrollable": false,
+                          "isClickable": false,
+                          "isVisibleToUser": true,
+                          "bounds": {
+                            "left": 969,
+                            "top": 129,
+                            "right": 1230,
+                            "bottom": 347
+                          },
+                          "children": [
+                            {
+                              "packageName": "com.zhiliaoapp.musically",
+                              "className": "android.widget.TextView",
+                              "viewIdResourceName": "android:id/text1",
+                              "text": "For You",
+                              "contentDescription": null,
+                              "isSelected": true,
+                              "isScrollable": false,
+                              "isClickable": false,
+                              "isVisibleToUser": true,
+                              "bounds": {
+                                "left": 969,
+                                "top": 129,
+                                "right": 1230,
+                                "bottom": 347
+                              },
+                              "children": []
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "packageName": "com.zhiliaoapp.musically",
+                  "className": "android.widget.ImageView",
+                  "viewIdResourceName": "com.zhiliaoapp.musically:id/lv2",
+                  "text": null,
+                  "contentDescription": "Search",
+                  "isSelected": false,
+                  "isScrollable": false,
+                  "isClickable": true,
+                  "isVisibleToUser": true,
+                  "bounds": {
+                    "left": 1230,
+                    "top": 133,
+                    "right": 1440,
+                    "bottom": 343
+                  },
+                  "children": []
+                }
+              ]
+            },
+            {
+              "packageName": "com.zhiliaoapp.musically",
+              "className": "android.widget.SeekBar",
+              "viewIdResourceName": "com.zhiliaoapp.musically:id/xc6",
+              "text": null,
+              "contentDescription": null,
+              "isSelected": false,
+              "isScrollable": false,
+              "isClickable": false,
+              "isVisibleToUser": true,
+              "bounds": {
+                "left": 45,
+                "top": 2824,
+                "right": 1395,
+                "bottom": 2929
+              },
+              "children": []
+            },
+            {
+              "packageName": "com.zhiliaoapp.musically",
+              "className": "android.widget.LinearLayout",
+              "viewIdResourceName": "com.zhiliaoapp.musically:id/q7i",
+              "text": null,
+              "contentDescription": null,
+              "isSelected": false,
+              "isScrollable": false,
+              "isClickable": false,
+              "isVisibleToUser": true,
+              "bounds": {
+                "left": 0,
+                "top": 2880,
+                "right": 1440,
+                "bottom": 3064
+              },
+              "children": [
+                {
+                  "packageName": "com.zhiliaoapp.musically",
+                  "className": "android.widget.FrameLayout",
+                  "viewIdResourceName": "com.zhiliaoapp.musically:id/q7a",
+                  "text": null,
+                  "contentDescription": "Home",
+                  "isSelected": true,
+                  "isScrollable": false,
+                  "isClickable": true,
+                  "isVisibleToUser": true,
+                  "bounds": {
+                    "left": 0,
+                    "top": 2880,
+                    "right": 288,
+                    "bottom": 3064
+                  },
+                  "children": [
+                    {
+                      "packageName": "com.zhiliaoapp.musically",
+                      "className": "android.widget.TextView",
+                      "viewIdResourceName": null,
+                      "text": "Home",
+                      "contentDescription": null,
+                      "isSelected": true,
+                      "isScrollable": false,
+                      "isClickable": false,
+                      "isVisibleToUser": true,
+                      "bounds": {
+                        "left": 0,
+                        "top": 2994,
+                        "right": 288,
+                        "bottom": 3043
+                      },
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "packageName": "com.zhiliaoapp.musically",
+                  "className": "android.widget.FrameLayout",
+                  "viewIdResourceName": "com.zhiliaoapp.musically:id/q7_",
+                  "text": null,
+                  "contentDescription": "Friends",
+                  "isSelected": false,
+                  "isScrollable": false,
+                  "isClickable": true,
+                  "isVisibleToUser": true,
+                  "bounds": {
+                    "left": 288,
+                    "top": 2880,
+                    "right": 576,
+                    "bottom": 3064
+                  },
+                  "children": [
+                    {
+                      "packageName": "com.zhiliaoapp.musically",
+                      "className": "android.widget.TextView",
+                      "viewIdResourceName": null,
+                      "text": "Friends",
+                      "contentDescription": null,
+                      "isSelected": false,
+                      "isScrollable": false,
+                      "isClickable": false,
+                      "isVisibleToUser": true,
+                      "bounds": {
+                        "left": 288,
+                        "top": 2994,
+                        "right": 576,
+                        "bottom": 3043
+                      },
+                      "children": []
+                    },
+                    {
+                      "packageName": "com.zhiliaoapp.musically",
+                      "className": "android.widget.ImageView",
+                      "viewIdResourceName": "com.zhiliaoapp.musically:id/ndq",
+                      "text": null,
+                      "contentDescription": null,
+                      "isSelected": false,
+                      "isScrollable": false,
+                      "isClickable": false,
+                      "isVisibleToUser": true,
+                      "bounds": {
+                        "left": 383,
+                        "top": 2899,
+                        "right": 481,
+                        "bottom": 2997
+                      },
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "packageName": "com.zhiliaoapp.musically",
+                  "className": "android.widget.Button",
+                  "viewIdResourceName": "com.zhiliaoapp.musically:id/q77",
+                  "text": null,
+                  "contentDescription": "Create",
+                  "isSelected": false,
+                  "isScrollable": false,
+                  "isClickable": true,
+                  "isVisibleToUser": true,
+                  "bounds": {
+                    "left": 576,
+                    "top": 2880,
+                    "right": 864,
+                    "bottom": 3064
+                  },
+                  "children": []
+                },
+                {
+                  "packageName": "com.zhiliaoapp.musically",
+                  "className": "android.widget.FrameLayout",
+                  "viewIdResourceName": "com.zhiliaoapp.musically:id/q7b",
+                  "text": null,
+                  "contentDescription": "Inbox",
+                  "isSelected": false,
+                  "isScrollable": false,
+                  "isClickable": true,
+                  "isVisibleToUser": true,
+                  "bounds": {
+                    "left": 864,
+                    "top": 2880,
+                    "right": 1152,
+                    "bottom": 3064
+                  },
+                  "children": [
+                    {
+                      "packageName": "com.zhiliaoapp.musically",
+                      "className": "android.widget.TextView",
+                      "viewIdResourceName": null,
+                      "text": "Inbox",
+                      "contentDescription": null,
+                      "isSelected": false,
+                      "isScrollable": false,
+                      "isClickable": false,
+                      "isVisibleToUser": true,
+                      "bounds": {
+                        "left": 864,
+                        "top": 2994,
+                        "right": 1152,
+                        "bottom": 3043
+                      },
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "packageName": "com.zhiliaoapp.musically",
+                  "className": "android.widget.FrameLayout",
+                  "viewIdResourceName": "com.zhiliaoapp.musically:id/q7c",
+                  "text": null,
+                  "contentDescription": "Profile",
+                  "isSelected": false,
+                  "isScrollable": false,
+                  "isClickable": true,
+                  "isVisibleToUser": true,
+                  "bounds": {
+                    "left": 1152,
+                    "top": 2880,
+                    "right": 1440,
+                    "bottom": 3064
+                  },
+                  "children": [
+                    {
+                      "packageName": "com.zhiliaoapp.musically",
+                      "className": "android.widget.TextView",
+                      "viewIdResourceName": null,
+                      "text": "Profile",
+                      "contentDescription": null,
+                      "isSelected": false,
+                      "isScrollable": false,
+                      "isClickable": false,
+                      "isVisibleToUser": true,
+                      "bounds": {
+                        "left": 1152,
+                        "top": 2994,
+                        "right": 1440,
+                        "bottom": 3043
+                      },
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

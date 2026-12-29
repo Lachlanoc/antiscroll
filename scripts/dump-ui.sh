@@ -41,10 +41,60 @@ mkdir -p "$OUT_DIR"
 
 TMP_XML="$(mktemp /tmp/antiscroll-ui-XXXXXX.xml)"
 REMOTE_XML="/sdcard/antiscroll_window_dump.xml"
-trap 'rm -f "$TMP_XML"' EXIT
+
+ORIG_ANIM=""
+ORIG_WIN=""
+ORIG_TRANS=""
+ANIM_MODIFIED=0
+
+cleanup() {
+    rm -f "$TMP_XML"
+    if [[ "$ANIM_MODIFIED" -eq 1 ]]; then
+        adb shell settings put global animator_duration_scale "${ORIG_ANIM:-1.0}" >/dev/null 2>&1 || true
+        adb shell settings put global window_animation_scale "${ORIG_WIN:-1.0}" >/dev/null 2>&1 || true
+        adb shell settings put global transition_animation_scale "${ORIG_TRANS:-1.0}" >/dev/null 2>&1 || true
+    fi
+}
+trap cleanup EXIT
+
+try_dump() {
+    local flags="$1"
+    local out
+    adb shell rm -f "$REMOTE_XML" >/dev/null 2>&1 || true
+    # shellcheck disable=SC2086
+    out="$(adb shell uiautomator dump $flags "$REMOTE_XML" 2>&1 || true)"
+    if [[ "$out" == *"UI hierchary dumped to"* || "$out" == *"UI hierarchy dumped to"* ]]; then
+        return 0
+    fi
+    return 1
+}
 
 echo "Capturing UI hierarchy from device..."
-adb shell uiautomator dump "$REMOTE_XML" >/dev/null
+if ! try_dump "--compressed"; then
+    echo "Screen is busy (animations/video); temporarily disabling Android animation scales and retrying..."
+    ORIG_ANIM="$(adb shell settings get global animator_duration_scale 2>/dev/null | tr -d '\r')"
+    ORIG_WIN="$(adb shell settings get global window_animation_scale 2>/dev/null | tr -d '\r')"
+    ORIG_TRANS="$(adb shell settings get global transition_animation_scale 2>/dev/null | tr -d '\r')"
+    [[ "$ORIG_ANIM" == "null" || -z "$ORIG_ANIM" ]] && ORIG_ANIM="1.0"
+    [[ "$ORIG_WIN" == "null" || -z "$ORIG_WIN" ]] && ORIG_WIN="1.0"
+    [[ "$ORIG_TRANS" == "null" || -z "$ORIG_TRANS" ]] && ORIG_TRANS="1.0"
+    ANIM_MODIFIED=1
+    adb shell settings put global animator_duration_scale 0.0 >/dev/null
+    adb shell settings put global window_animation_scale 0.0 >/dev/null
+    adb shell settings put global transition_animation_scale 0.0 >/dev/null
+    sleep 0.4
+
+    if ! try_dump "--compressed" && ! try_dump ""; then
+        echo "" >&2
+        echo "ERROR: uiautomator still could not reach idle state (likely an auto-playing video)." >&2
+        echo "Quick workarounds:" >&2
+        echo "  1. On Reels/Shorts/TikTok: tap or press-and-hold the video to pause it, then re-run." >&2
+        echo "  2. On Instagram Explore: scroll slightly onto static photo tiles (or toggle Airplane Mode for 2s)." >&2
+        echo "  3. Or skip animated screens for now — AntiScroll's own AccessibilityService debug dumper has NO waitForIdle limit." >&2
+        exit 1
+    fi
+fi
+
 adb pull "$REMOTE_XML" "$TMP_XML" >/dev/null
 adb shell rm -f "$REMOTE_XML" >/dev/null
 

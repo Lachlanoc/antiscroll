@@ -1,0 +1,704 @@
+{
+  "packageName": "com.google.android.youtube",
+  "className": "android.widget.FrameLayout",
+  "viewIdResourceName": null,
+  "text": null,
+  "contentDescription": null,
+  "isSelected": false,
+  "isScrollable": false,
+  "isClickable": false,
+  "isVisibleToUser": true,
+  "bounds": {
+    "left": 0,
+    "top": 0,
+    "right": 1440,
+    "bottom": 3120
+  },
+  "children": [
+    {
+      "packageName": "com.google.android.youtube",
+      "className": "androidx.drawerlayout.widget.DrawerLayout",
+      "viewIdResourceName": "com.google.android.youtube:id/more_drawer_container",
+      "text": null,
+      "contentDescription": null,
+      "isSelected": false,
+      "isScrollable": false,
+      "isClickable": false,
+      "isVisibleToUser": true,
+      "bounds": {
+        "left": 0,
+        "top": 0,
+        "right": 1440,
+        "bottom": 3120
+      },
+      "children": [
+        {
+          "packageName": "com.google.android.youtube",
+          "className": "android.widget.FrameLayout",
+          "viewIdResourceName": "com.google.android.youtube:id/slim_status_bar_player_container",
+          "text": null,
+          "contentDescription": null,
+          "isSelected": false,
+          "isScrollable": false,
+          "isClickable": false,
+          "isVisibleToUser": true,
+          "bounds": {
+            "left": 0,
+            "top": 0,
+            "right": 1440,
+            "bottom": 3120
+          },
+          "children": [
+            {
+              "packageName": "com.google.android.youtube",
+              "className": "android.widget.FrameLayout",
+              "viewIdResourceName": "com.google.android.youtube:id/accessibility_layer_container",
+              "text": null,
+              "contentDescription": null,
+              "isSelected": false,
+              "isScrollable": false,
+              "isClickable": false,
+              "isVisibleToUser": true,
+              "bounds": {
+                "left": 0,
+                "top": 0,
+                "right": 1440,
+                "bottom": 3120
+              },
+              "children": [
+                {
+                  "packageName": "com.google.android.youtube",
+                  "className": "android.view.ViewGroup",
+                  "viewIdResourceName": "com.google.android.youtube:id/watch_while_layout_coordinator_layout",
+                  "text": null,
+                  "contentDescription": null,
+                  "isSelected": false,
+                  "isScrollable": false,
+                  "isClickable": false,
+                  "isVisibleToUser": true,
+                  "bounds": {
+                    "left": 0,
+                    "top": 0,
+                    "right": 1440,
+                    "bottom": 3120
+                  },
+                  "children": [
+                    {
+                      "packageName": "com.google.android.youtube",
+                      "className": "android.widget.ScrollView",
+                      "viewIdResourceName": "com.google.android.youtube:id/browse_fragment_layout_coordinator_layout",
+                      "text": null,
+                      "contentDescription": null,
+                      "isSelected": false,
+                      "isScrollable": false,
+                      "isClickable": false,
+                      "isVisibleToUser": true,
+                      "bounds": {
+                        "left": 0,
+                        "top": 0,
+                        "right": 1440,
+                        "bottom": 3120
+                      },
+                      "children": [
+                        {
+                          "packageName": "com.google.android.youtube",
+                          "className": "android.support.v7.widget.RecyclerView",
+                          "viewIdResourceName": "com.google.android.youtube:id/reel_recycler",
+                          "text": null,
+                          "contentDescription": null,
+                          "isSelected": false,
+                          "isScrollable": false,
+                          "isClickable": false,
+                          "isVisibleToUser": true,
+                          "bounds": {
+                            "left": 0,
+                            "top": 129,
+                            "right": 1440,
+                            "bottom": 2884
+                          },
+                          "children": [
+                            {
+                              "packageName": "com.google.android.youtube",
+                              "className": "android.widget.FrameLayout",
+                              "viewIdResourceName": "com.google.android.youtube:id/reel_player_page_container",
+                              "text": null,
+                              "contentDescription": null,
+                              "isSelected": false,
+                              "isScrollable": false,
+                              "isClickable": false,
+                              "isVisibleToUser": true,
+                              "bounds": {
+                                "left": 0,
+                                "top": 129,
+                                "right": 1440,
+                                "bottom": 2884
+                              },
+                              "children": [
+                                {
+                                  "packageName": "com.google.android.youtube",
+                                  "className": "android.view.ViewGroup",
+                                  "viewIdResourceName": null,
+                                  "text": null,
+                                  "contentDescription": null,
+                                  "isSelected": false,
+                                  "isScrollable": false,
+                                  "isClickable": false,
+                                  "isVisibleToUser": true,
+                                  "bounds": {
+                                    "left": 582,
+                                    "top": 1147,
+                                    "right": 859,
+                                    "bottom": 1267
+                                  },
+                                  "children": [
+                                    {
+                                      "packageName": "com.google.android.youtube",
+                                      "className": "android.view.ViewGroup",
+                                      "viewIdResourceName": null,
+                                      "text": null,
+                                      "contentDescription": null,
+                                      "isSelected": false,
+                                      "isScrollable": false,
+                                      "isClickable": true,
+                                      "isVisibleToUser": true,
+                                      "bounds": {
+                                        "left": 582,
+                                        "top": 1147,
+                                        "right": 859,
+                                        "bottom": 1267
+                                      },
+                                      "children": [
+                                        {
+                                          "packageName": "com.google.android.youtube",
+                                          "className": "android.view.View",
+                                          "viewIdResourceName": null,
+                                          "text": null,
+                                          "contentDescription": null,
+                                          "isSelected": false,
+                                          "isScrollable": false,
+                                          "isClickable": false,
+                                          "isVisibleToUser": true,
+                                          "bounds": {
+                                            "left": 582,
+                                            "top": 1147,
+                                            "right": 859,
+                                            "bottom": 1267
+                                          },
+                                          "children": []
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "packageName": "com.google.android.youtube",
+                                  "className": "yum",
+                                  "viewIdResourceName": null,
+                                  "text": null,
+                                  "contentDescription": null,
+                                  "isSelected": false,
+                                  "isScrollable": false,
+                                  "isClickable": false,
+                                  "isVisibleToUser": true,
+                                  "bounds": {
+                                    "left": 0,
+                                    "top": 1518,
+                                    "right": 1440,
+                                    "bottom": 2884
+                                  },
+                                  "children": [
+                                    {
+                                      "packageName": "com.google.android.youtube",
+                                      "className": "android.view.ViewGroup",
+                                      "viewIdResourceName": null,
+                                      "text": null,
+                                      "contentDescription": null,
+                                      "isSelected": false,
+                                      "isScrollable": false,
+                                      "isClickable": true,
+                                      "isVisibleToUser": true,
+                                      "bounds": {
+                                        "left": 1200,
+                                        "top": 1518,
+                                        "right": 1440,
+                                        "bottom": 1743
+                                      },
+                                      "children": []
+                                    },
+                                    {
+                                      "packageName": "com.google.android.youtube",
+                                      "className": "android.view.ViewGroup",
+                                      "viewIdResourceName": null,
+                                      "text": null,
+                                      "contentDescription": null,
+                                      "isSelected": false,
+                                      "isScrollable": false,
+                                      "isClickable": true,
+                                      "isVisibleToUser": true,
+                                      "bounds": {
+                                        "left": 1200,
+                                        "top": 1743,
+                                        "right": 1440,
+                                        "bottom": 1968
+                                      },
+                                      "children": []
+                                    },
+                                    {
+                                      "packageName": "com.google.android.youtube",
+                                      "className": "android.view.ViewGroup",
+                                      "viewIdResourceName": null,
+                                      "text": null,
+                                      "contentDescription": null,
+                                      "isSelected": false,
+                                      "isScrollable": false,
+                                      "isClickable": true,
+                                      "isVisibleToUser": true,
+                                      "bounds": {
+                                        "left": 1200,
+                                        "top": 1968,
+                                        "right": 1440,
+                                        "bottom": 2193
+                                      },
+                                      "children": []
+                                    },
+                                    {
+                                      "packageName": "com.google.android.youtube",
+                                      "className": "android.view.ViewGroup",
+                                      "viewIdResourceName": null,
+                                      "text": null,
+                                      "contentDescription": null,
+                                      "isSelected": false,
+                                      "isScrollable": false,
+                                      "isClickable": true,
+                                      "isVisibleToUser": true,
+                                      "bounds": {
+                                        "left": 1200,
+                                        "top": 2193,
+                                        "right": 1440,
+                                        "bottom": 2418
+                                      },
+                                      "children": []
+                                    },
+                                    {
+                                      "packageName": "com.google.android.youtube",
+                                      "className": "android.view.ViewGroup",
+                                      "viewIdResourceName": null,
+                                      "text": null,
+                                      "contentDescription": null,
+                                      "isSelected": false,
+                                      "isScrollable": false,
+                                      "isClickable": true,
+                                      "isVisibleToUser": true,
+                                      "bounds": {
+                                        "left": 1200,
+                                        "top": 2418,
+                                        "right": 1440,
+                                        "bottom": 2643
+                                      },
+                                      "children": []
+                                    },
+                                    {
+                                      "packageName": "com.google.android.youtube",
+                                      "className": "android.view.ViewGroup",
+                                      "viewIdResourceName": null,
+                                      "text": null,
+                                      "contentDescription": null,
+                                      "isSelected": false,
+                                      "isScrollable": false,
+                                      "isClickable": false,
+                                      "isVisibleToUser": true,
+                                      "bounds": {
+                                        "left": 0,
+                                        "top": 2741,
+                                        "right": 1200,
+                                        "bottom": 2839
+                                      },
+                                      "children": [
+                                        {
+                                          "packageName": "com.google.android.youtube",
+                                          "className": "android.view.ViewGroup",
+                                          "viewIdResourceName": null,
+                                          "text": null,
+                                          "contentDescription": null,
+                                          "isSelected": false,
+                                          "isScrollable": false,
+                                          "isClickable": false,
+                                          "isVisibleToUser": true,
+                                          "bounds": {
+                                            "left": 60,
+                                            "top": 2756,
+                                            "right": 1200,
+                                            "bottom": 2824
+                                          },
+                                          "children": []
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "packageName": "com.google.android.youtube",
+                                      "className": "android.view.ViewGroup",
+                                      "viewIdResourceName": null,
+                                      "text": null,
+                                      "contentDescription": null,
+                                      "isSelected": false,
+                                      "isScrollable": false,
+                                      "isClickable": true,
+                                      "isVisibleToUser": true,
+                                      "bounds": {
+                                        "left": 1200,
+                                        "top": 2643,
+                                        "right": 1440,
+                                        "bottom": 2884
+                                      },
+                                      "children": []
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "packageName": "com.google.android.youtube",
+                          "className": "android.widget.FrameLayout",
+                          "viewIdResourceName": "com.google.android.youtube:id/nerd_stats_container",
+                          "text": null,
+                          "contentDescription": null,
+                          "isSelected": false,
+                          "isScrollable": false,
+                          "isClickable": false,
+                          "isVisibleToUser": true,
+                          "bounds": {
+                            "left": 0,
+                            "top": 129,
+                            "right": 1440,
+                            "bottom": 2884
+                          },
+                          "children": []
+                        },
+                        {
+                          "packageName": "com.google.android.youtube",
+                          "className": "android.widget.FrameLayout",
+                          "viewIdResourceName": "com.google.android.youtube:id/toolbar_container",
+                          "text": null,
+                          "contentDescription": null,
+                          "isSelected": false,
+                          "isScrollable": false,
+                          "isClickable": false,
+                          "isVisibleToUser": true,
+                          "bounds": {
+                            "left": 0,
+                            "top": 0,
+                            "right": 1440,
+                            "bottom": 309
+                          },
+                          "children": [
+                            {
+                              "packageName": "com.google.android.youtube",
+                              "className": "android.view.ViewGroup",
+                              "viewIdResourceName": "com.google.android.youtube:id/toolbar",
+                              "text": null,
+                              "contentDescription": null,
+                              "isSelected": false,
+                              "isScrollable": false,
+                              "isClickable": false,
+                              "isVisibleToUser": true,
+                              "bounds": {
+                                "left": 0,
+                                "top": 129,
+                                "right": 1440,
+                                "bottom": 309
+                              },
+                              "children": [
+                                {
+                                  "packageName": "com.google.android.youtube",
+                                  "className": "android.view.ViewGroup",
+                                  "viewIdResourceName": null,
+                                  "text": null,
+                                  "contentDescription": null,
+                                  "isSelected": false,
+                                  "isScrollable": false,
+                                  "isClickable": false,
+                                  "isVisibleToUser": true,
+                                  "bounds": {
+                                    "left": 0,
+                                    "top": 129,
+                                    "right": 1440,
+                                    "bottom": 309
+                                  },
+                                  "children": [
+                                    {
+                                      "packageName": "com.google.android.youtube",
+                                      "className": "android.view.ViewGroup",
+                                      "viewIdResourceName": null,
+                                      "text": null,
+                                      "contentDescription": null,
+                                      "isSelected": false,
+                                      "isScrollable": false,
+                                      "isClickable": true,
+                                      "isVisibleToUser": true,
+                                      "bounds": {
+                                        "left": 60,
+                                        "top": 174,
+                                        "right": 372,
+                                        "bottom": 264
+                                      },
+                                      "children": []
+                                    },
+                                    {
+                                      "packageName": "com.google.android.youtube",
+                                      "className": "android.view.ViewGroup",
+                                      "viewIdResourceName": null,
+                                      "text": null,
+                                      "contentDescription": "[REDACTED len=10]",
+                                      "isSelected": false,
+                                      "isScrollable": false,
+                                      "isClickable": true,
+                                      "isVisibleToUser": true,
+                                      "bounds": {
+                                        "left": 900,
+                                        "top": 129,
+                                        "right": 1080,
+                                        "bottom": 309
+                                      },
+                                      "children": []
+                                    },
+                                    {
+                                      "packageName": "com.google.android.youtube",
+                                      "className": "android.view.ViewGroup",
+                                      "viewIdResourceName": null,
+                                      "text": null,
+                                      "contentDescription": "Search",
+                                      "isSelected": false,
+                                      "isScrollable": false,
+                                      "isClickable": true,
+                                      "isVisibleToUser": true,
+                                      "bounds": {
+                                        "left": 1095,
+                                        "top": 144,
+                                        "right": 1245,
+                                        "bottom": 294
+                                      },
+                                      "children": [
+                                        {
+                                          "packageName": "com.google.android.youtube",
+                                          "className": "android.widget.ImageView",
+                                          "viewIdResourceName": null,
+                                          "text": null,
+                                          "contentDescription": null,
+                                          "isSelected": false,
+                                          "isScrollable": false,
+                                          "isClickable": false,
+                                          "isVisibleToUser": true,
+                                          "bounds": {
+                                            "left": 1125,
+                                            "top": 174,
+                                            "right": 1215,
+                                            "bottom": 264
+                                          },
+                                          "children": []
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "packageName": "com.google.android.youtube",
+                                      "className": "android.view.ViewGroup",
+                                      "viewIdResourceName": null,
+                                      "text": null,
+                                      "contentDescription": "[REDACTED len=12]",
+                                      "isSelected": false,
+                                      "isScrollable": false,
+                                      "isClickable": true,
+                                      "isVisibleToUser": true,
+                                      "bounds": {
+                                        "left": 1275,
+                                        "top": 144,
+                                        "right": 1425,
+                                        "bottom": 294
+                                      },
+                                      "children": [
+                                        {
+                                          "packageName": "com.google.android.youtube",
+                                          "className": "android.widget.ImageView",
+                                          "viewIdResourceName": null,
+                                          "text": null,
+                                          "contentDescription": null,
+                                          "isSelected": false,
+                                          "isScrollable": false,
+                                          "isClickable": false,
+                                          "isVisibleToUser": true,
+                                          "bounds": {
+                                            "left": 1305,
+                                            "top": 174,
+                                            "right": 1395,
+                                            "bottom": 264
+                                          },
+                                          "children": []
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "packageName": "com.google.android.youtube",
+                  "className": "android.widget.HorizontalScrollView",
+                  "viewIdResourceName": "com.google.android.youtube:id/pivot_bar",
+                  "text": null,
+                  "contentDescription": null,
+                  "isSelected": false,
+                  "isScrollable": false,
+                  "isClickable": false,
+                  "isVisibleToUser": true,
+                  "bounds": {
+                    "left": 0,
+                    "top": 2884,
+                    "right": 1440,
+                    "bottom": 3120
+                  },
+                  "children": [
+                    {
+                      "packageName": "com.google.android.youtube",
+                      "className": "android.widget.LinearLayout",
+                      "viewIdResourceName": null,
+                      "text": null,
+                      "contentDescription": null,
+                      "isSelected": false,
+                      "isScrollable": false,
+                      "isClickable": false,
+                      "isVisibleToUser": true,
+                      "bounds": {
+                        "left": 0,
+                        "top": 2884,
+                        "right": 1440,
+                        "bottom": 3064
+                      },
+                      "children": [
+                        {
+                          "packageName": "com.google.android.youtube",
+                          "className": "android.widget.Button",
+                          "viewIdResourceName": null,
+                          "text": null,
+                          "contentDescription": "Home",
+                          "isSelected": false,
+                          "isScrollable": false,
+                          "isClickable": true,
+                          "isVisibleToUser": true,
+                          "bounds": {
+                            "left": 0,
+                            "top": 2884,
+                            "right": 360,
+                            "bottom": 3064
+                          },
+                          "children": []
+                        },
+                        {
+                          "packageName": "com.google.android.youtube",
+                          "className": "android.widget.Button",
+                          "viewIdResourceName": null,
+                          "text": null,
+                          "contentDescription": "Shorts",
+                          "isSelected": true,
+                          "isScrollable": false,
+                          "isClickable": true,
+                          "isVisibleToUser": true,
+                          "bounds": {
+                            "left": 360,
+                            "top": 2884,
+                            "right": 720,
+                            "bottom": 3064
+                          },
+                          "children": []
+                        },
+                        {
+                          "packageName": "com.google.android.youtube",
+                          "className": "android.widget.Button",
+                          "viewIdResourceName": null,
+                          "text": null,
+                          "contentDescription": "Create",
+                          "isSelected": false,
+                          "isScrollable": false,
+                          "isClickable": true,
+                          "isVisibleToUser": true,
+                          "bounds": {
+                            "left": 720,
+                            "top": 2884,
+                            "right": 1080,
+                            "bottom": 3064
+                          },
+                          "children": []
+                        },
+                        {
+                          "packageName": "com.google.android.youtube",
+                          "className": "android.widget.Button",
+                          "viewIdResourceName": null,
+                          "text": null,
+                          "contentDescription": "You",
+                          "isSelected": false,
+                          "isScrollable": false,
+                          "isClickable": true,
+                          "isVisibleToUser": true,
+                          "bounds": {
+                            "left": 1080,
+                            "top": 2884,
+                            "right": 1440,
+                            "bottom": 3064
+                          },
+                          "children": []
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "packageName": "com.google.android.youtube",
+      "className": "android.view.ViewGroup",
+      "viewIdResourceName": "com.google.android.youtube:id/reel_time_bar",
+      "text": null,
+      "contentDescription": null,
+      "isSelected": false,
+      "isScrollable": false,
+      "isClickable": false,
+      "isVisibleToUser": true,
+      "bounds": {
+        "left": 0,
+        "top": 0,
+        "right": 1440,
+        "bottom": 3120
+      },
+      "children": [
+        {
+          "packageName": "com.google.android.youtube",
+          "className": "android.widget.SeekBar",
+          "viewIdResourceName": null,
+          "text": null,
+          "contentDescription": "[REDACTED len=42]",
+          "isSelected": false,
+          "isScrollable": false,
+          "isClickable": true,
+          "isVisibleToUser": true,
+          "bounds": {
+            "left": 0,
+            "top": 2792,
+            "right": 1440,
+            "bottom": 2972
+          },
+          "children": []
+        }
+      ]
+    }
+  ]
+}

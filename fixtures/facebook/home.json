@@ -1,0 +1,1423 @@
+{
+  "packageName": "com.facebook.katana",
+  "className": "android.widget.FrameLayout",
+  "viewIdResourceName": null,
+  "text": null,
+  "contentDescription": null,
+  "isSelected": false,
+  "isScrollable": false,
+  "isClickable": false,
+  "isVisibleToUser": true,
+  "bounds": {
+    "left": 0,
+    "top": 0,
+    "right": 1440,
+    "bottom": 3120
+  },
+  "children": [
+    {
+      "packageName": "com.facebook.katana",
+      "className": "android.widget.HorizontalScrollView",
+      "viewIdResourceName": "com.facebook.katana:id/(name removed)",
+      "text": null,
+      "contentDescription": null,
+      "isSelected": false,
+      "isScrollable": true,
+      "isClickable": false,
+      "isVisibleToUser": true,
+      "bounds": {
+        "left": 0,
+        "top": 129,
+        "right": 1440,
+        "bottom": 3120
+      },
+      "children": [
+        {
+          "packageName": "com.facebook.katana",
+          "className": "android.widget.FrameLayout",
+          "viewIdResourceName": "com.facebook.katana:id/(name removed)",
+          "text": null,
+          "contentDescription": null,
+          "isSelected": false,
+          "isScrollable": false,
+          "isClickable": false,
+          "isVisibleToUser": true,
+          "bounds": {
+            "left": 0,
+            "top": 129,
+            "right": 1440,
+            "bottom": 3120
+          },
+          "children": [
+            {
+              "packageName": "com.facebook.katana",
+              "className": "androidx.viewpager.widget.ViewPager",
+              "viewIdResourceName": "com.facebook.katana:id/(name removed)",
+              "text": null,
+              "contentDescription": null,
+              "isSelected": false,
+              "isScrollable": true,
+              "isClickable": false,
+              "isVisibleToUser": true,
+              "bounds": {
+                "left": 0,
+                "top": 129,
+                "right": 1440,
+                "bottom": 3120
+              },
+              "children": [
+                {
+                  "packageName": "com.facebook.katana",
+                  "className": "androidx.recyclerview.widget.RecyclerView",
+                  "viewIdResourceName": "android:id/list",
+                  "text": null,
+                  "contentDescription": null,
+                  "isSelected": false,
+                  "isScrollable": true,
+                  "isClickable": false,
+                  "isVisibleToUser": true,
+                  "bounds": {
+                    "left": 0,
+                    "top": 129,
+                    "right": 1440,
+                    "bottom": 3120
+                  },
+                  "children": [
+                    {
+                      "packageName": "com.facebook.katana",
+                      "className": "android.view.ViewGroup",
+                      "viewIdResourceName": null,
+                      "text": null,
+                      "contentDescription": null,
+                      "isSelected": false,
+                      "isScrollable": false,
+                      "isClickable": false,
+                      "isVisibleToUser": true,
+                      "bounds": {
+                        "left": 0,
+                        "top": 461,
+                        "right": 1440,
+                        "bottom": 701
+                      },
+                      "children": [
+                        {
+                          "packageName": "com.facebook.katana",
+                          "className": "android.view.ViewGroup",
+                          "viewIdResourceName": null,
+                          "text": null,
+                          "contentDescription": null,
+                          "isSelected": false,
+                          "isScrollable": false,
+                          "isClickable": false,
+                          "isVisibleToUser": true,
+                          "bounds": {
+                            "left": 0,
+                            "top": 461,
+                            "right": 1440,
+                            "bottom": 701
+                          },
+                          "children": [
+                            {
+                              "packageName": "com.facebook.katana",
+                              "className": "android.view.ViewGroup",
+                              "viewIdResourceName": null,
+                              "text": null,
+                              "contentDescription": null,
+                              "isSelected": false,
+                              "isScrollable": false,
+                              "isClickable": false,
+                              "isVisibleToUser": true,
+                              "bounds": {
+                                "left": 0,
+                                "top": 461,
+                                "right": 225,
+                                "bottom": 701
+                              },
+                              "children": [
+                                {
+                                  "packageName": "com.facebook.katana",
+                                  "className": "android.widget.Button",
+                                  "viewIdResourceName": null,
+                                  "text": null,
+                                  "contentDescription": "[REDACTED len=33]",
+                                  "isSelected": false,
+                                  "isScrollable": false,
+                                  "isClickable": true,
+                                  "isVisibleToUser": true,
+                                  "bounds": {
+                                    "left": 45,
+                                    "top": 506,
+                                    "right": 195,
+                                    "bottom": 656
+                                  },
+                                  "children": [
+                                    {
+                                      "packageName": "com.facebook.katana",
+                                      "className": "android.widget.Button",
+                                      "viewIdResourceName": null,
+                                      "text": null,
+                                      "contentDescription": "[REDACTED len=33]",
+                                      "isSelected": false,
+                                      "isScrollable": false,
+                                      "isClickable": false,
+                                      "isVisibleToUser": true,
+                                      "bounds": {
+                                        "left": 45,
+                                        "top": 506,
+                                        "right": 195,
+                                        "bottom": 656
+                                      },
+                                      "children": []
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "packageName": "com.facebook.katana",
+                              "className": "android.widget.Button",
+                              "viewIdResourceName": null,
+                              "text": "[REDACTED len=20]",
+                              "contentDescription": "[REDACTED len=20]",
+                              "isSelected": false,
+                              "isScrollable": false,
+                              "isClickable": true,
+                              "isVisibleToUser": true,
+                              "bounds": {
+                                "left": 225,
+                                "top": 517,
+                                "right": 1230,
+                                "bottom": 646
+                              },
+                              "children": []
+                            },
+                            {
+                              "packageName": "com.facebook.katana",
+                              "className": "android.view.ViewGroup",
+                              "viewIdResourceName": null,
+                              "text": null,
+                              "contentDescription": "[REDACTED len=37]",
+                              "isSelected": false,
+                              "isScrollable": false,
+                              "isClickable": true,
+                              "isVisibleToUser": true,
+                              "bounds": {
+                                "left": 1260,
+                                "top": 514,
+                                "right": 1395,
+                                "bottom": 649
+                              },
+                              "children": [
+                                {
+                                  "packageName": "com.facebook.katana",
+                                  "className": "android.widget.Button",
+                                  "viewIdResourceName": null,
+                                  "text": null,
+                                  "contentDescription": null,
+                                  "isSelected": false,
+                                  "isScrollable": false,
+                                  "isClickable": false,
+                                  "isVisibleToUser": true,
+                                  "bounds": {
+                                    "left": 1290,
+                                    "top": 544,
+                                    "right": 1365,
+                                    "bottom": 619
+                                  },
+                                  "children": []
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "packageName": "com.facebook.katana",
+                      "className": "android.view.ViewGroup",
+                      "viewIdResourceName": null,
+                      "text": null,
+                      "contentDescription": "[REDACTED len=10]",
+                      "isSelected": false,
+                      "isScrollable": false,
+                      "isClickable": false,
+                      "isVisibleToUser": true,
+                      "bounds": {
+                        "left": 0,
+                        "top": 701,
+                        "right": 1440,
+                        "bottom": 1556
+                      },
+                      "children": [
+                        {
+                          "packageName": "com.facebook.katana",
+                          "className": "android.view.ViewGroup",
+                          "viewIdResourceName": null,
+                          "text": null,
+                          "contentDescription": null,
+                          "isSelected": false,
+                          "isScrollable": false,
+                          "isClickable": false,
+                          "isVisibleToUser": true,
+                          "bounds": {
+                            "left": 0,
+                            "top": 701,
+                            "right": 1440,
+                            "bottom": 1556
+                          },
+                          "children": [
+                            {
+                              "packageName": "com.facebook.katana",
+                              "className": "android.view.ViewGroup",
+                              "viewIdResourceName": null,
+                              "text": null,
+                              "contentDescription": null,
+                              "isSelected": false,
+                              "isScrollable": false,
+                              "isClickable": false,
+                              "isVisibleToUser": true,
+                              "bounds": {
+                                "left": 0,
+                                "top": 701,
+                                "right": 1440,
+                                "bottom": 1548
+                              },
+                              "children": [
+                                {
+                                  "packageName": "com.facebook.katana",
+                                  "className": "androidx.recyclerview.widget.RecyclerView",
+                                  "viewIdResourceName": "com.facebook.katana:id/(name removed)",
+                                  "text": null,
+                                  "contentDescription": null,
+                                  "isSelected": false,
+                                  "isScrollable": true,
+                                  "isClickable": false,
+                                  "isVisibleToUser": true,
+                                  "bounds": {
+                                    "left": 0,
+                                    "top": 701,
+                                    "right": 1440,
+                                    "bottom": 1548
+                                  },
+                                  "children": [
+                                    {
+                                      "packageName": "com.facebook.katana",
+                                      "className": "android.view.ViewGroup",
+                                      "viewIdResourceName": null,
+                                      "text": null,
+                                      "contentDescription": null,
+                                      "isSelected": false,
+                                      "isScrollable": false,
+                                      "isClickable": false,
+                                      "isVisibleToUser": true,
+                                      "bounds": {
+                                        "left": 0,
+                                        "top": 701,
+                                        "right": 443,
+                                        "bottom": 1548
+                                      },
+                                      "children": [
+                                        {
+                                          "packageName": "com.facebook.katana",
+                                          "className": "android.widget.Button",
+                                          "viewIdResourceName": null,
+                                          "text": null,
+                                          "contentDescription": "[REDACTED len=12]",
+                                          "isSelected": false,
+                                          "isScrollable": false,
+                                          "isClickable": true,
+                                          "isVisibleToUser": true,
+                                          "bounds": {
+                                            "left": 8,
+                                            "top": 731,
+                                            "right": 435,
+                                            "bottom": 1519
+                                          },
+                                          "children": [
+                                            {
+                                              "packageName": "com.facebook.katana",
+                                              "className": "android.widget.ImageView",
+                                              "viewIdResourceName": null,
+                                              "text": null,
+                                              "contentDescription": null,
+                                              "isSelected": false,
+                                              "isScrollable": false,
+                                              "isClickable": false,
+                                              "isVisibleToUser": true,
+                                              "bounds": {
+                                                "left": 12,
+                                                "top": 735,
+                                                "right": 432,
+                                                "bottom": 1263
+                                              },
+                                              "children": []
+                                            },
+                                            {
+                                              "packageName": "com.facebook.katana",
+                                              "className": "android.widget.Button",
+                                              "viewIdResourceName": null,
+                                              "text": "[REDACTED len=12]",
+                                              "contentDescription": "[REDACTED len=12]",
+                                              "isSelected": false,
+                                              "isScrollable": false,
+                                              "isClickable": false,
+                                              "isVisibleToUser": true,
+                                              "bounds": {
+                                                "left": 89,
+                                                "top": 1444,
+                                                "right": 354,
+                                                "bottom": 1501
+                                              },
+                                              "children": []
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "packageName": "com.facebook.katana",
+                                      "className": "android.view.ViewGroup",
+                                      "viewIdResourceName": null,
+                                      "text": null,
+                                      "contentDescription": null,
+                                      "isSelected": false,
+                                      "isScrollable": false,
+                                      "isClickable": false,
+                                      "isVisibleToUser": true,
+                                      "bounds": {
+                                        "left": 443,
+                                        "top": 701,
+                                        "right": 886,
+                                        "bottom": 1548
+                                      },
+                                      "children": [
+                                        {
+                                          "packageName": "com.facebook.katana",
+                                          "className": "android.widget.Button",
+                                          "viewIdResourceName": null,
+                                          "text": null,
+                                          "contentDescription": "[REDACTED len=43]",
+                                          "isSelected": false,
+                                          "isScrollable": false,
+                                          "isClickable": false,
+                                          "isVisibleToUser": true,
+                                          "bounds": {
+                                            "left": 443,
+                                            "top": 731,
+                                            "right": 886,
+                                            "bottom": 1518
+                                          },
+                                          "children": [
+                                            {
+                                              "packageName": "com.facebook.katana",
+                                              "className": "android.widget.ImageView",
+                                              "viewIdResourceName": null,
+                                              "text": null,
+                                              "contentDescription": null,
+                                              "isSelected": false,
+                                              "isScrollable": false,
+                                              "isClickable": false,
+                                              "isVisibleToUser": true,
+                                              "bounds": {
+                                                "left": 451,
+                                                "top": 731,
+                                                "right": 878,
+                                                "bottom": 1518
+                                              },
+                                              "children": []
+                                            },
+                                            {
+                                              "packageName": "com.facebook.katana",
+                                              "className": "android.view.ViewGroup",
+                                              "viewIdResourceName": null,
+                                              "text": null,
+                                              "contentDescription": null,
+                                              "isSelected": false,
+                                              "isScrollable": false,
+                                              "isClickable": false,
+                                              "isVisibleToUser": true,
+                                              "bounds": {
+                                                "left": 481,
+                                                "top": 761,
+                                                "right": 601,
+                                                "bottom": 881
+                                              },
+                                              "children": [
+                                                {
+                                                  "packageName": "com.facebook.katana",
+                                                  "className": "android.widget.ImageView",
+                                                  "viewIdResourceName": null,
+                                                  "text": null,
+                                                  "contentDescription": null,
+                                                  "isSelected": false,
+                                                  "isScrollable": false,
+                                                  "isClickable": false,
+                                                  "isVisibleToUser": true,
+                                                  "bounds": {
+                                                    "left": 496,
+                                                    "top": 776,
+                                                    "right": 586,
+                                                    "bottom": 866
+                                                  },
+                                                  "children": []
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "packageName": "com.facebook.katana",
+                                              "className": "android.view.ViewGroup",
+                                              "viewIdResourceName": null,
+                                              "text": null,
+                                              "contentDescription": null,
+                                              "isSelected": false,
+                                              "isScrollable": false,
+                                              "isClickable": false,
+                                              "isVisibleToUser": true,
+                                              "bounds": {
+                                                "left": 481,
+                                                "top": 1388,
+                                                "right": 844,
+                                                "bottom": 1445
+                                              },
+                                              "children": []
+                                            },
+                                            {
+                                              "packageName": "com.facebook.katana",
+                                              "className": "android.view.ViewGroup",
+                                              "viewIdResourceName": null,
+                                              "text": null,
+                                              "contentDescription": null,
+                                              "isSelected": false,
+                                              "isScrollable": false,
+                                              "isClickable": false,
+                                              "isVisibleToUser": true,
+                                              "bounds": {
+                                                "left": 481,
+                                                "top": 1446,
+                                                "right": 844,
+                                                "bottom": 1499
+                                              },
+                                              "children": []
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "packageName": "com.facebook.katana",
+                                      "className": "android.view.ViewGroup",
+                                      "viewIdResourceName": null,
+                                      "text": null,
+                                      "contentDescription": null,
+                                      "isSelected": false,
+                                      "isScrollable": false,
+                                      "isClickable": false,
+                                      "isVisibleToUser": true,
+                                      "bounds": {
+                                        "left": 886,
+                                        "top": 701,
+                                        "right": 1329,
+                                        "bottom": 1548
+                                      },
+                                      "children": [
+                                        {
+                                          "packageName": "com.facebook.katana",
+                                          "className": "android.widget.Button",
+                                          "viewIdResourceName": null,
+                                          "text": null,
+                                          "contentDescription": "[REDACTED len=46]",
+                                          "isSelected": false,
+                                          "isScrollable": false,
+                                          "isClickable": false,
+                                          "isVisibleToUser": true,
+                                          "bounds": {
+                                            "left": 886,
+                                            "top": 731,
+                                            "right": 1329,
+                                            "bottom": 1518
+                                          },
+                                          "children": [
+                                            {
+                                              "packageName": "com.facebook.katana",
+                                              "className": "android.widget.ImageView",
+                                              "viewIdResourceName": null,
+                                              "text": null,
+                                              "contentDescription": null,
+                                              "isSelected": false,
+                                              "isScrollable": false,
+                                              "isClickable": false,
+                                              "isVisibleToUser": true,
+                                              "bounds": {
+                                                "left": 894,
+                                                "top": 731,
+                                                "right": 1321,
+                                                "bottom": 1518
+                                              },
+                                              "children": []
+                                            },
+                                            {
+                                              "packageName": "com.facebook.katana",
+                                              "className": "android.view.ViewGroup",
+                                              "viewIdResourceName": null,
+                                              "text": null,
+                                              "contentDescription": null,
+                                              "isSelected": false,
+                                              "isScrollable": false,
+                                              "isClickable": false,
+                                              "isVisibleToUser": true,
+                                              "bounds": {
+                                                "left": 924,
+                                                "top": 761,
+                                                "right": 1044,
+                                                "bottom": 881
+                                              },
+                                              "children": [
+                                                {
+                                                  "packageName": "com.facebook.katana",
+                                                  "className": "android.widget.ImageView",
+                                                  "viewIdResourceName": null,
+                                                  "text": null,
+                                                  "contentDescription": null,
+                                                  "isSelected": false,
+                                                  "isScrollable": false,
+                                                  "isClickable": false,
+                                                  "isVisibleToUser": true,
+                                                  "bounds": {
+                                                    "left": 939,
+                                                    "top": 776,
+                                                    "right": 1029,
+                                                    "bottom": 866
+                                                  },
+                                                  "children": []
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "packageName": "com.facebook.katana",
+                                              "className": "android.view.ViewGroup",
+                                              "viewIdResourceName": null,
+                                              "text": "[REDACTED len=19]",
+                                              "contentDescription": "[REDACTED len=19]",
+                                              "isSelected": false,
+                                              "isScrollable": false,
+                                              "isClickable": false,
+                                              "isVisibleToUser": true,
+                                              "bounds": {
+                                                "left": 924,
+                                                "top": 1328,
+                                                "right": 1291,
+                                                "bottom": 1445
+                                              },
+                                              "children": []
+                                            },
+                                            {
+                                              "packageName": "com.facebook.katana",
+                                              "className": "android.view.ViewGroup",
+                                              "viewIdResourceName": null,
+                                              "text": "[REDACTED len=9]",
+                                              "contentDescription": "[REDACTED len=9]",
+                                              "isSelected": false,
+                                              "isScrollable": false,
+                                              "isClickable": false,
+                                              "isVisibleToUser": true,
+                                              "bounds": {
+                                                "left": 924,
+                                                "top": 1446,
+                                                "right": 1291,
+                                                "bottom": 1499
+                                              },
+                                              "children": []
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "packageName": "com.facebook.katana",
+                                      "className": "android.view.ViewGroup",
+                                      "viewIdResourceName": null,
+                                      "text": null,
+                                      "contentDescription": null,
+                                      "isSelected": false,
+                                      "isScrollable": false,
+                                      "isClickable": false,
+                                      "isVisibleToUser": true,
+                                      "bounds": {
+                                        "left": 1329,
+                                        "top": 701,
+                                        "right": 1440,
+                                        "bottom": 1548
+                                      },
+                                      "children": [
+                                        {
+                                          "packageName": "com.facebook.katana",
+                                          "className": "android.widget.Button",
+                                          "viewIdResourceName": null,
+                                          "text": null,
+                                          "contentDescription": "[REDACTED len=41]",
+                                          "isSelected": false,
+                                          "isScrollable": false,
+                                          "isClickable": false,
+                                          "isVisibleToUser": true,
+                                          "bounds": {
+                                            "left": 1329,
+                                            "top": 731,
+                                            "right": 1440,
+                                            "bottom": 1518
+                                          },
+                                          "children": [
+                                            {
+                                              "packageName": "com.facebook.katana",
+                                              "className": "android.widget.ImageView",
+                                              "viewIdResourceName": null,
+                                              "text": null,
+                                              "contentDescription": null,
+                                              "isSelected": false,
+                                              "isScrollable": false,
+                                              "isClickable": false,
+                                              "isVisibleToUser": true,
+                                              "bounds": {
+                                                "left": 1337,
+                                                "top": 731,
+                                                "right": 1440,
+                                                "bottom": 1518
+                                              },
+                                              "children": []
+                                            },
+                                            {
+                                              "packageName": "com.facebook.katana",
+                                              "className": "android.view.ViewGroup",
+                                              "viewIdResourceName": null,
+                                              "text": null,
+                                              "contentDescription": null,
+                                              "isSelected": false,
+                                              "isScrollable": false,
+                                              "isClickable": false,
+                                              "isVisibleToUser": true,
+                                              "bounds": {
+                                                "left": 1367,
+                                                "top": 761,
+                                                "right": 1440,
+                                                "bottom": 881
+                                              },
+                                              "children": [
+                                                {
+                                                  "packageName": "com.facebook.katana",
+                                                  "className": "android.widget.ImageView",
+                                                  "viewIdResourceName": null,
+                                                  "text": null,
+                                                  "contentDescription": null,
+                                                  "isSelected": false,
+                                                  "isScrollable": false,
+                                                  "isClickable": false,
+                                                  "isVisibleToUser": true,
+                                                  "bounds": {
+                                                    "left": 1382,
+                                                    "top": 776,
+                                                    "right": 1440,
+                                                    "bottom": 866
+                                                  },
+                                                  "children": []
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "packageName": "com.facebook.katana",
+                                              "className": "android.view.ViewGroup",
+                                              "viewIdResourceName": null,
+                                              "text": "[REDACTED len=14]",
+                                              "contentDescription": "[REDACTED len=14]",
+                                              "isSelected": false,
+                                              "isScrollable": false,
+                                              "isClickable": false,
+                                              "isVisibleToUser": true,
+                                              "bounds": {
+                                                "left": 1367,
+                                                "top": 1388,
+                                                "right": 1440,
+                                                "bottom": 1445
+                                              },
+                                              "children": []
+                                            },
+                                            {
+                                              "packageName": "com.facebook.katana",
+                                              "className": "android.view.ViewGroup",
+                                              "viewIdResourceName": null,
+                                              "text": "[REDACTED len=9]",
+                                              "contentDescription": "[REDACTED len=9]",
+                                              "isSelected": false,
+                                              "isScrollable": false,
+                                              "isClickable": false,
+                                              "isVisibleToUser": true,
+                                              "bounds": {
+                                                "left": 1367,
+                                                "top": 1446,
+                                                "right": 1440,
+                                                "bottom": 1499
+                                              },
+                                              "children": []
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "packageName": "com.facebook.katana",
+                      "className": "android.view.ViewGroup",
+                      "viewIdResourceName": null,
+                      "text": null,
+                      "contentDescription": null,
+                      "isSelected": false,
+                      "isScrollable": false,
+                      "isClickable": false,
+                      "isVisibleToUser": true,
+                      "bounds": {
+                        "left": 0,
+                        "top": 1556,
+                        "right": 1440,
+                        "bottom": 3120
+                      },
+                      "children": [
+                        {
+                          "packageName": "com.facebook.katana",
+                          "className": "android.view.ViewGroup",
+                          "viewIdResourceName": null,
+                          "text": null,
+                          "contentDescription": null,
+                          "isSelected": false,
+                          "isScrollable": false,
+                          "isClickable": false,
+                          "isVisibleToUser": true,
+                          "bounds": {
+                            "left": 0,
+                            "top": 1556,
+                            "right": 1440,
+                            "bottom": 3120
+                          },
+                          "children": [
+                            {
+                              "packageName": "com.facebook.katana",
+                              "className": "android.view.ViewGroup",
+                              "viewIdResourceName": null,
+                              "text": null,
+                              "contentDescription": null,
+                              "isSelected": false,
+                              "isScrollable": false,
+                              "isClickable": false,
+                              "isVisibleToUser": true,
+                              "bounds": {
+                                "left": 0,
+                                "top": 1556,
+                                "right": 1440,
+                                "bottom": 3120
+                              },
+                              "children": [
+                                {
+                                  "packageName": "com.facebook.katana",
+                                  "className": "android.view.ViewGroup",
+                                  "viewIdResourceName": null,
+                                  "text": null,
+                                  "contentDescription": null,
+                                  "isSelected": false,
+                                  "isScrollable": false,
+                                  "isClickable": false,
+                                  "isVisibleToUser": true,
+                                  "bounds": {
+                                    "left": 0,
+                                    "top": 1556,
+                                    "right": 1440,
+                                    "bottom": 3120
+                                  },
+                                  "children": [
+                                    {
+                                      "packageName": "com.facebook.katana",
+                                      "className": "android.view.ViewGroup",
+                                      "viewIdResourceName": null,
+                                      "text": null,
+                                      "contentDescription": null,
+                                      "isSelected": false,
+                                      "isScrollable": false,
+                                      "isClickable": true,
+                                      "isVisibleToUser": true,
+                                      "bounds": {
+                                        "left": 0,
+                                        "top": 1556,
+                                        "right": 1440,
+                                        "bottom": 1796
+                                      },
+                                      "children": [
+                                        {
+                                          "packageName": "com.facebook.katana",
+                                          "className": "android.widget.Button",
+                                          "viewIdResourceName": null,
+                                          "text": null,
+                                          "contentDescription": "[REDACTED len=27]",
+                                          "isSelected": false,
+                                          "isScrollable": false,
+                                          "isClickable": true,
+                                          "isVisibleToUser": true,
+                                          "bounds": {
+                                            "left": 45,
+                                            "top": 1601,
+                                            "right": 195,
+                                            "bottom": 1751
+                                          },
+                                          "children": []
+                                        },
+                                        {
+                                          "packageName": "com.facebook.katana",
+                                          "className": "android.view.ViewGroup",
+                                          "viewIdResourceName": null,
+                                          "text": "[REDACTED len=11]",
+                                          "contentDescription": "[REDACTED len=11]",
+                                          "isSelected": false,
+                                          "isScrollable": false,
+                                          "isClickable": false,
+                                          "isVisibleToUser": true,
+                                          "bounds": {
+                                            "left": 225,
+                                            "top": 1603,
+                                            "right": 1077,
+                                            "bottom": 1669
+                                          },
+                                          "children": [
+                                            {
+                                              "packageName": "com.facebook.katana",
+                                              "className": "android.widget.Button",
+                                              "viewIdResourceName": null,
+                                              "text": "[REDACTED len=11]",
+                                              "contentDescription": null,
+                                              "isSelected": false,
+                                              "isScrollable": false,
+                                              "isClickable": true,
+                                              "isVisibleToUser": true,
+                                              "bounds": {
+                                                "left": 225,
+                                                "top": 1603,
+                                                "right": 555,
+                                                "bottom": 1669
+                                              },
+                                              "children": []
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "packageName": "com.facebook.katana",
+                                          "className": "android.view.ViewGroup",
+                                          "viewIdResourceName": null,
+                                          "text": "[REDACTED len=44]",
+                                          "contentDescription": "[REDACTED len=44]",
+                                          "isSelected": false,
+                                          "isScrollable": false,
+                                          "isClickable": false,
+                                          "isVisibleToUser": true,
+                                          "bounds": {
+                                            "left": 225,
+                                            "top": 1685,
+                                            "right": 857,
+                                            "bottom": 1738
+                                          },
+                                          "children": []
+                                        },
+                                        {
+                                          "packageName": "com.facebook.katana",
+                                          "className": "android.widget.Button",
+                                          "viewIdResourceName": null,
+                                          "text": null,
+                                          "contentDescription": "[REDACTED len=35]",
+                                          "isSelected": false,
+                                          "isScrollable": false,
+                                          "isClickable": true,
+                                          "isVisibleToUser": true,
+                                          "bounds": {
+                                            "left": 1107,
+                                            "top": 1556,
+                                            "right": 1272,
+                                            "bottom": 1712
+                                          },
+                                          "children": []
+                                        },
+                                        {
+                                          "packageName": "com.facebook.katana",
+                                          "className": "android.widget.Button",
+                                          "viewIdResourceName": null,
+                                          "text": null,
+                                          "contentDescription": "[REDACTED len=9]",
+                                          "isSelected": false,
+                                          "isScrollable": false,
+                                          "isClickable": true,
+                                          "isVisibleToUser": true,
+                                          "bounds": {
+                                            "left": 1283,
+                                            "top": 1556,
+                                            "right": 1440,
+                                            "bottom": 1712
+                                          },
+                                          "children": []
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "packageName": "com.facebook.katana",
+                                      "className": "android.view.ViewGroup",
+                                      "viewIdResourceName": null,
+                                      "text": null,
+                                      "contentDescription": null,
+                                      "isSelected": false,
+                                      "isScrollable": false,
+                                      "isClickable": false,
+                                      "isVisibleToUser": true,
+                                      "bounds": {
+                                        "left": 45,
+                                        "top": 1796,
+                                        "right": 1395,
+                                        "bottom": 1961
+                                      },
+                                      "children": [
+                                        {
+                                          "packageName": "com.facebook.katana",
+                                          "className": "android.view.ViewGroup",
+                                          "viewIdResourceName": null,
+                                          "text": null,
+                                          "contentDescription": null,
+                                          "isSelected": false,
+                                          "isScrollable": false,
+                                          "isClickable": false,
+                                          "isVisibleToUser": true,
+                                          "bounds": {
+                                            "left": 45,
+                                            "top": 1796,
+                                            "right": 1395,
+                                            "bottom": 1961
+                                          },
+                                          "children": [
+                                            {
+                                              "packageName": "com.facebook.katana",
+                                              "className": "android.view.ViewGroup",
+                                              "viewIdResourceName": null,
+                                              "text": "[REDACTED len=95]",
+                                              "contentDescription": "[REDACTED len=95]",
+                                              "isSelected": false,
+                                              "isScrollable": false,
+                                              "isClickable": true,
+                                              "isVisibleToUser": true,
+                                              "bounds": {
+                                                "left": 45,
+                                                "top": 1796,
+                                                "right": 1395,
+                                                "bottom": 1961
+                                              },
+                                              "children": [
+                                                {
+                                                  "packageName": "com.facebook.katana",
+                                                  "className": "android.widget.Button",
+                                                  "viewIdResourceName": null,
+                                                  "text": "[REDACTED len=8]",
+                                                  "contentDescription": null,
+                                                  "isSelected": false,
+                                                  "isScrollable": false,
+                                                  "isClickable": true,
+                                                  "isVisibleToUser": true,
+                                                  "bounds": {
+                                                    "left": 1134,
+                                                    "top": 1860,
+                                                    "right": 1387,
+                                                    "bottom": 1931
+                                                  },
+                                                  "children": []
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "packageName": "com.facebook.katana",
+                                      "className": "android.view.ViewGroup",
+                                      "viewIdResourceName": null,
+                                      "text": null,
+                                      "contentDescription": null,
+                                      "isSelected": false,
+                                      "isScrollable": false,
+                                      "isClickable": false,
+                                      "isVisibleToUser": true,
+                                      "bounds": {
+                                        "left": 0,
+                                        "top": 1961,
+                                        "right": 1440,
+                                        "bottom": 3120
+                                      },
+                                      "children": [
+                                        {
+                                          "packageName": "com.facebook.katana",
+                                          "className": "android.widget.Button",
+                                          "viewIdResourceName": null,
+                                          "text": null,
+                                          "contentDescription": "[REDACTED len=27]",
+                                          "isSelected": false,
+                                          "isScrollable": false,
+                                          "isClickable": false,
+                                          "isVisibleToUser": true,
+                                          "bounds": {
+                                            "left": 0,
+                                            "top": 1961,
+                                            "right": 714,
+                                            "bottom": 2672
+                                          },
+                                          "children": []
+                                        },
+                                        {
+                                          "packageName": "com.facebook.katana",
+                                          "className": "android.widget.Button",
+                                          "viewIdResourceName": null,
+                                          "text": null,
+                                          "contentDescription": "[REDACTED len=27]",
+                                          "isSelected": false,
+                                          "isScrollable": false,
+                                          "isClickable": false,
+                                          "isVisibleToUser": true,
+                                          "bounds": {
+                                            "left": 726,
+                                            "top": 1961,
+                                            "right": 1440,
+                                            "bottom": 2672
+                                          },
+                                          "children": []
+                                        },
+                                        {
+                                          "packageName": "com.facebook.katana",
+                                          "className": "android.widget.Button",
+                                          "viewIdResourceName": null,
+                                          "text": null,
+                                          "contentDescription": "[REDACTED len=27]",
+                                          "isSelected": false,
+                                          "isScrollable": false,
+                                          "isClickable": false,
+                                          "isVisibleToUser": true,
+                                          "bounds": {
+                                            "left": 0,
+                                            "top": 2683,
+                                            "right": 474,
+                                            "bottom": 3120
+                                          },
+                                          "children": []
+                                        },
+                                        {
+                                          "packageName": "com.facebook.katana",
+                                          "className": "android.widget.Button",
+                                          "viewIdResourceName": null,
+                                          "text": null,
+                                          "contentDescription": "[REDACTED len=27]",
+                                          "isSelected": false,
+                                          "isScrollable": false,
+                                          "isClickable": false,
+                                          "isVisibleToUser": true,
+                                          "bounds": {
+                                            "left": 486,
+                                            "top": 2683,
+                                            "right": 954,
+                                            "bottom": 3120
+                                          },
+                                          "children": []
+                                        },
+                                        {
+                                          "packageName": "com.facebook.katana",
+                                          "className": "android.widget.Button",
+                                          "viewIdResourceName": null,
+                                          "text": null,
+                                          "contentDescription": null,
+                                          "isSelected": false,
+                                          "isScrollable": false,
+                                          "isClickable": false,
+                                          "isVisibleToUser": true,
+                                          "bounds": {
+                                            "left": 966,
+                                            "top": 2683,
+                                            "right": 1440,
+                                            "bottom": 3120
+                                          },
+                                          "children": [
+                                            {
+                                              "packageName": "com.facebook.katana",
+                                              "className": "android.widget.ImageView",
+                                              "viewIdResourceName": null,
+                                              "text": null,
+                                              "contentDescription": "[REDACTED len=13]",
+                                              "isSelected": false,
+                                              "isScrollable": false,
+                                              "isClickable": false,
+                                              "isVisibleToUser": true,
+                                              "bounds": {
+                                                "left": 966,
+                                                "top": 2683,
+                                                "right": 1440,
+                                                "bottom": 3120
+                                              },
+                                              "children": []
+                                            },
+                                            {
+                                              "packageName": "com.facebook.katana",
+                                              "className": "android.view.ViewGroup",
+                                              "viewIdResourceName": null,
+                                              "text": "[REDACTED len=2]",
+                                              "contentDescription": "[REDACTED len=2]",
+                                              "isSelected": false,
+                                              "isScrollable": false,
+                                              "isClickable": false,
+                                              "isVisibleToUser": true,
+                                              "bounds": {
+                                                "left": 966,
+                                                "top": 2683,
+                                                "right": 1440,
+                                                "bottom": 3120
+                                              },
+                                              "children": []
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "packageName": "com.facebook.katana",
+              "className": "android.widget.FrameLayout",
+              "viewIdResourceName": null,
+              "text": null,
+              "contentDescription": null,
+              "isSelected": false,
+              "isScrollable": false,
+              "isClickable": true,
+              "isVisibleToUser": true,
+              "bounds": {
+                "left": 0,
+                "top": 129,
+                "right": 1440,
+                "bottom": 294
+              },
+              "children": [
+                {
+                  "packageName": "com.facebook.katana",
+                  "className": "android.widget.Button",
+                  "viewIdResourceName": "com.facebook.katana:id/(name removed)",
+                  "text": null,
+                  "contentDescription": "Menu",
+                  "isSelected": false,
+                  "isScrollable": false,
+                  "isClickable": true,
+                  "isVisibleToUser": true,
+                  "bounds": {
+                    "left": 15,
+                    "top": 129,
+                    "right": 180,
+                    "bottom": 294
+                  },
+                  "children": []
+                },
+                {
+                  "packageName": "com.facebook.katana",
+                  "className": "android.view.View",
+                  "viewIdResourceName": "com.facebook.katana:id/(name removed)",
+                  "text": null,
+                  "contentDescription": "[REDACTED len=13]",
+                  "isSelected": false,
+                  "isScrollable": false,
+                  "isClickable": true,
+                  "isVisibleToUser": true,
+                  "bounds": {
+                    "left": 180,
+                    "top": 151,
+                    "right": 660,
+                    "bottom": 271
+                  },
+                  "children": []
+                },
+                {
+                  "packageName": "com.facebook.katana",
+                  "className": "android.widget.Button",
+                  "viewIdResourceName": "com.facebook.katana:id/(name removed)",
+                  "text": null,
+                  "contentDescription": "[REDACTED len=55]",
+                  "isSelected": false,
+                  "isScrollable": false,
+                  "isClickable": true,
+                  "isVisibleToUser": true,
+                  "bounds": {
+                    "left": 930,
+                    "top": 129,
+                    "right": 1095,
+                    "bottom": 294
+                  },
+                  "children": []
+                },
+                {
+                  "packageName": "com.facebook.katana",
+                  "className": "android.widget.Button",
+                  "viewIdResourceName": "com.facebook.katana:id/(name removed)",
+                  "text": null,
+                  "contentDescription": "Search",
+                  "isSelected": false,
+                  "isScrollable": false,
+                  "isClickable": true,
+                  "isVisibleToUser": true,
+                  "bounds": {
+                    "left": 1095,
+                    "top": 129,
+                    "right": 1260,
+                    "bottom": 294
+                  },
+                  "children": []
+                },
+                {
+                  "packageName": "com.facebook.katana",
+                  "className": "android.widget.Button",
+                  "viewIdResourceName": "com.facebook.katana:id/(name removed)",
+                  "text": null,
+                  "contentDescription": "Messaging",
+                  "isSelected": false,
+                  "isScrollable": false,
+                  "isClickable": true,
+                  "isVisibleToUser": true,
+                  "bounds": {
+                    "left": 1260,
+                    "top": 129,
+                    "right": 1425,
+                    "bottom": 294
+                  },
+                  "children": []
+                }
+              ]
+            },
+            {
+              "packageName": "com.facebook.katana",
+              "className": "android.app.ActionBar$Tab",
+              "viewIdResourceName": "com.facebook.katana:id/(name removed)",
+              "text": null,
+              "contentDescription": "[REDACTED len=16]",
+              "isSelected": true,
+              "isScrollable": false,
+              "isClickable": true,
+              "isVisibleToUser": true,
+              "bounds": {
+                "left": 0,
+                "top": 294,
+                "right": 240,
+                "bottom": 459
+              },
+              "children": []
+            },
+            {
+              "packageName": "com.facebook.katana",
+              "className": "android.app.ActionBar$Tab",
+              "viewIdResourceName": "com.facebook.katana:id/(name removed)",
+              "text": null,
+              "contentDescription": "[REDACTED len=17]",
+              "isSelected": false,
+              "isScrollable": false,
+              "isClickable": true,
+              "isVisibleToUser": true,
+              "bounds": {
+                "left": 240,
+                "top": 294,
+                "right": 480,
+                "bottom": 459
+              },
+              "children": []
+            },
+            {
+              "packageName": "com.facebook.katana",
+              "className": "android.app.ActionBar$Tab",
+              "viewIdResourceName": "com.facebook.katana:id/(name removed)",
+              "text": null,
+              "contentDescription": "[REDACTED len=30]",
+              "isSelected": false,
+              "isScrollable": false,
+              "isClickable": true,
+              "isVisibleToUser": true,
+              "bounds": {
+                "left": 480,
+                "top": 294,
+                "right": 720,
+                "bottom": 459
+              },
+              "children": []
+            },
+            {
+              "packageName": "com.facebook.katana",
+              "className": "android.app.ActionBar$Tab",
+              "viewIdResourceName": "com.facebook.katana:id/(name removed)",
+              "text": null,
+              "contentDescription": "[REDACTED len=18]",
+              "isSelected": false,
+              "isScrollable": false,
+              "isClickable": true,
+              "isVisibleToUser": true,
+              "bounds": {
+                "left": 720,
+                "top": 294,
+                "right": 960,
+                "bottom": 459
+              },
+              "children": []
+            },
+            {
+              "packageName": "com.facebook.katana",
+              "className": "android.app.ActionBar$Tab",
+              "viewIdResourceName": "com.facebook.katana:id/(name removed)",
+              "text": null,
+              "contentDescription": "[REDACTED len=41]",
+              "isSelected": false,
+              "isScrollable": false,
+              "isClickable": true,
+              "isVisibleToUser": true,
+              "bounds": {
+                "left": 960,
+                "top": 294,
+                "right": 1200,
+                "bottom": 459
+              },
+              "children": []
+            },
+            {
+              "packageName": "com.facebook.katana",
+              "className": "android.app.ActionBar$Tab",
+              "viewIdResourceName": "com.facebook.katana:id/(name removed)",
+              "text": null,
+              "contentDescription": "[REDACTED len=19]",
+              "isSelected": false,
+              "isScrollable": false,
+              "isClickable": true,
+              "isVisibleToUser": true,
+              "bounds": {
+                "left": 1200,
+                "top": 294,
+                "right": 1440,
+                "bottom": 459
+              },
+              "children": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

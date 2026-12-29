@@ -4,19 +4,17 @@ Your PC (`fedora-1`) currently has Java 25 JRE only (`javac`, `adb`, and Android
 
 ---
 
-## 1. Install JDK 21 (with `javac`) and `adb`
+## 1. Install `adb` and JDK 21 (Temurin)
+
+Fedora 44/45 only packages OpenJDK 25 in `dnf`, which breaks Android `sdkmanager` and Gradle 8.x/AGP. Installing Eclipse Temurin JDK 21 locally under `~/Android/jdk-21` keeps it isolated and 100% compatible with Android builds:
 
 ```bash
-sudo dnf install -y java-21-openjdk-devel android-tools unzip
-```
+sudo dnf install -y android-tools unzip
 
-Check:
-```bash
-javac -version
-adb version
+mkdir -p ~/Android/jdk-21
+curl -L "https://api.adoptium.net/v3/binary/latest/21/ga/linux/x64/jdk/hotspot/normal/eclipse" \
+  | tar -xz --strip-components=1 -C ~/Android/jdk-21
 ```
-
----
 
 ## 2. Install Android SDK Command-Line Tools (No Android Studio Required)
 
@@ -32,14 +30,16 @@ rm cmdline-tools.zip
 
 Add environment variables to `~/.bashrc` (and reload with `source ~/.bashrc`):
 ```bash
-export JAVA_HOME=/usr/lib/jvm/java-21-openjdk
+export JAVA_HOME="$HOME/Android/jdk-21"
 export ANDROID_HOME="$HOME/Android/Sdk"
-export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+export PATH="$JAVA_HOME/bin:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
 ```
 
-Accept licenses and install SDK 35 + build tools:
+Verify, accept licenses, and install SDK 35 + build tools:
 ```bash
 source ~/.bashrc
+javac -version
+adb version
 yes | sdkmanager --licenses
 sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 ```
