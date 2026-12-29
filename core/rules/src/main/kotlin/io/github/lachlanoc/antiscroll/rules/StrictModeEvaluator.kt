@@ -25,14 +25,13 @@ object StrictModeEvaluator {
     private fun isGateWeaker(old: StrictModeConfig, new: StrictModeConfig): Boolean =
         !new.enabled ||
             (old.usesCountdown && (!new.usesCountdown || new.countdownSeconds < old.countdownSeconds)) ||
-            (old.usesPhrase && (!new.usesPhrase || isPhraseEasier(old.customPhrase, new.customPhrase)))
+            (old.usesPhrase && (!new.usesPhrase || isPhraseChanged(old.customPhrase, new.customPhrase)))
 
     /**
-     * Longer phrases are harder. A switch between the built-in phrases and a custom one cannot be
-     * compared, so it counts as easier: otherwise "a" would be a free way out.
+     * Any change counts as weaker, because length says little about effort: "aaaaaaaa" is easier to
+     * type than a sentence just as long.
      */
-    private fun isPhraseEasier(old: String?, new: String?): Boolean =
-        old != new && (old == null || new == null || new.trim().length < old.trim().length)
+    private fun isPhraseChanged(old: String?, new: String?): Boolean = old?.trim() != new?.trim()
 
     private fun isAntiScrollLooser(old: AntiScrollConfig, new: AntiScrollConfig): Boolean =
         new.scrollBurstThreshold > old.scrollBurstThreshold ||
