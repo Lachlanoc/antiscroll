@@ -45,8 +45,40 @@ class AntiScrollSettingsTest {
     }
 
     @Test
+    fun `a surface follows its own schedule, or else that of the app`() {
+        val work = ScheduleProfile("work", "Work Hours", windows = listOf(TimeWindow(setOf(1), 540, 1020)))
+        val mornings = ScheduleProfile("mornings", "Mornings", windows = listOf(TimeWindow(setOf(1), 420, 540)))
+        val config = AppRuleConfig(
+            TargetApp.INSTAGRAM,
+            scheduleId = "work",
+            surfaceScheduleIds = mapOf(SurfaceType.HOME_FEED to "mornings", SurfaceType.EXPLORE to "deleted"),
+        )
+        val settings = AntiScrollSettings(schedules = listOf(ScheduleProfile.ALWAYS_ON, work, mornings))
+
+        assertThat(settings.scheduleFor(config, SurfaceType.HOME_FEED)).isEqualTo(mornings)
+        assertThat(settings.scheduleFor(config, SurfaceType.REELS)).isEqualTo(work)
+        // Not that of the app: losing a schedule must never leave less blocked than before.
+        assertThat(settings.scheduleFor(config, SurfaceType.EXPLORE)).isEqualTo(ScheduleProfile.ALWAYS_ON)
+    }
+
+    @Test
+    fun `settings saved before surfaces had schedules still load`() {
+        val saved = """{"app":"INSTAGRAM","enabled":true,"blockedSurfaces":["REELS"],"scheduleId":"work"}"""
+        val config = Json.decodeFromString(AppRuleConfig.serializer(), saved)
+        assertThat(config.surfaceScheduleIds).isEmpty()
+    }
+
+    @Test
     fun `settings survive a JSON round trip`() {
-        val settings = AntiScrollSettings(strictMode = StrictModeConfig(enabled = true, customPhrase = "breathe"))
+        val settings = AntiScrollSettings(
+            appConfigs = mapOf(
+                TargetApp.INSTAGRAM to AppRuleConfig(
+                    TargetApp.INSTAGRAM,
+                    surfaceScheduleIds = mapOf(SurfaceType.HOME_FEED to "mornings"),
+                ),
+            ),
+            strictMode = StrictModeConfig(enabled = true, customPhrase = "breathe"),
+        )
 
         val json = Json.encodeToString(AntiScrollSettings.serializer(), settings)
 
