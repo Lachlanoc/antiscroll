@@ -43,11 +43,10 @@ class DefaultRuleEngine : RuleEngine {
         nowWallMillis: Long,
     ): RuleDecision {
         val app = TargetApp.fromPackage(event.packageName) ?: return RuleDecision.Allow
-        val config = settings.appConfigs[app]
-        val isActive = config != null && config.enabled && event !is AccessibilityInputEvent.AppExited &&
-            !settings.pauseState.isPaused(app, nowWallMillis) &&
-            ScheduleEvaluator.isActive(settings.scheduleFor(config), localDayOfWeek, localMinuteOfDay)
-        if (config == null || !isActive) {
+        val config = settings.rulesOnSchedule(app, localDayOfWeek, localMinuteOfDay)?.takeIf {
+            event !is AccessibilityInputEvent.AppExited && !settings.pauseState.isPaused(app, nowWallMillis)
+        }
+        if (config == null) {
             resetAppSession(app)
             return RuleDecision.Allow
         }

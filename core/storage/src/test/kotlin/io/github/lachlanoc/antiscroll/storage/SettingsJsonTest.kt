@@ -35,7 +35,8 @@ class SettingsJsonTest {
               "appConfigs": {
                 "INSTAGRAM": {
                   "app": "INSTAGRAM", "enabled": true, "blockedSurfaces": ["REELS", "FUTURE_SURFACE"],
-                  "scheduleId": "work", "futureFlag": true
+                  "scheduleId": "work", "futureFlag": true,
+                  "surfaceScheduleIds": {"REELS": "always_on", "FUTURE_SURFACE": "work"}
                 },
                 "FUTURE_APP": {"app": "FUTURE_APP", "enabled": true}
               },
@@ -48,6 +49,7 @@ class SettingsJsonTest {
         assertThat(instagram.enabled).isTrue()
         assertThat(instagram.blockedSurfaces).containsExactly(SurfaceType.REELS)
         assertThat(instagram.scheduleId).isEqualTo("work")
+        assertThat(instagram.surfaceScheduleIds).containsExactly(SurfaceType.REELS, "always_on")
         assertThat(settings.strictMode.enabled).isTrue()
         assertThat(settings.strictMode.frictionMode).isEqualTo(FrictionMode.COUNTDOWN_ONLY)
         assertThat(settings.strictMode.countdownSeconds).isEqualTo(90)

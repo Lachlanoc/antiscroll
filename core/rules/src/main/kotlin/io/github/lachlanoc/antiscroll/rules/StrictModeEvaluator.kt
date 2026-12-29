@@ -57,10 +57,24 @@ object StrictModeEvaluator {
         val oldConfig = old.appConfigs[app]?.takeIf { it.isProtecting } ?: return false
         val newConfig = new.appConfigs[app]?.takeIf { it.isProtecting } ?: return true
         return !newConfig.blockedSurfaces.containsAll(oldConfig.blockedSurfaces) ||
-            (oldConfig.antiScrollEnabled && !newConfig.antiScrollEnabled) ||
-            (!oldConfig.allowsSingleItem && newConfig.allowsSingleItem && oldConfig.blocksShortForm) ||
-            !ScheduleEvaluator.covers(new = new.scheduleFor(newConfig), old = old.scheduleFor(oldConfig))
+            oldConfig.blockedSurfaces.any { surface ->
+                !ScheduleEvaluator.covers(
+                    new = new.scheduleFor(newConfig, surface),
+                    old = old.scheduleFor(oldConfig, surface),
+                )
+            } ||
+            (oldConfig.antiScrollEnabled && !isAntiScrollKept(oldConfig, newConfig, old, new)) ||
+            (!oldConfig.allowsSingleItem && newConfig.allowsSingleItem && oldConfig.blocksShortForm)
     }
+
+    /** Anti-Scroll follows the app's own schedule, whatever those of its surfaces. */
+    private fun isAntiScrollKept(
+        oldConfig: AppRuleConfig,
+        newConfig: AppRuleConfig,
+        old: AntiScrollSettings,
+        new: AntiScrollSettings,
+    ): Boolean = newConfig.antiScrollEnabled &&
+        ScheduleEvaluator.covers(new = new.scheduleFor(newConfig), old = old.scheduleFor(oldConfig))
 
     private val StrictModeConfig.usesCountdown get() = frictionMode != FrictionMode.PHRASE_ONLY
     private val StrictModeConfig.usesPhrase get() = frictionMode != FrictionMode.COUNTDOWN_ONLY
