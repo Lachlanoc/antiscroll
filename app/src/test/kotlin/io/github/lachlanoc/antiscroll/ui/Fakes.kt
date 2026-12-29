@@ -1,5 +1,6 @@
 package io.github.lachlanoc.antiscroll.ui
 
+import io.github.lachlanoc.antiscroll.DebugSnapshotSource
 import io.github.lachlanoc.antiscroll.model.AntiScrollOutcome
 import io.github.lachlanoc.antiscroll.model.AntiScrollSettings
 import io.github.lachlanoc.antiscroll.model.DailyAppStats
@@ -20,6 +21,26 @@ class FakeSettingsRepository(initial: AntiScrollSettings = AntiScrollSettings())
     override suspend fun updateSettings(transform: (AntiScrollSettings) -> AntiScrollSettings) {
         if (failWrites) throw IOException("disk full")
         settings.update(transform)
+    }
+}
+
+class FakeDebugSnapshotSource : DebugSnapshotSource {
+    override val isAvailable = true
+    override val redactedJson = MutableStateFlow<String?>(null)
+    override val isCapturing = MutableStateFlow(false)
+
+    override fun requestCapture() {
+        isCapturing.value = true
+    }
+
+    fun deliver(json: String) {
+        isCapturing.value = false
+        redactedJson.value = json
+    }
+
+    override fun discard() {
+        isCapturing.value = false
+        redactedJson.value = null
     }
 }
 

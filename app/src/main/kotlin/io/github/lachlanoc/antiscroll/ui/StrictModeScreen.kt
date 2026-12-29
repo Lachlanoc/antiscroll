@@ -66,6 +66,7 @@ fun StrictModeScreen(
                     value = config.customPhrase.orEmpty(),
                     supporting = stringResource(R.string.strict_custom_phrase_support),
                     onSave = { text -> onChange { it.copy(customPhrase = text.ifEmpty { null }) } },
+                    resetKey = rejectedChanges,
                 )
             }
         }

@@ -13,9 +13,13 @@ interface DebugSnapshotSource {
     /** JSON that has already been through `UiNodeRedactor`. Held in memory only. */
     val redactedJson: StateFlow<String?>
 
+    /** True from [requestCapture] until a capture is ready, cancelled or expired. */
+    val isCapturing: StateFlow<Boolean>
+
     /** Captures one screen of a watched app. Only call this on an explicit user action. */
     fun requestCapture()
 
+    /** Cancels a pending capture, or forgets a finished one. */
     fun discard()
 }
 
@@ -23,6 +27,7 @@ interface DebugSnapshotSource {
 object UnavailableDebugSnapshotSource : DebugSnapshotSource {
     override val isAvailable = false
     override val redactedJson = MutableStateFlow<String?>(null)
+    override val isCapturing = MutableStateFlow(false)
     override fun requestCapture() = Unit
     override fun discard() = Unit
 }

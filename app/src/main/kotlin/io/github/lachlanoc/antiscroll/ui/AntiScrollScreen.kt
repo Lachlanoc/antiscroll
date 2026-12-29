@@ -55,6 +55,7 @@ fun AntiScrollScreen(
                 supporting = stringResource(R.string.anti_scroll_message_support),
                 onSave = { text -> changeConfig { it.copy(customMessage = text.ifEmpty { DEFAULT_MESSAGE }) } },
                 placeholder = DEFAULT_MESSAGE,
+                resetKey = rejectedChanges,
             )
             SwitchRow(
                 title = stringResource(R.string.anti_scroll_recall),
@@ -70,6 +71,7 @@ fun AntiScrollScreen(
                 value = settings.fullAppBlockMessage.orEmpty(),
                 supporting = stringResource(R.string.block_card_message_support),
                 onSave = { text -> onChange { it.copy(fullAppBlockMessage = text.ifEmpty { null }) } },
+                resetKey = rejectedChanges,
             )
         }
     }

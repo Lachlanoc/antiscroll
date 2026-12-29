@@ -307,6 +307,51 @@ class AppUiTest {
     }
 
     @Test
+    fun `a pending capture shows that it is waiting and can be cancelled`() {
+        val snapshots = FakeDebugSnapshotSource()
+        launch(AntiScrollSettings(debugDumpEnabled = true), debugSnapshots = snapshots)
+        compose.onNodeWithContentDescription("Settings").performClick()
+
+        compose.onNodeWithText("Start a capture").performScrollTo().performClick()
+        compose.onNodeWithText("Waiting for a screen…").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Start a capture").assertDoesNotExist()
+
+        compose.onNodeWithText("Cancel").performScrollTo().performClick()
+        assertThat(snapshots.isCapturing.value).isFalse()
+        compose.onNodeWithText("Waiting for a screen…").assertDoesNotExist()
+
+        compose.onNodeWithText("Start a capture").performScrollTo().performClick()
+        snapshots.deliver("{}")
+        compose.onNodeWithText("Save to a file…").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Waiting for a screen…").assertDoesNotExist()
+    }
+
+    @Test
+    fun `cancelling the gate returns a text setting to its saved value`() {
+        launch(strict(FrictionMode.PHRASE_ONLY))
+        openTab("Strict")
+        compose.onNode(hasText("Your own phrase") and hasSetTextAction()).performScrollTo().performTextReplacement("x")
+        compose.onNodeWithText("Save").performScrollTo().performClick()
+        compose.onNodeWithText("Keep my protection").performClick()
+
+        compose.onNode(hasText("On purpose") and hasSetTextAction()).assertExists()
+        compose.onNodeWithText("Save").assertDoesNotExist()
+    }
+
+    @Test
+    fun `equal start and end times are shown as all day`() {
+        val saturday = ScheduleProfile("sat", "Saturdays", windows = listOf(TimeWindow(setOf(6), 0, 0)))
+        launch(AntiScrollSettings().withSchedule(saturday))
+        openTab("Schedules")
+        compose.onNodeWithText("Sat, all day").assertIsDisplayed()
+
+        compose.onNodeWithText("Saturdays").performClick()
+        compose.onNodeWithText("All day (24 hours), counted from the start time on each chosen day.").assertExists()
+        compose.onNodeWithText("Save").performScrollTo().performClick()
+        compose.onNodeWithText("Sat, all day").assertIsDisplayed()
+    }
+
+    @Test
     fun `setup opens the accessibility settings and explains restricted settings`() {
         launch()
         compose.onNodeWithText("Set up").performClick()
