@@ -11,11 +11,13 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -25,6 +27,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -148,6 +151,41 @@ class AppUiTest {
     }
 
     @Test
+    fun `one surface can have its own schedule`() {
+        val now = LocalDate.now().dayOfWeek.value
+        val later = ScheduleProfile("later", "Later", windows = listOf(TimeWindow(setOf((now + 2) % 7 + 1), 420, 540)))
+        launch(
+            AntiScrollSettings().withSchedule(later).withApp(TargetApp.INSTAGRAM) {
+                it.copy(enabled = true, blockedSurfaces = setOf(SurfaceType.REELS, SurfaceType.HOME_FEED))
+            },
+        )
+        openApp(TargetApp.INSTAGRAM)
+        compose.onAllNodesWithText("When: Always On").assertCountEquals(2) // Not for Explore, which is off.
+        compose.onAllNodesWithText("When: Always On")[1].performScrollTo().performClick()
+        compose.onNodeWithText("When to block Home feed").assertIsDisplayed()
+        compose.onNode(hasText("Same as Instagram") and hasAnyAncestor(isDialog())).assertIsSelected()
+        compose.onNode(hasText("Later") and hasAnyAncestor(isDialog())).performClick()
+
+        fun config() = repository.current.configFor(TargetApp.INSTAGRAM)
+        assertThat(config().surfaceScheduleIds).containsExactly(SurfaceType.HOME_FEED, "later")
+        assertThat(config().scheduleId).isEqualTo(ScheduleProfile.ALWAYS_ON_ID)
+        onAppPage("When: Later (not now)").performScrollTo().assertIsDisplayed()
+        goBack()
+        compose.onNodeWithText("Reels · Home feed: Later").assertExists()
+
+        // Back to the app's schedule.
+        openApp(TargetApp.INSTAGRAM)
+        onAppPage("When: Later (not now)").performScrollTo().performClick()
+        compose.onNode(hasText("Same as Instagram") and hasAnyAncestor(isDialog())).performClick()
+        assertThat(config().surfaceScheduleIds).isEmpty()
+        goBack()
+
+        // With one surface, there is only the app's schedule.
+        openApp(TargetApp.YOUTUBE)
+        compose.onNodeWithText("When: Always On").assertDoesNotExist()
+    }
+
+    @Test
     fun `an app's page says when nothing is blocked right now`() {
         val notToday = ScheduleProfile(
             "later",
@@ -182,7 +220,7 @@ class AppUiTest {
         compose.onNode(hasText("Night") and hasAnyAncestor(isDialog())).performClick()
         assertThat(repository.current.configFor(TargetApp.INSTAGRAM).scheduleId).isEqualTo("night")
 
-        onAppPage("Night").performScrollTo().performClick()
+        onAppPage("Night. For Anti-Scroll, and anything above without its own.").performScrollTo().performClick()
         compose.onNodeWithText("Manage schedules…").performClick()
         compose.onNodeWithText("New schedule").assertIsDisplayed()
     }

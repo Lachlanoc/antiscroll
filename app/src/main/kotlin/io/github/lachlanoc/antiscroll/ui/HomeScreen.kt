@@ -44,11 +44,11 @@ import io.github.lachlanoc.antiscroll.model.AntiScrollSettings
 import io.github.lachlanoc.antiscroll.model.AppRuleConfig
 import io.github.lachlanoc.antiscroll.model.PauseConfig
 import io.github.lachlanoc.antiscroll.model.PauseState
-import io.github.lachlanoc.antiscroll.model.ScheduleProfile
 import io.github.lachlanoc.antiscroll.model.SurfaceType
 import io.github.lachlanoc.antiscroll.model.TargetApp
 import java.time.Instant
 import java.time.ZoneId
+import java.time.ZonedDateTime
 
 @get:StringRes
 val SurfaceType.label: Int
@@ -98,7 +98,7 @@ fun HomeScreen(
                 val config = settings.configFor(app)
                 AppRow(
                     config = config,
-                    summary = appSummaryText(config, settings.scheduleFor(config), settings.pauseState, nowMillis),
+                    summary = appSummaryText(settings, config, now),
                     isPaused = config.enabled && settings.pauseState.isPaused(app, nowMillis),
                     selected = selected?.let { it == app },
                     onOpen = { onOpenApp(app) },
@@ -299,28 +299,31 @@ private fun AppRow(
     }
 }
 
+/** What is blocked right now, then what else is chosen and the schedule it waits for. */
 @Composable
-private fun appSummaryText(
-    config: AppRuleConfig,
-    schedule: ScheduleProfile,
-    pauseState: PauseState,
-    nowMillis: Long,
-): String = when {
-    !config.enabled -> {
+private fun appSummaryText(settings: AntiScrollSettings, config: AppRuleConfig, now: ZonedDateTime): String {
+    val pauseState = settings.pauseState
+    val nowMillis = now.toInstant().toEpochMilli()
+    if (!config.enabled) {
         val icons = LocalAppIcons.current
-        stringResource(if (icons != null && config.app !in icons) R.string.app_not_installed else R.string.app_off)
+        return stringResource(if (icons != null && config.app !in icons) R.string.app_not_installed else R.string.app_off)
     }
-    pauseState.isPaused(config.app, nowMillis) ->
-        stringResource(R.string.pause_app_active, formatRemaining(pauseState.pausedUntil(config.app) - nowMillis))
-    config.blockedSurfaces.isEmpty() && !config.antiScrollEnabled -> stringResource(R.string.app_nothing_blocked)
-    else -> {
-        val parts = mutableListOf<String>()
-        val surfaceLabels = config.app.surfaces
-            .filter { it in config.blockedSurfaces }
-            .map { stringResource(it.label) }
-        if (surfaceLabels.isNotEmpty()) parts += surfaceLabels.joinToString()
-        if (config.antiScrollEnabled) parts += stringResource(R.string.app_anti_scroll)
-        if (!schedule.isBuiltInAlwaysOn) parts += schedule.name
-        parts.joinToString(" · ")
+    if (pauseState.isPaused(config.app, nowMillis)) {
+        return stringResource(R.string.pause_app_active, formatRemaining(pauseState.pausedUntil(config.app) - nowMillis))
     }
+    val chosen = config.app.surfaces.filter { it in config.blockedSurfaces }
+    if (chosen.isEmpty() && !config.antiScrollEnabled) return stringResource(R.string.app_nothing_blocked)
+
+    val (active, waiting) = chosen.partition { settings.scheduleFor(config, it).isActiveAt(now) }
+    val parts = mutableListOf<String>()
+    if (active.isNotEmpty()) parts += active.map { stringResource(it.label) }.joinToString()
+    if (settings.isAntiScrollOnSchedule(config, now)) parts += stringResource(R.string.app_anti_scroll)
+    waiting.groupBy { settings.scheduleFor(config, it).name }.forEach { (schedule, surfaces) ->
+        parts += stringResource(R.string.app_waiting, surfaces.map { stringResource(it.label) }.joinToString(), schedule)
+    }
+    if (config.antiScrollEnabled && !settings.isAntiScrollOnSchedule(config, now)) {
+        val schedule = settings.scheduleFor(config).name
+        parts += stringResource(R.string.app_waiting, stringResource(R.string.app_anti_scroll), schedule)
+    }
+    return parts.joinToString(" · ")
 }

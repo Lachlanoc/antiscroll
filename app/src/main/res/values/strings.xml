@@ -117,6 +117,13 @@
     <string name="app_anti_scroll">Anti-Scroll</string>
     <string name="app_anti_scroll_body">Suggest a pause after a lot of scrolling.</string>
     <string name="app_schedule">Schedule</string>
+    <string name="app_schedule_shared">%1$s. For Anti-Scroll, and anything above without its own.</string>
+    <string name="app_waiting">%1$s: %2$s</string>
+    <string name="surface_when">When: %1$s</string>
+    <string name="surface_when_not_now">When: %1$s (not now)</string>
+    <string name="surface_schedule_change">Change when it is blocked</string>
+    <string name="surface_schedule_title">When to block %1$s</string>
+    <string name="surface_schedule_shared">Same as %1$s</string>
     <string name="app_manage_schedules">Manage schedules…</string>
 
     <!-- Schedules -->
@@ -143,7 +150,7 @@
     <string name="schedule_remove_window">Remove</string>
     <string name="schedule_delete">Delete schedule</string>
     <string name="schedule_delete_title">Delete \"%1$s\"?</string>
-    <string name="schedule_delete_body">Apps using it switch to Always On.</string>
+    <string name="schedule_delete_body">Everything that uses it switches to Always On.</string>
     <string name="schedule_error_name_blank">Enter a name.</string>
     <string name="schedule_error_name_taken">Another schedule already has this name.</string>
     <string name="schedule_error_no_days">Pick at least one day.</string>
