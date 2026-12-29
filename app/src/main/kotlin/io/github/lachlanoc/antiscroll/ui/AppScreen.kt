@@ -113,7 +113,12 @@ fun AppScreen(
                     if (surfacesHaveSchedules) {
                         AnimatedVisibility(isChosen) {
                             val own = settings.scheduleFor(config, surface)
-                            SurfaceScheduleRow(own, own.isActiveAt(now), onClick = { pickingScheduleFor = surface })
+                            SurfaceScheduleRow(
+                                schedule = own,
+                                isOnSchedule = own.isActiveAt(now),
+                                canBlock = config.enabled && !pauseState.isPaused(app, nowMillis),
+                                onClick = { pickingScheduleFor = surface },
+                            )
                         }
                     }
                 }
@@ -184,9 +189,17 @@ fun AppScreen(
     }
 }
 
-/** Belongs to the switch right above it: when that surface is blocked. */
+/**
+ * Belongs to the switch right above it: when that surface is blocked. Blue only while it really is,
+ * so not while the app is off or paused ([canBlock]).
+ */
 @Composable
-private fun SurfaceScheduleRow(schedule: ScheduleProfile, isActive: Boolean, onClick: () -> Unit) = Row(
+private fun SurfaceScheduleRow(
+    schedule: ScheduleProfile,
+    isOnSchedule: Boolean,
+    canBlock: Boolean,
+    onClick: () -> Unit,
+) = Row(
     Modifier
         .fillMaxWidth()
         .background(MaterialTheme.colorScheme.surfaceContainer)
@@ -198,9 +211,9 @@ private fun SurfaceScheduleRow(schedule: ScheduleProfile, isActive: Boolean, onC
 ) {
     val colors = MaterialTheme.colorScheme
     Text(
-        stringResource(if (isActive) R.string.surface_when else R.string.surface_when_not_now, schedule.name),
+        stringResource(if (isOnSchedule) R.string.surface_when else R.string.surface_when_not_now, schedule.name),
         Modifier.weight(1f),
-        color = if (isActive) colors.primary else colors.onSurfaceVariant,
+        color = if (isOnSchedule && canBlock) colors.primary else colors.onSurfaceVariant,
         style = MaterialTheme.typography.bodyMedium,
     )
     Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, tint = colors.onSurfaceVariant)
