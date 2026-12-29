@@ -1,0 +1,44 @@
+package io.github.lachlanoc.antiscroll.model
+
+import com.google.common.truth.Truth.assertThat
+import kotlinx.serialization.json.Json
+import org.junit.Test
+
+class AntiScrollSettingsTest {
+    private fun settingsWith(config: AppRuleConfig) = AntiScrollSettings(appConfigs = mapOf(config.app to config))
+
+    @Test
+    fun `defaults cover every app and watch nothing until opted in`() {
+        val settings = AntiScrollSettings()
+
+        assertThat(settings.appConfigs.keys).containsExactlyElementsIn(TargetApp.entries)
+        assertThat(settings.appConfigs.values.all { it.blockedSurfaces.isNotEmpty() }).isTrue()
+        assertThat(settings.activePackageNames()).isEmpty()
+    }
+
+    @Test
+    fun `active packages need an enabled app with something to do`() {
+        val base = AppRuleConfig(TargetApp.TIKTOK, enabled = true)
+
+        assertThat(settingsWith(base).activePackageNames()).isEmpty()
+        assertThat(settingsWith(base.copy(antiScrollEnabled = true)).activePackageNames())
+            .containsExactly("com.zhiliaoapp.musically", "com.ss.android.ugc.trill")
+        assertThat(settingsWith(base.copy(blockedSurfaces = setOf(SurfaceType.FULL_APP))).activePackageNames())
+            .containsExactlyElementsIn(TargetApp.TIKTOK.packageNames)
+    }
+
+    @Test
+    fun `settings survive a JSON round trip`() {
+        val settings = AntiScrollSettings(strictMode = StrictModeConfig(enabled = true, customPhrase = "breathe"))
+
+        val json = Json.encodeToString(AntiScrollSettings.serializer(), settings)
+
+        assertThat(Json.decodeFromString(AntiScrollSettings.serializer(), json)).isEqualTo(settings)
+    }
+
+    @Test
+    fun `packages map back to their app`() {
+        assertThat(TargetApp.fromPackage("com.ss.android.ugc.trill")).isEqualTo(TargetApp.TIKTOK)
+        assertThat(TargetApp.fromPackage("com.android.settings")).isNull()
+    }
+}

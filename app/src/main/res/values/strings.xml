@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AntiScroll</string>
+    <string name="hello_message">Block the feeds, keep the good parts. Setup is coming soon.</string>
+</resources>
