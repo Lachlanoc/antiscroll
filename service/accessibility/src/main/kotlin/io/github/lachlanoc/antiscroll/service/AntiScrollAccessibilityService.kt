@@ -78,6 +78,7 @@ class AntiScrollAccessibilityService : AccessibilityService() {
     private val contentJobs = mutableMapOf<String, Job>()
     private val entryJobs = mutableMapOf<String, Job>()
     private var recheckJob: Job? = null
+    private var pauseExpiryJob: Job? = null
     private var lastTreeReadAt = 0L
     private var lastScrollAt = 0L
 
@@ -157,6 +158,8 @@ class AntiScrollAccessibilityService : AccessibilityService() {
         scope.cancel()
         contentJobs.clear()
         entryJobs.clear()
+        pauseExpiryJob?.cancel()
+        pauseExpiryJob = null
         activePackages = emptySet()
         unregisterReceiver(screenOffReceiver)
     }
@@ -170,7 +173,28 @@ class AntiScrollAccessibilityService : AccessibilityService() {
             serviceInfo = info
         }
         if (!newSettings.debugDumpEnabled) UiSnapshotCapture.clear()
-        session?.let { if (it.packageName !in activePackages) endSession() }
+        schedulePauseExpiry(newSettings)
+        session?.let { current ->
+            when {
+                current.packageName !in activePackages -> endSession()
+                newSettings.pauseState.isPaused(current.app, System.currentTimeMillis()) -> {
+                    overlays.removeAll()
+                    dependencies.ruleEngine.resetAppSession(current.app)
+                }
+            }
+        }
+    }
+
+    /** Re-checks the foreground app as soon as an active pause expires, even if the user is still. */
+    private fun schedulePauseExpiry(currentSettings: AntiScrollSettings) {
+        pauseExpiryJob?.cancel()
+        val nowWall = System.currentTimeMillis()
+        val nextExpiry = currentSettings.pauseState.nextExpiryAfter(nowWall) ?: return
+        pauseExpiryJob = scope.launch {
+            delay((nextExpiry - nowWall).coerceAtLeast(0L) + 50L)
+            session?.let { checkContent(it.packageName) }
+            schedulePauseExpiry(settings)
+        }
     }
 
     // region Events
@@ -373,7 +397,13 @@ class AntiScrollAccessibilityService : AccessibilityService() {
 
     private fun evaluateWithLocalTime(event: AccessibilityInputEvent): RuleDecision {
         val local = LocalDateTime.now()
-        return dependencies.ruleEngine.evaluate(event, settings, local.dayOfWeek.value, local.hour * 60 + local.minute)
+        return dependencies.ruleEngine.evaluate(
+            event = event,
+            settings = settings,
+            localDayOfWeek = local.dayOfWeek.value,
+            localMinuteOfDay = local.hour * 60 + local.minute,
+            nowWallMillis = System.currentTimeMillis(),
+        )
     }
 
     private fun goBack(decision: RuleDecision.BlockAndGoBack) {

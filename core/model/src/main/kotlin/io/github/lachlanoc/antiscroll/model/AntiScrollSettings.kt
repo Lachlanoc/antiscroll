@@ -60,11 +60,69 @@ data class StrictModeConfig(
 )
 
 @Serializable
+data class PauseConfig(
+    val presetMinutes: List<Int> = DEFAULT_PRESETS,
+) {
+    fun normalizedPresets(): List<Int> {
+        val valid = presetMinutes
+            .map { it.coerceIn(MIN_MINUTES, MAX_MINUTES) }
+            .take(PRESET_COUNT)
+        return if (valid.size == PRESET_COUNT) valid else DEFAULT_PRESETS
+    }
+
+    companion object {
+        val DEFAULT_PRESETS = listOf(1, 3, 5)
+        const val PRESET_COUNT = 3
+        const val MIN_MINUTES = 1
+        const val MAX_MINUTES = 60
+        /** Quick pauses allowed before the next consecutive pause triggers an extra friction gate. */
+        const val FREE_CONSECUTIVE_PAUSES = 2
+        /** Gap after the previous pause ends within which a new pause counts as consecutive. */
+        const val STREAK_RESET_MILLIS = 10 * 60_000L
+    }
+}
+
+@Serializable
+data class PauseState(
+    val globalPausedUntilMillis: Long = 0L,
+    val appPausedUntilMillis: Map<TargetApp, Long> = emptyMap(),
+    val consecutivePauses: Int = 0,
+    val lastPauseEndMillis: Long = 0L,
+) {
+    fun pausedUntil(app: TargetApp): Long =
+        maxOf(globalPausedUntilMillis, appPausedUntilMillis[app] ?: 0L)
+
+    fun isGloballyPaused(nowMillis: Long): Boolean = nowMillis < globalPausedUntilMillis
+
+    fun isAppPausedDirectly(app: TargetApp, nowMillis: Long): Boolean =
+        nowMillis < (appPausedUntilMillis[app] ?: 0L)
+
+    fun isPaused(app: TargetApp, nowMillis: Long): Boolean = nowMillis < pausedUntil(app)
+
+    fun effectiveStreak(nowMillis: Long): Int = when {
+        consecutivePauses <= 0 -> 0
+        nowMillis <= lastPauseEndMillis + PauseConfig.STREAK_RESET_MILLIS -> consecutivePauses
+        else -> 0
+    }
+
+    fun requiresExtraFriction(nowMillis: Long): Boolean =
+        effectiveStreak(nowMillis) >= PauseConfig.FREE_CONSECUTIVE_PAUSES
+
+    /** Earliest future timestamp at which any active pause expires, or null if none is active. */
+    fun nextExpiryAfter(nowMillis: Long): Long? =
+        (listOf(globalPausedUntilMillis) + appPausedUntilMillis.values)
+            .filter { it > nowMillis }
+            .minOrNull()
+}
+
+@Serializable
 data class AntiScrollSettings(
     val appConfigs: Map<TargetApp, AppRuleConfig> = defaultAppConfigs(),
     val schedules: List<ScheduleProfile> = listOf(ScheduleProfile.ALWAYS_ON),
     val antiScroll: AntiScrollConfig = AntiScrollConfig(),
     val strictMode: StrictModeConfig = StrictModeConfig(),
+    val pauseConfig: PauseConfig = PauseConfig(),
+    val pauseState: PauseState = PauseState(),
     val fullAppBlockMessage: String? = null, // null = "<app name> is blocked"
     val debugDumpEnabled: Boolean = false,
 ) {

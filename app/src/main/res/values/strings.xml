@@ -43,6 +43,24 @@
     <string name="setup_open_app_info">Open App info</string>
 
     <!-- Apps -->
+    <string name="pause_title">Pause restrictions</string>
+    <string name="pause_edit_durations">Edit</string>
+    <string name="pause_intro">Pause all enabled apps for a few minutes. Pausing 3 times in a row triggers an extra check.</string>
+    <string name="pause_no_apps">Turn on an app below to pause its restrictions.</string>
+    <string name="pause_streak_one_left">1 quick pause left before an extra check.</string>
+    <string name="pause_streak_next_gated">Next pause needs an extra check (3 in a row).</string>
+    <string name="pause_minutes_label">%1$d min</string>
+    <string name="pause_minutes_short">%1$dm</string>
+    <string name="pause_global_active">All restrictions paused · %1$s left</string>
+    <string name="pause_resume_now">Resume now</string>
+    <string name="pause_app_label">Pause</string>
+    <string name="pause_app_active">Paused · %1$s left</string>
+    <string name="pause_app_global_active">Paused (all apps · %1$s left)</string>
+    <string name="pause_resume">Resume</string>
+    <string name="pause_edit_title">Pause durations</string>
+    <string name="pause_edit_body">Choose the minutes for each quick pause button (1–60).</string>
+    <string name="pause_option_label">Min #%1$d</string>
+    <string name="pause_edit_error">Enter a number from 1 to 60 for each option.</string>
     <string name="app_off">Off</string>
     <string name="app_nothing_blocked">Nothing chosen yet. Pick something to block, or turn on Anti-Scroll.</string>
     <string name="app_block_heading">Block</string>
@@ -129,6 +147,7 @@
     </string-array>
     <string name="gate_title">Take a moment</string>
     <string name="gate_body">Strict Mode is on, and this change would weaken your protection.</string>
+    <string name="gate_body_repeated_pause">You\'ve paused 3 times in a row. Wait out the timer and type the phrase before pausing again.</string>
     <string name="gate_countdown_hint">Stay on this screen. Leaving restarts the timer.</string>
     <string name="gate_countdown_description">%1$d seconds left</string>
     <string name="gate_phrase_hint">Type this exactly:</string>

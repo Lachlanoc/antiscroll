@@ -83,6 +83,7 @@ fun AntiScrollApp(viewModel: MainViewModel, debugSnapshots: DebugSnapshotSource)
                 config = change.strictMode,
                 phrase = change.strictMode.customPhrase?.takeIf(String::isNotBlank)
                     ?: phrases[change.phraseSeed % phrases.size],
+                reason = change.reason,
                 onPassed = viewModel::confirmPendingChange,
                 onCancel = viewModel::cancelPendingChange,
             )
@@ -188,7 +189,15 @@ private fun Screens(
             DashboardScreen(
                 settings = settings,
                 status = status,
+                nowMillisProvider = viewModel::currentTimeMillis,
                 onChangeApp = { app, change -> viewModel.change { it.withApp(app, change) } },
+                onPauseGlobal = viewModel::pauseGlobal,
+                onResumeGlobal = viewModel::resumeGlobal,
+                onPauseApp = viewModel::pauseApp,
+                onResumeApp = viewModel::resumeApp,
+                onChangePausePresets = { presets ->
+                    viewModel.change { it.copy(pauseConfig = it.pauseConfig.copy(presetMinutes = presets)) }
+                },
                 onOpenSetup = { navController.open(SETUP) },
                 onManageSchedules = { navController.openTab(Tab.SCHEDULES) },
             )

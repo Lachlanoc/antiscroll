@@ -4,6 +4,7 @@ import io.github.lachlanoc.antiscroll.model.AntiScrollConfig
 import io.github.lachlanoc.antiscroll.model.AntiScrollSettings
 import io.github.lachlanoc.antiscroll.model.AppRuleConfig
 import io.github.lachlanoc.antiscroll.model.FrictionMode
+import io.github.lachlanoc.antiscroll.model.PauseConfig
 import io.github.lachlanoc.antiscroll.model.StrictModeConfig
 import io.github.lachlanoc.antiscroll.model.SurfaceType
 import io.github.lachlanoc.antiscroll.model.TargetApp
@@ -14,11 +15,15 @@ object StrictModeEvaluator {
      * True only if strict mode is on in [oldSettings] and [newSettings] protects less in any respect,
      * even if it protects more in others. Rules of a disabled app, and schedules no enabled app
      * uses, protect nothing yet and can be changed freely.
+     *
+     * Quick pauses (`pauseState`) are not gated here: pauses 1–2 are instant and the 3rd consecutive
+     * pause triggers its own extra friction gate. Raising the pause preset durations is gated here.
      */
     fun requiresFriction(oldSettings: AntiScrollSettings, newSettings: AntiScrollSettings): Boolean =
         oldSettings.strictMode.enabled && (
             isGateWeaker(oldSettings.strictMode, newSettings.strictMode) ||
                 isAntiScrollLooser(oldSettings.antiScroll, newSettings.antiScroll) ||
+                isPauseConfigLooser(oldSettings.pauseConfig, newSettings.pauseConfig) ||
                 TargetApp.entries.any { isAppLessProtected(it, oldSettings, newSettings) }
             )
 
@@ -40,6 +45,13 @@ object StrictModeEvaluator {
             new.inactivityResetSeconds < old.inactivityResetSeconds ||
             new.pauseCountdownSeconds < old.pauseCountdownSeconds ||
             new.snoozeDurationSeconds > old.snoozeDurationSeconds
+
+    private fun isPauseConfigLooser(old: PauseConfig, new: PauseConfig): Boolean {
+        val oldSorted = old.normalizedPresets().sorted()
+        val newSorted = new.normalizedPresets().sorted()
+        return newSorted.size > oldSorted.size ||
+            newSorted.zip(oldSorted).any { (n, o) -> n > o }
+    }
 
     private fun isAppLessProtected(app: TargetApp, old: AntiScrollSettings, new: AntiScrollSettings): Boolean {
         val oldConfig = old.appConfigs[app]?.takeIf { it.isProtecting } ?: return false

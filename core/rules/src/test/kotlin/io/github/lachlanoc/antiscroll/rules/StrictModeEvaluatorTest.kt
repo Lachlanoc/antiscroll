@@ -5,6 +5,8 @@ import io.github.lachlanoc.antiscroll.model.AntiScrollConfig
 import io.github.lachlanoc.antiscroll.model.AntiScrollSettings
 import io.github.lachlanoc.antiscroll.model.AppRuleConfig
 import io.github.lachlanoc.antiscroll.model.FrictionMode
+import io.github.lachlanoc.antiscroll.model.PauseConfig
+import io.github.lachlanoc.antiscroll.model.PauseState
 import io.github.lachlanoc.antiscroll.model.ScheduleProfile
 import io.github.lachlanoc.antiscroll.model.StrictModeConfig
 import io.github.lachlanoc.antiscroll.model.SurfaceType
@@ -135,5 +137,24 @@ class StrictModeEvaluatorTest {
         val alwaysOn = instagram { copy(scheduleId = ScheduleProfile.ALWAYS_ON_ID) }
 
         assertWithMessage("always on to work").that(StrictModeEvaluator.requiresFriction(alwaysOn, strict)).isTrue()
+    }
+
+    @Test
+    fun `raising pause presets needs friction while lowering, reordering or quick pausing does not`() {
+        assertWithMessage("raised preset")
+            .that(StrictModeEvaluator.requiresFriction(strict, strict.copy(pauseConfig = PauseConfig(listOf(1, 3, 10)))))
+            .isTrue()
+        assertWithMessage("raised first preset")
+            .that(StrictModeEvaluator.requiresFriction(strict, strict.copy(pauseConfig = PauseConfig(listOf(2, 3, 5)))))
+            .isTrue()
+        assertWithMessage("lowered preset")
+            .that(StrictModeEvaluator.requiresFriction(strict, strict.copy(pauseConfig = PauseConfig(listOf(1, 2, 4)))))
+            .isFalse()
+        assertWithMessage("reordered presets")
+            .that(StrictModeEvaluator.requiresFriction(strict, strict.copy(pauseConfig = PauseConfig(listOf(5, 3, 1)))))
+            .isFalse()
+        assertWithMessage("quick pause state")
+            .that(StrictModeEvaluator.requiresFriction(strict, strict.copy(pauseState = PauseState(globalPausedUntilMillis = 60_000L))))
+            .isFalse()
     }
 }

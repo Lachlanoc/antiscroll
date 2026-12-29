@@ -42,6 +42,7 @@ import io.github.lachlanoc.antiscroll.UnavailableDebugSnapshotSource
 import io.github.lachlanoc.antiscroll.model.AntiScrollSettings
 import io.github.lachlanoc.antiscroll.model.DailyAppStats
 import io.github.lachlanoc.antiscroll.model.FrictionMode
+import io.github.lachlanoc.antiscroll.model.PauseState
 import io.github.lachlanoc.antiscroll.model.ScheduleProfile
 import io.github.lachlanoc.antiscroll.model.StrictModeConfig
 import io.github.lachlanoc.antiscroll.model.SurfaceType
@@ -383,5 +384,49 @@ class AppUiTest {
         compose.onNodeWithText("AntiScroll isn't running").assertDoesNotExist()
         // The battery reminder takes over until Battery is set to Unrestricted.
         compose.onNodeWithText("Android may stop AntiScroll").assertExists()
+    }
+
+    @Test
+    fun `global and per-app pause work with editable presets and 3rd consecutive pause gate`() {
+        val now = System.currentTimeMillis()
+        launch(
+            AntiScrollSettings()
+                .withApp(TargetApp.INSTAGRAM) { it.copy(enabled = true) }
+                .withApp(TargetApp.TIKTOK) { it.copy(enabled = true) },
+        )
+
+        // Default 1, 3, 5 min presets are shown on the global pause card.
+        compose.onNodeWithText("1 min").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("3 min").assertIsDisplayed()
+        compose.onNodeWithText("5 min").assertIsDisplayed()
+
+        // Edit presets to 2, 4, 8.
+        compose.onNodeWithText("Edit").performScrollTo().performClick()
+        compose.onNode(hasText("Min #1") and hasSetTextAction()).performTextReplacement("2")
+        compose.onNode(hasText("Min #2") and hasSetTextAction()).performTextReplacement("4")
+        compose.onNode(hasText("Min #3") and hasSetTextAction()).performTextReplacement("8")
+        compose.onNode(hasText("Save") and hasAnyAncestor(hasTestTag("global_pause_card"))).performClick()
+        assertThat(repository.current.pauseConfig.presetMinutes).containsExactly(2, 4, 8).inOrder()
+        compose.onNodeWithText("2 min").performScrollTo().assertIsDisplayed()
+
+        // Pause #1: per-app Instagram 2m, then resume.
+        compose.onNode(hasText("2m") and hasAnyAncestor(hasTestTag("app_INSTAGRAM"))).performScrollTo().performClick()
+        assertThat(repository.current.pauseState.isAppPausedDirectly(TargetApp.INSTAGRAM, now)).isTrue()
+        compose.onNode(hasText("Resume") and hasAnyAncestor(hasTestTag("app_INSTAGRAM"))).performScrollTo().performClick()
+        assertThat(repository.current.pauseState.isAppPausedDirectly(TargetApp.INSTAGRAM, now)).isFalse()
+
+        // Pause #2: global 4 min, then resume.
+        compose.onNodeWithText("4 min").performScrollTo().performClick()
+        assertThat(repository.current.pauseState.isGloballyPaused(now)).isTrue()
+        compose.onNodeWithText("Resume now").performScrollTo().performClick()
+        assertThat(repository.current.pauseState.isGloballyPaused(now)).isFalse()
+
+        // Pause #3 in a row opens the extra friction gate even with Strict Mode off.
+        compose.onNodeWithText("Next pause needs an extra check (3 in a row).").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("2 min").performScrollTo().performClick()
+        compose.onNodeWithText("You've paused 3 times in a row. Wait out the timer and type the phrase before pausing again.")
+            .assertIsDisplayed()
+        compose.onNodeWithText("Keep my protection").performClick()
+        assertThat(repository.current.pauseState.isGloballyPaused(now)).isFalse()
     }
 }

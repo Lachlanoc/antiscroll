@@ -57,7 +57,13 @@ import kotlinx.coroutines.delay
 
 /** Full-screen Strict Mode friction (SPEC section 7). Leaving the app starts it over. */
 @Composable
-fun FrictionGate(config: StrictModeConfig, phrase: String, onPassed: () -> Unit, onCancel: () -> Unit) {
+fun FrictionGate(
+    config: StrictModeConfig,
+    phrase: String,
+    reason: GateReason = GateReason.STRICT_MODE,
+    onPassed: () -> Unit,
+    onCancel: () -> Unit,
+) {
     val total = if (config.frictionMode.hasCountdown) config.countdownSeconds.coerceIn(COUNTDOWN_RANGE) else 0
     var remaining by remember { mutableIntStateOf(total) }
     var typed by remember { mutableStateOf("") }
@@ -101,7 +107,15 @@ fun FrictionGate(config: StrictModeConfig, phrase: String, onPassed: () -> Unit,
                     Modifier.semantics { heading() },
                     style = MaterialTheme.typography.headlineMedium,
                 )
-                Text(stringResource(R.string.gate_body), textAlign = TextAlign.Center)
+                Text(
+                    stringResource(
+                        when (reason) {
+                            GateReason.STRICT_MODE -> R.string.gate_body
+                            GateReason.REPEATED_PAUSE -> R.string.gate_body_repeated_pause
+                        },
+                    ),
+                    textAlign = TextAlign.Center,
+                )
 
                 if (counting) {
                     Countdown(remaining, total)

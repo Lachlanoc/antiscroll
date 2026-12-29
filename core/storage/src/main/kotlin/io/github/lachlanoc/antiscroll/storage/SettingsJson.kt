@@ -114,5 +114,6 @@ internal fun AntiScrollSettings.normalized(): AntiScrollSettings {
     return copy(
         appConfigs = defaultAppConfigs() + appConfigs.mapValues { (app, config) -> config.copy(app = app) },
         schedules = (listOf(ScheduleProfile.ALWAYS_ON) + customSchedules).distinctBy { it.id },
+        pauseConfig = pauseConfig.copy(presetMinutes = pauseConfig.normalizedPresets()),
     )
 }
