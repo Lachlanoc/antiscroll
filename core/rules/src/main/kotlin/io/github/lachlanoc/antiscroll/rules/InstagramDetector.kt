@@ -49,6 +49,13 @@ internal object InstagramDetector : SurfaceDetector {
         return cover(SurfaceType.HOME_FEED, tree.region(top, bottom = tabsTop(tree)))
     }
 
+    /**
+     * Looser than [homeFeed]: a row of suggested Reels can fill the screen, with no post or top bar in
+     * sight. The bottom tabs may be hidden too. Profiles and single posts have a back button.
+     */
+    override fun isHomeScreen(tree: UiTree): Boolean = !hasBackButton(tree) &&
+        (tree.isTabSelected("feed_tab", "Home") || (!tree.has(*TAB_IDS) && tree.has(*POST_IDS)))
+
     /** The Stories tray: by ID, or else a short horizontal row above the first post. */
     private fun storiesTray(tree: UiTree): UiNode? {
         tree.withId("reels_tray_container").firstOrNull()?.let { return it }

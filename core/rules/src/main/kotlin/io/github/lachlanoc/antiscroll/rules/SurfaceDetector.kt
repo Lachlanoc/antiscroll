@@ -11,7 +11,8 @@ internal sealed interface SurfaceAction {
     data class Cover(val bounds: NodeBounds) : SurfaceAction
 }
 
-internal enum class PlayerEntry { TAB, DM, OTHER }
+/** How a player was opened. Detectors see a single screen, so only the engine can tell [HOME_FEED] from [OTHER]. */
+internal enum class PlayerEntry { TAB, HOME_FEED, DM, OTHER }
 
 /** A full-screen short-form player, as far as the one-video exception needs to know it. */
 internal data class ShortFormPlayer(
@@ -47,6 +48,9 @@ internal fun interface SurfaceDetector {
             TargetApp.TIKTOK -> null
         }
     }
+
+    /** Whether this is the home feed, even if it cannot be covered. Used to tell where a player was opened from. */
+    fun isHomeScreen(tree: UiTree): Boolean = false
 }
 
 internal fun UiTree.shortFormPlayer(node: UiNode, entry: PlayerEntry, itemKeys: Set<Int> = emptySet()) =

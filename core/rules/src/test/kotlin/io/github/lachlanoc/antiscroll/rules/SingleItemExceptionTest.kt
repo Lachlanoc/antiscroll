@@ -154,6 +154,83 @@ class SingleItemExceptionTest {
         assertThat(instagram(allowSingle = false).window(0, dmReel)).isEqualTo(reelsBlock)
     }
 
+    // --- Instagram Reels opened from the home feed ---
+
+    // Not captured: a DM Reel without its DM parts, which leaves the plain player.
+    private val plainReel = checkNotNull(
+        dmReel.edit { node ->
+            node.takeUnless { it.shortId().orEmpty().run { startsWith("reply_bar_") || startsWith("sender_") } }
+        },
+    )
+    private val home = Fixtures.load("instagram/home")
+    private val postIds = arrayOf("row_feed_profile_header", "row_feed_photo_profile_name", "row_feed_photo_imageview")
+    private val backButton = node(id = "com.instagram.android:id/action_bar_button_back")
+
+    @Test
+    fun `a Reel opened from the home feed is blocked at once`() {
+        val feeds = mapOf(
+            "posts in sight" to home,
+            "only suggested Reels in sight" to
+                home.without(*postIds, "action_bar_left_button", "action_bar_title_view", "news_tab"),
+            "bottom tabs hidden" to home.without("feed_tab", "clips_tab", "direct_tab", "search_tab", "profile_tab"),
+        )
+        for ((name, feed) in feeds) {
+            val driver = instagram()
+            driver.window(0, feed)
+            // Nothing may happen on screen for a long time before the tap.
+            assertWithMessage(name).that(driver.window(60_000, plainReel)).isEqualTo(reelsBlock)
+            // Back in the feed, the next one is blocked as well.
+            driver.window(60_600, feed)
+            assertWithMessage(name).that(driver.window(61_200, plainReel)).isEqualTo(reelsBlock)
+        }
+    }
+
+    @Test
+    fun `an unfamiliar screen while the Reel opens does not hide that it came from the feed`() {
+        val driver = instagram()
+        driver.window(0, home)
+        driver.content(5_000, node(packageName = "com.instagram.android"))
+
+        assertThat(driver.content(5_300, plainReel)).isEqualTo(reelsBlock)
+    }
+
+    @Test
+    fun `a Reel from a DM still plays after the home feed`() {
+        val viaThread = instagram()
+        viaThread.window(0, home)
+        viaThread.window(5_000, dm)
+        assertAllowed(viaThread.window(8_000, plainReel))
+
+        val replyBar = instagram()
+        replyBar.window(0, home)
+        assertAllowed(replyBar.window(5_000, dmReel))
+    }
+
+    @Test
+    fun `a Reel from a link still plays, even if the feed shows for a moment first`() {
+        assertAllowed(instagram().window(0, plainReel))
+
+        val driver = instagram()
+        driver.window(0, home)
+        assertAllowed(driver.window(800, plainReel))
+        // A screen over the video, and back again.
+        driver.content(9_000, node(packageName = "com.instagram.android"))
+        assertAllowed(driver.content(9_300, plainReel))
+
+        val returning = instagram()
+        returning.window(0, home)
+        returning.exit(20_000)
+        assertAllowed(returning.window(30_000, plainReel))
+    }
+
+    @Test
+    fun `a Reel from a profile that was opened from the feed still plays once`() {
+        val driver = instagram()
+        driver.window(0, home)
+        driver.window(5_000, home.plus(backButton))
+        assertAllowed(driver.window(8_000, plainReel))
+    }
+
     @Test
     fun `a linked Short plays once but the Shorts tab does not`() {
         val driver = youTube()

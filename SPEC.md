@@ -78,6 +78,7 @@ When TikTok is launched during an active schedule (and no 1-video external-link 
 Users can optionally allow viewing a **single** short-form video sent by a friend (Instagram Reels, YouTube Shorts, and optionally TikTok):
 - **Entry detection:**
   - *Instagram / YouTube:* Allowed when the user transitions directly into a Reel/Short player **from a DM screen, external link/intent, or non-tab entry** (as opposed to tapping the Reels/Shorts bottom navigation tab directly).
+  - *Instagram home feed:* A Reel opened from the home feed, e.g. from a row of suggested Reels, counts as browsing and is blocked like the Reels tab. A Reel with a DM reply bar is always treated as coming from a DM.
   - *TikTok (opt-in toggle):* Allowed when opened from an external link/intent (first video only).
 - **Enforcement:**
   - Item #1 plays normally.
