@@ -82,6 +82,7 @@ interface RuleEngine {
         settings: AntiScrollSettings,
         localDayOfWeek: Int,      // ISO-8601 1..7
         localMinuteOfDay: Int,    // 0..1439
+        nowWallMillis: Long = event.timestampMillis,
     ): RuleDecision
 
     fun recordAntiScrollSnooze(app: TargetApp, nowMillis: Long, durationSeconds: Int)

@@ -4,9 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.lachlanoc.antiscroll.model.AntiScrollSettings
 import io.github.lachlanoc.antiscroll.model.DailyAppStats
+import io.github.lachlanoc.antiscroll.model.FrictionMode
 import io.github.lachlanoc.antiscroll.model.SettingsRepository
 import io.github.lachlanoc.antiscroll.model.StatsRepository
 import io.github.lachlanoc.antiscroll.model.StrictModeConfig
+import io.github.lachlanoc.antiscroll.model.TargetApp
 import io.github.lachlanoc.antiscroll.rules.StrictModeEvaluator
 import java.io.IOException
 import java.time.ZonedDateTime
@@ -24,13 +26,16 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** A weakening change that waits for the friction gate. */
+enum class GateReason { STRICT_MODE, REPEATED_PAUSE }
+
+/** A weakening change or repeated pause that waits for the friction gate. */
 class PendingChange(
     val id: String,
     /** The configuration in force when the change was made, not the one it would set. */
     val strictMode: StrictModeConfig,
     /** Picks a built-in phrase; kept here so that rotating the phone does not change it. */
     val phraseSeed: Int,
+    val reason: GateReason = GateReason.STRICT_MODE,
     internal val transform: (AntiScrollSettings) -> AntiScrollSettings,
 )
 
@@ -98,11 +103,65 @@ class MainViewModel(
                 strictMode == null -> _lastAppliedId.value = id
                 !_pendingChange.compareAndSet(
                     null,
-                    PendingChange(id, strictMode, Random.nextInt(Int.MAX_VALUE), transform),
+                    PendingChange(id, strictMode, Random.nextInt(Int.MAX_VALUE), GateReason.STRICT_MODE, transform),
                 ) -> reject()
             }
         }
         return id
+    }
+
+    fun currentTimeMillis(): Long = now().toInstant().toEpochMilli()
+
+    /** Pauses all restrictions for [minutes]. The 3rd+ consecutive pause opens an extra friction gate. */
+    fun pauseGlobal(minutes: Int) = requestPause(app = null, minutes = minutes)
+
+    /** Pauses [app]'s restrictions for [minutes]. The 3rd+ consecutive pause opens an extra friction gate. */
+    fun pauseApp(app: TargetApp, minutes: Int) = requestPause(app = app, minutes = minutes)
+
+    fun resumeGlobal() {
+        change { it.withoutGlobalPause(currentTimeMillis()) }
+    }
+
+    fun resumeApp(app: TargetApp) {
+        change { it.withoutAppPause(app, currentTimeMillis()) }
+    }
+
+    private fun requestPause(app: TargetApp?, minutes: Int) {
+        val id = UUID.randomUUID().toString()
+        viewModelScope.launch {
+            if (_pendingChange.value != null) return@launch reject()
+            var extraGate: StrictModeConfig? = null
+            val saved = save { current ->
+                val nowMillis = currentTimeMillis()
+                if (current.pauseState.requiresExtraFriction(nowMillis)) {
+                    extraGate = StrictModeConfig(
+                        enabled = true,
+                        frictionMode = FrictionMode.COUNTDOWN_AND_PHRASE,
+                        countdownSeconds = current.strictMode.countdownSeconds.coerceIn(COUNTDOWN_RANGE),
+                        customPhrase = current.strictMode.customPhrase,
+                    )
+                    current
+                } else {
+                    current.withPause(app, minutes, nowMillis)
+                }
+            }
+            val gateConfig = extraGate
+            when {
+                !saved -> reject()
+                gateConfig == null -> _lastAppliedId.value = id
+                !_pendingChange.compareAndSet(
+                    null,
+                    PendingChange(
+                        id = id,
+                        strictMode = gateConfig,
+                        phraseSeed = Random.nextInt(Int.MAX_VALUE),
+                        reason = GateReason.REPEATED_PAUSE,
+                        // Compute start time when the gate is passed so the pause lasts its full duration.
+                        transform = { it.withPause(app, minutes, currentTimeMillis()) },
+                    ),
+                ) -> reject()
+            }
+        }
     }
 
     /** Call only once the friction gate is passed. */

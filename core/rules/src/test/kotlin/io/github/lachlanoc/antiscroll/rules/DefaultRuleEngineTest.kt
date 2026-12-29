@@ -3,6 +3,7 @@ package io.github.lachlanoc.antiscroll.rules
 import com.google.common.truth.Truth.assertThat
 import io.github.lachlanoc.antiscroll.model.AccessibilityInputEvent
 import io.github.lachlanoc.antiscroll.model.AntiScrollSettings
+import io.github.lachlanoc.antiscroll.model.PauseState
 import io.github.lachlanoc.antiscroll.model.RuleDecision
 import io.github.lachlanoc.antiscroll.model.ScheduleProfile
 import io.github.lachlanoc.antiscroll.model.SurfaceType
@@ -141,5 +142,28 @@ class DefaultRuleEngineTest {
                 TargetApp.X_TWITTER, SurfaceType.FOR_YOU, "For You blocked by AntiScroll", escalateToHome = true,
             ),
         )
+    }
+
+    // --- Pauses ---
+
+    @Test
+    fun `global and per-app pauses allow screens until expiry and then block again`() {
+        val engine = DefaultRuleEngine()
+        val igConfig = settingsFor(TargetApp.INSTAGRAM, SurfaceType.REELS).appConfigs.getValue(TargetApp.INSTAGRAM)
+        val ytConfig = settingsFor(TargetApp.YOUTUBE, SurfaceType.SHORTS).appConfigs.getValue(TargetApp.YOUTUBE)
+        val base = AntiScrollSettings(appConfigs = mapOf(TargetApp.INSTAGRAM to igConfig, TargetApp.YOUTUBE to ytConfig))
+        val igEvent = AccessibilityInputEvent.WindowContentChanged("com.instagram.android", 10L, reels)
+        val ytEvent = AccessibilityInputEvent.WindowContentChanged("com.google.android.youtube", 10L, Fixtures.load("youtube/shorts"))
+
+        val appPaused = base.copy(pauseState = PauseState(appPausedUntilMillis = mapOf(TargetApp.INSTAGRAM to 60_000L)))
+        assertAllowed(engine.evaluate(igEvent, appPaused, 1, 600, nowWallMillis = 59_999L))
+        assertThat(engine.evaluate(ytEvent, appPaused, 1, 600, nowWallMillis = 59_999L))
+            .isInstanceOf(RuleDecision.BlockAndGoBack::class.java)
+        assertThat(engine.evaluate(igEvent, appPaused, 1, 600, nowWallMillis = 60_000L)).isEqualTo(back)
+
+        val globalPaused = base.copy(pauseState = PauseState(globalPausedUntilMillis = 180_000L))
+        assertAllowed(engine.evaluate(igEvent, globalPaused, 1, 600, nowWallMillis = 179_999L))
+        assertAllowed(engine.evaluate(ytEvent, globalPaused, 1, 600, nowWallMillis = 179_999L))
+        assertThat(engine.evaluate(igEvent, globalPaused, 1, 600, nowWallMillis = 180_000L)).isEqualTo(back)
     }
 }

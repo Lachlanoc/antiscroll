@@ -107,6 +107,7 @@ class FakeRuleEngine : RuleEngine {
         settings: AntiScrollSettings,
         localDayOfWeek: Int,
         localMinuteOfDay: Int,
+        nowWallMillis: Long,
     ): RuleDecision {
         events += event
         return if (event is AccessibilityInputEvent.AppExited) RuleDecision.Allow else decision

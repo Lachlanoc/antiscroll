@@ -8,29 +8,45 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import io.github.lachlanoc.antiscroll.R
 import io.github.lachlanoc.antiscroll.model.AntiScrollSettings
 import io.github.lachlanoc.antiscroll.model.AppRuleConfig
+import io.github.lachlanoc.antiscroll.model.PauseConfig
+import io.github.lachlanoc.antiscroll.model.PauseState
 import io.github.lachlanoc.antiscroll.model.ScheduleProfile
 import io.github.lachlanoc.antiscroll.model.SurfaceType
 import io.github.lachlanoc.antiscroll.model.TargetApp
+import kotlinx.coroutines.delay
 
 @get:StringRes
 val SurfaceType.label: Int
@@ -48,21 +64,204 @@ val SurfaceType.label: Int
 fun DashboardScreen(
     settings: AntiScrollSettings,
     status: DeviceStatus,
+    nowMillisProvider: () -> Long = System::currentTimeMillis,
     onChangeApp: (TargetApp, (AppRuleConfig) -> AppRuleConfig) -> Unit,
+    onPauseGlobal: (Int) -> Unit = {},
+    onResumeGlobal: () -> Unit = {},
+    onPauseApp: (TargetApp, Int) -> Unit = { _, _ -> },
+    onResumeApp: (TargetApp) -> Unit = {},
+    onChangePausePresets: (List<Int>) -> Unit = {},
     onOpenSetup: () -> Unit,
     onManageSchedules: () -> Unit,
 ) {
+    var nowMillis by remember(settings.pauseState) { mutableLongStateOf(nowMillisProvider()) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(lifecycle, settings.pauseState) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            nowMillis = nowMillisProvider()
+            while (settings.pauseState.nextExpiryAfter(nowMillis) != null) {
+                delay(1_000)
+                nowMillis = nowMillisProvider()
+            }
+        }
+    }
+
+    val presets = settings.pauseConfig.normalizedPresets()
+    val hasEnabledApps = settings.appConfigs.values.any { it.enabled }
+
     ScreenColumn {
         ServiceStatusBanner(status, onOpenSetup)
+        GlobalPauseCard(
+            pauseState = settings.pauseState,
+            presets = presets,
+            nowMillis = nowMillis,
+            hasEnabledApps = hasEnabledApps,
+            onPause = onPauseGlobal,
+            onResume = onResumeGlobal,
+            onChangePresets = onChangePausePresets,
+        )
         TargetApp.entries.forEach { app ->
             val config = settings.configFor(app)
             AppCard(
                 config = config,
                 schedule = settings.scheduleFor(config),
                 schedules = settings.schedules,
+                pauseState = settings.pauseState,
+                pausePresets = presets,
+                nowMillis = nowMillis,
                 onChange = { onChangeApp(app, it) },
+                onPause = { minutes -> onPauseApp(app, minutes) },
+                onResume = { onResumeApp(app) },
                 onManageSchedules = onManageSchedules,
             )
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun GlobalPauseCard(
+    pauseState: PauseState,
+    presets: List<Int>,
+    nowMillis: Long,
+    hasEnabledApps: Boolean,
+    onPause: (Int) -> Unit,
+    onResume: () -> Unit,
+    onChangePresets: (List<Int>) -> Unit,
+) {
+    var editingPresets by rememberSaveable { mutableStateOf(false) }
+    val globallyPaused = pauseState.isGloballyPaused(nowMillis)
+    val streak = pauseState.effectiveStreak(nowMillis)
+
+    SectionCard(
+        modifier = Modifier.testTag("global_pause_card"),
+        colors = if (globallyPaused) {
+            CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            )
+        } else {
+            CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+        },
+    ) {
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            CardTitle(stringResource(R.string.pause_title), Modifier.weight(1f))
+            if (!editingPresets) {
+                TextButton(onClick = { editingPresets = true }) {
+                    Text(stringResource(R.string.pause_edit_durations))
+                }
+            }
+        }
+        when {
+            editingPresets -> {
+                PausePresetsEditor(
+                    initial = presets,
+                    onSave = { updated ->
+                        editingPresets = false
+                        onChangePresets(updated)
+                    },
+                    onCancel = { editingPresets = false },
+                )
+            }
+            globallyPaused -> {
+                val remaining = formatRemaining(pauseState.globalPausedUntilMillis - nowMillis)
+                Text(stringResource(R.string.pause_global_active, remaining))
+                FilledTonalButton(onClick = onResume) {
+                    Text(stringResource(R.string.pause_resume_now))
+                }
+            }
+            !hasEnabledApps -> {
+                SupportingText(stringResource(R.string.pause_no_apps))
+            }
+            else -> {
+                SupportingText(
+                    stringResource(
+                        when {
+                            streak >= PauseConfig.FREE_CONSECUTIVE_PAUSES -> R.string.pause_streak_next_gated
+                            streak == PauseConfig.FREE_CONSECUTIVE_PAUSES - 1 -> R.string.pause_streak_one_left
+                            else -> R.string.pause_intro
+                        },
+                    ),
+                )
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    presets.forEach { minutes ->
+                        FilledTonalButton(onClick = { onPause(minutes) }) {
+                            Text(stringResource(R.string.pause_minutes_label, minutes))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PausePresetsEditor(
+    initial: List<Int>,
+    onSave: (List<Int>) -> Unit,
+    onCancel: () -> Unit,
+) {
+    val safe = if (initial.size == PauseConfig.PRESET_COUNT) initial else PauseConfig.DEFAULT_PRESETS
+    var first by rememberSaveable { mutableStateOf(safe[0].toString()) }
+    var second by rememberSaveable { mutableStateOf(safe[1].toString()) }
+    var third by rememberSaveable { mutableStateOf(safe[2].toString()) }
+    var showError by rememberSaveable { mutableStateOf(false) }
+
+    fun parse(text: String): Int? = text.trim().toIntOrNull()?.takeIf {
+        it in PauseConfig.MIN_MINUTES..PauseConfig.MAX_MINUTES
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        SupportingText(stringResource(R.string.pause_edit_body))
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            listOf(
+                Triple(1, first) { value: String -> first = value.filter(Char::isDigit).take(2) },
+                Triple(2, second) { value: String -> second = value.filter(Char::isDigit).take(2) },
+                Triple(3, third) { value: String -> third = value.filter(Char::isDigit).take(2) },
+            ).forEach { (number, value, onValueChange) ->
+                OutlinedTextField(
+                    value = value,
+                    onValueChange = onValueChange,
+                    modifier = Modifier.weight(1f),
+                    label = { Text(stringResource(R.string.pause_option_label, number)) },
+                    singleLine = true,
+                    isError = showError && parse(value) == null,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                )
+            }
+        }
+        if (showError) {
+            Text(
+                stringResource(R.string.pause_edit_error),
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) }
+            FilledTonalButton(
+                onClick = {
+                    val parsed = listOf(first, second, third).map(::parse)
+                    if (parsed.all { it != null }) {
+                        onSave(parsed.filterNotNull())
+                    } else {
+                        showError = true
+                    }
+                },
+            ) {
+                Text(stringResource(R.string.save))
+            }
         }
     }
 }
@@ -73,10 +272,18 @@ private fun AppCard(
     config: AppRuleConfig,
     schedule: ScheduleProfile,
     schedules: List<ScheduleProfile>,
+    pauseState: PauseState,
+    pausePresets: List<Int>,
+    nowMillis: Long,
     onChange: ((AppRuleConfig) -> AppRuleConfig) -> Unit,
+    onPause: (Int) -> Unit,
+    onResume: () -> Unit,
     onManageSchedules: () -> Unit,
 ) {
     val app = config.app
+    val globallyPaused = pauseState.isGloballyPaused(nowMillis)
+    val directlyPaused = pauseState.isAppPausedDirectly(app, nowMillis)
+
     SectionCard(Modifier.testTag("app_${app.name}")) {
         SwitchRow(
             title = app.displayName,
@@ -91,6 +298,16 @@ private fun AppCard(
         )
         if (!config.enabled) return@SectionCard
 
+        HorizontalDivider()
+        AppPauseRow(
+            globallyPaused = globallyPaused,
+            directlyPaused = directlyPaused,
+            pausedUntilMillis = pauseState.pausedUntil(app),
+            presets = pausePresets,
+            nowMillis = nowMillis,
+            onPause = onPause,
+            onResume = onResume,
+        )
         HorizontalDivider()
         Column {
             Text(stringResource(R.string.app_block_heading), style = MaterialTheme.typography.bodyLarge)
@@ -135,6 +352,59 @@ private fun AppCard(
             onManageSchedules = onManageSchedules,
         )
     }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AppPauseRow(
+    globallyPaused: Boolean,
+    directlyPaused: Boolean,
+    pausedUntilMillis: Long,
+    presets: List<Int>,
+    nowMillis: Long,
+    onPause: (Int) -> Unit,
+    onResume: () -> Unit,
+) {
+    when {
+        directlyPaused -> Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                stringResource(R.string.pause_app_active, formatRemaining(pausedUntilMillis - nowMillis)),
+                Modifier.weight(1f),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            OutlinedButton(onClick = onResume) { Text(stringResource(R.string.pause_resume)) }
+        }
+        globallyPaused -> SupportingText(
+            stringResource(R.string.pause_app_global_active, formatRemaining(pausedUntilMillis - nowMillis)),
+        )
+        else -> Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(stringResource(R.string.pause_app_label), style = MaterialTheme.typography.bodyLarge)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                presets.forEach { minutes ->
+                    AssistChip(
+                        onClick = { onPause(minutes) },
+                        label = { Text(stringResource(R.string.pause_minutes_short, minutes)) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+private fun formatRemaining(remainingMillis: Long): String {
+    val totalSeconds = ((remainingMillis + 999L) / 1_000L).coerceAtLeast(1L)
+    val minutes = totalSeconds / 60
+    val seconds = totalSeconds % 60
+    return "$minutes:${seconds.toString().padStart(2, '0')}"
 }
 
 @Composable

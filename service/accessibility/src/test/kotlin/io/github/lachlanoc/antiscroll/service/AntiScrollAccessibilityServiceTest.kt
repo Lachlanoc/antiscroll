@@ -22,6 +22,7 @@ import io.github.lachlanoc.antiscroll.model.AccessibilityInputEvent.WindowConten
 import io.github.lachlanoc.antiscroll.model.AccessibilityInputEvent.WindowStateChanged
 import io.github.lachlanoc.antiscroll.model.AntiScrollOutcome
 import io.github.lachlanoc.antiscroll.model.NodeBounds
+import io.github.lachlanoc.antiscroll.model.PauseState
 import io.github.lachlanoc.antiscroll.model.RuleDecision
 import io.github.lachlanoc.antiscroll.model.SurfaceType
 import io.github.lachlanoc.antiscroll.model.TargetApp
@@ -638,5 +639,23 @@ class AntiScrollAccessibilityServiceTest {
         UiSnapshotCapture.request()
         idle(UiSnapshotCapture.REQUEST_EXPIRY_MILLIS + 1_000)
         assertThat(UiSnapshotCapture.state.value).isEqualTo(UiSnapshotCapture.State.Idle)
+    }
+
+    @Test
+    fun `pausing removes overlays and re-checks automatically when the pause expires`() {
+        engine.decision = cover
+        openScreen()
+        assertThat(overlays()).hasSize(1)
+
+        val nowWall = System.currentTimeMillis()
+        app.settings.settings.value = settingsWith(TargetApp.INSTAGRAM, TargetApp.YOUTUBE)
+            .copy(pauseState = PauseState(appPausedUntilMillis = mapOf(TargetApp.INSTAGRAM to nowWall + 500L)))
+        idle()
+        assertThat(overlays()).isEmpty()
+
+        val eventsBeforeExpiry = engine.events.size
+        idle(600)
+        assertThat(engine.events.size).isGreaterThan(eventsBeforeExpiry)
+        assertThat(overlays()).hasSize(1)
     }
 }

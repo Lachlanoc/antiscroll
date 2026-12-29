@@ -40,10 +40,12 @@ class DefaultRuleEngine : RuleEngine {
         settings: AntiScrollSettings,
         localDayOfWeek: Int,
         localMinuteOfDay: Int,
+        nowWallMillis: Long,
     ): RuleDecision {
         val app = TargetApp.fromPackage(event.packageName) ?: return RuleDecision.Allow
         val config = settings.appConfigs[app]
         val isActive = config != null && config.enabled && event !is AccessibilityInputEvent.AppExited &&
+            !settings.pauseState.isPaused(app, nowWallMillis) &&
             ScheduleEvaluator.isActive(settings.scheduleFor(config), localDayOfWeek, localMinuteOfDay)
         if (config == null || !isActive) {
             resetAppSession(app)
