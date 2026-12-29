@@ -6,6 +6,12 @@ Offline, open-source (GPLv3) Android app that surgically blocks short-form feeds
 - **Single scoped permission:** Android `AccessibilityService` restricted dynamically to only the apps you enable (for other apps it checks only the name of the one in front, to notice when you leave a watched app)
 - **Zero telemetry, zero UsageStats, zero Device Admin, zero text logging**
 
+## Screenshots
+
+| Home | Per-app rules | Anti-Scroll |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/home.png" alt="Home screen showing active blocking and quick pause controls" width="250" /> | <img src="docs/screenshots/app-instagram.png" alt="Instagram per-surface blocking and rules" width="250" /> | <img src="docs/screenshots/anti-scroll.png" alt="Anti-Scroll thresholds and pause card preview" width="250" /> |
+
 ## Building & Testing
 Requires JDK 21 and Android SDK 35 (`ANDROID_HOME` set).
 
