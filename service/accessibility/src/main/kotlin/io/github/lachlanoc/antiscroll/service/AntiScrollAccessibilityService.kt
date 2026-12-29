@@ -1,15 +1,401 @@
 package io.github.lachlanoc.antiscroll.service
 
 import android.accessibilityservice.AccessibilityService
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.os.Build
+import android.os.PowerManager
+import android.os.SystemClock
+import android.util.Log
 import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityWindowInfo
+import io.github.lachlanoc.antiscroll.model.AccessibilityInputEvent
+import io.github.lachlanoc.antiscroll.model.AntiScrollOutcome
+import io.github.lachlanoc.antiscroll.model.AntiScrollSettings
+import io.github.lachlanoc.antiscroll.model.RuleDecision
+import io.github.lachlanoc.antiscroll.model.StatsRepository
+import io.github.lachlanoc.antiscroll.model.SurfaceType
+import io.github.lachlanoc.antiscroll.model.TargetApp
+import java.io.IOException
+import java.time.LocalDateTime
+import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.retryWhen
+import kotlinx.coroutines.launch
+
+internal const val CONTENT_THROTTLE_MILLIS = 150L
+internal const val FOREGROUND_POLL_MILLIS = 500L
+
+/** Slightly longer than the engine's 500ms settle time, so the re-check is not ignored by it. */
+internal const val SETTLE_RECHECK_MILLIS = 550L
+
+/** Going Home takes a moment, and the engine's cooldown after escalating is 1000ms. */
+internal const val LEAVING_MILLIS = 1_050L
 
 /**
- * Stub: connects but ignores every event. It stays scoped to AntiScroll's own package by
- * `accessibility_service_config.xml`. In `feat/accessibility-service`, always set
- * `serviceInfo.packageNames` through [scopedPackageNames].
+ * Feeds events from the watched apps to the rule engine and carries out its decisions
+ * (ARCHITECTURE section 4). Everything runs on the main thread, so the engine is never re-entered.
+ *
+ * Privacy: every screen read goes through [watchedRoot], which checks the package first. The only
+ * thing read about any other app is the package name in [focusedPackage].
  */
 class AntiScrollAccessibilityService : AccessibilityService() {
-    override fun onAccessibilityEvent(event: AccessibilityEvent?) = Unit
+    /** One uninterrupted visit to a watched app. */
+    private class Session(val app: TargetApp, val packageName: String, val startedAt: Long, val pollJob: Job)
 
-    override fun onInterrupt() = Unit
+    private val errorHandler = CoroutineExceptionHandler { _, error ->
+        // Only the type: a message could contain anything.
+        Log.w(TAG, "Background work failed: ${error.javaClass.simpleName}")
+    }
+
+    /** Replaced on every connection and cancelled when it ends. */
+    private var scope = newScope()
+
+    /** Never cancelled, so the last session is still written while the service is being destroyed. */
+    private val statsScope = newScope()
+
+    private lateinit var dependencies: ServiceDependencies
+    private lateinit var overlays: OverlayController
+
+    private var isConnected = false
+    private var settings = AntiScrollSettings()
+    private var activePackages = emptySet<String>()
+
+    private var session: Session? = null
+    private val contentJobs = mutableMapOf<String, Job>()
+    private var recheckJob: Job? = null
+    private var lastTreeReadAt = 0L
+
+    /** Until then, the app is on its way out after "Leave app", so its last events are ignored. */
+    private var leavingUntil = 0L
+
+    private val screenOffReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) = endSession()
+    }
+
+    override fun onServiceConnected() {
+        disconnect()
+        dependencies = (application as ServiceDependenciesProvider).serviceDependencies
+        overlays = OverlayController(this)
+        scope = newScope()
+        isConnected = true
+        registerReceiver(screenOffReceiver, IntentFilter(Intent.ACTION_SCREEN_OFF))
+
+        applySettings(AntiScrollSettings()) // Watches nothing until the real settings are loaded.
+        scope.launch {
+            dependencies.settingsRepository.settings
+                .retryWhen { cause, _ -> (cause is IOException).also { if (it) delay(1_000) } }
+                .collect(::applySettings)
+        }
+        scope.launch {
+            UiSnapshotCapture.state.collectLatest { if (it == UiSnapshotCapture.State.Requested) runCapture() }
+        }
+    }
+
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        val packageName = event?.packageName?.toString() ?: return
+        if (!isConnected || packageName !in activePackages || !isScreenOn()) return
+        when (event.eventType) {
+            AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED -> onWindowStateChanged(packageName, event.className?.toString())
+            AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED -> scheduleContentCheck(packageName)
+            AccessibilityEvent.TYPE_VIEW_SCROLLED -> onScrolled(packageName, event)
+            else -> Unit
+        }
+    }
+
+    override fun onInterrupt() {
+        if (isConnected) overlays.removeAll()
+    }
+
+    override fun onUnbind(intent: Intent?): Boolean {
+        disconnect()
+        return super.onUnbind(intent)
+    }
+
+    override fun onDestroy() {
+        disconnect()
+        super.onDestroy()
+    }
+
+    private fun disconnect() {
+        if (!isConnected) return
+        isConnected = false
+        // Before ending the session, so an open pause card is not recorded as the user leaving.
+        overlays.removeAll()
+        endSession()
+        scope.cancel()
+        contentJobs.clear()
+        activePackages = emptySet()
+        unregisterReceiver(screenOffReceiver)
+    }
+
+    private fun applySettings(newSettings: AntiScrollSettings) {
+        settings = newSettings
+        activePackages = newSettings.activePackageNames()
+        // Null if the system has just dropped the connection.
+        serviceInfo?.let { info ->
+            info.packageNames = scopedPackageNames(newSettings, packageName)
+            serviceInfo = info
+        }
+        if (!newSettings.debugDumpEnabled) UiSnapshotCapture.clear()
+        session?.let { if (it.packageName !in activePackages) endSession() }
+    }
+
+    // region Events
+
+    private fun onWindowStateChanged(packageName: String, className: String?) {
+        if (isPaused(packageName)) return
+        val root = watchedRoot(packageName)
+        if (root == null) {
+            // Often sent just before the new window becomes the active one.
+            scheduleContentCheck(packageName)
+            return
+        }
+        startSession(packageName)
+        val snapshot = readTree(root)
+        evaluate(AccessibilityInputEvent.WindowStateChanged(packageName, className, now(), snapshot), isInFront = true)
+    }
+
+    /**
+     * Merges a burst of content changes into one check at its end. The delay does not restart with
+     * each change: a playing video changes constantly, and would postpone the check forever.
+     */
+    private fun scheduleContentCheck(packageName: String) {
+        if (packageName in contentJobs) return
+        contentJobs[packageName] = scope.launch {
+            delay(CONTENT_THROTTLE_MILLIS)
+            contentJobs.remove(packageName)
+            checkContent(packageName)
+        }
+    }
+
+    private fun checkContent(packageName: String) {
+        if (isPaused(packageName)) return
+        val root = watchedRoot(packageName) ?: return
+        startSession(packageName)
+        val snapshot = readTree(root)
+        evaluate(AccessibilityInputEvent.WindowContentChanged(packageName, now(), snapshot), isInFront = true)
+    }
+
+    private fun onScrolled(packageName: String, event: AccessibilityEvent) {
+        if (isPaused(packageName)) return
+        val isNewSession = session?.packageName != packageName
+        val needsTree = mayBeShortFormSwipe(packageName, event) && now() - lastTreeReadAt >= CONTENT_THROTTLE_MILLIS
+        val root = if (isNewSession || needsTree) watchedRoot(packageName) ?: return else null
+        startSession(packageName)
+        evaluate(
+            AccessibilityInputEvent.ViewScrolled(
+                packageName = packageName,
+                scrollDeltaY = event.scrollDeltaY.takeIf { it != UNDEFINED },
+                itemIndex = event.fromIndex.takeIf { it >= 0 },
+                timestampMillis = now(),
+                rootNode = if (needsTree) root?.let(::readTree) else null,
+            ),
+            isInFront = root != null,
+        )
+    }
+
+    /**
+     * Whether a scroll could be a swipe to a second Reel or Short, so the engine needs the tree now.
+     * A short-form pager shows one item, or two during the swipe. Ordinary lists show more.
+     */
+    private fun mayBeShortFormSwipe(packageName: String, event: AccessibilityEvent): Boolean {
+        val config = TargetApp.fromPackage(packageName)?.let(settings.appConfigs::get) ?: return false
+        return config.allowSingleItemFromDmOrLink && (event.fromIndex < 0 || event.toIndex - event.fromIndex <= 1)
+    }
+
+    /** Nothing to decide while a card covers the app, or while the user is on the way out. */
+    private fun isPaused(packageName: String): Boolean =
+        session?.packageName == packageName && (overlays.isCardShowing || now() < leavingUntil)
+
+    // endregion
+
+    // region Reading the screen
+
+    /** The active window's root, but only if it belongs to [packageName] and that app is watched. */
+    private fun watchedRoot(packageName: String): AccessibilityNodeInfo? {
+        val root = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            getRootInActiveWindow(0) // No prefetching: this may be an app we must not read.
+        } else {
+            rootInActiveWindow
+        }
+        return root?.takeIf { packageName in activePackages && it.packageName?.toString() == packageName }
+    }
+
+    private fun readTree(root: AccessibilityNodeInfo) = root.toSnapshot().also { lastTreeReadAt = now() }
+
+    /** The focused app's package, or null if there is none (notification shade, mid-transition). Never store or log it. */
+    private fun focusedPackage(): String? {
+        val window = windows.firstOrNull { it.type == AccessibilityWindowInfo.TYPE_APPLICATION && it.isFocused }
+        val root = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) window?.getRoot(0) else window?.root
+        return root?.packageName?.toString()
+    }
+
+    // endregion
+
+    // region Session
+
+    private fun startSession(packageName: String) {
+        if (session?.packageName == packageName) return
+        endSession()
+        val app = TargetApp.fromPackage(packageName) ?: return
+        // No event arrives from unwatched apps, so leaving can only be noticed by looking.
+        val pollJob = scope.launch {
+            while (true) {
+                delay(FOREGROUND_POLL_MILLIS)
+                val focused = focusedPackage()
+                if (focused != null && focused != packageName) endSession()
+            }
+        }
+        session = Session(app, packageName, now(), pollJob)
+    }
+
+    private fun endSession() {
+        val ended = session ?: return
+        session = null
+        ended.pollJob.cancel()
+        recheckJob?.cancel()
+        contentJobs.remove(ended.packageName)?.cancel()
+        leavingUntil = 0L
+
+        val leftDuringPause = overlays.isPauseCardShowing
+        overlays.removeAll()
+        val endedAt = now()
+        evaluateWithLocalTime(AccessibilityInputEvent.AppExited(ended.packageName, endedAt))
+        if (leftDuringPause) recordAntiScroll(ended.app, AntiScrollOutcome.LEFT_APP)
+        recordStats { recordSessionDuration(ended.app, endedAt - ended.startedAt, System.currentTimeMillis()) }
+    }
+
+    // endregion
+
+    // region Decisions
+
+    /** [isInFront] is whether the app was just seen in the active window. */
+    private fun evaluate(event: AccessibilityInputEvent, isInFront: Boolean) {
+        val decision = evaluateWithLocalTime(event)
+        // Never press Back on, or draw over, an app the user has switched to since the last poll.
+        if (decision != RuleDecision.Allow && !isInFront && focusedPackage() != event.packageName) return
+
+        if (decision !is RuleDecision.CoverRegion) overlays.hideCover()
+        when (decision) {
+            RuleDecision.Allow -> Unit
+            is RuleDecision.BlockAndGoBack -> goBack(decision)
+            is RuleDecision.SwitchTab -> switchTab(decision, event.packageName)
+            is RuleDecision.CoverRegion ->
+                if (overlays.showCover(decision)) recordBlock(decision.app, decision.surface)
+            is RuleDecision.ShowFullBlockOverlay ->
+                if (overlays.showBlockCard(decision.message, onLeave = ::leaveApp)) {
+                    recordBlock(decision.app, decision.surface)
+                }
+            is RuleDecision.ShowAntiScrollOverlay -> showPauseCard(decision, event.packageName)
+        }
+    }
+
+    private fun evaluateWithLocalTime(event: AccessibilityInputEvent): RuleDecision {
+        val local = LocalDateTime.now()
+        return dependencies.ruleEngine.evaluate(event, settings, local.dayOfWeek.value, local.hour * 60 + local.minute)
+    }
+
+    private fun goBack(decision: RuleDecision.BlockAndGoBack) {
+        performGlobalAction(if (decision.escalateToHome) GLOBAL_ACTION_HOME else GLOBAL_ACTION_BACK)
+        overlays.showBanner(decision.bannerMessage)
+        recordBlock(decision.app, decision.surface)
+        recheckAfter(if (decision.escalateToHome) LEAVING_MILLIS else SETTLE_RECHECK_MILLIS)
+    }
+
+    private fun switchTab(decision: RuleDecision.SwitchTab, packageName: String) {
+        val tab = watchedRoot(packageName)?.findClickable(decision.targetBounds)
+        if (tab?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true) {
+            overlays.showBanner(decision.bannerMessage)
+            recordBlock(decision.app, decision.surface)
+        }
+        // Even if the tab is gone: the engine has counted an attempt and is ignoring the surface.
+        recheckAfter(SETTLE_RECHECK_MILLIS)
+    }
+
+    private fun showPauseCard(decision: RuleDecision.ShowAntiScrollOverlay, packageName: String) {
+        val snoozeSeconds = settings.antiScroll.snoozeDurationSeconds
+        overlays.showPauseCard(
+            decision = decision,
+            snoozeSeconds = snoozeSeconds,
+            onLeave = {
+                recordAntiScroll(decision.app, AntiScrollOutcome.LEFT_APP)
+                leaveApp()
+            },
+            onContinue = {
+                overlays.hideCard()
+                dependencies.ruleEngine.recordAntiScrollSnooze(decision.app, now(), snoozeSeconds)
+                recordAntiScroll(decision.app, AntiScrollOutcome.CONTINUED)
+                scheduleContentCheck(packageName) // Events were ignored while the card was showing.
+            },
+        )
+    }
+
+    private fun leaveApp() {
+        overlays.hideCard()
+        leavingUntil = now() + LEAVING_MILLIS
+        performGlobalAction(GLOBAL_ACTION_HOME)
+        recheckAfter(LEAVING_MILLIS)
+    }
+
+    /** Looks again after an action, in case it did not work and no further event arrives. */
+    private fun recheckAfter(delayMillis: Long) {
+        recheckJob?.cancel()
+        recheckJob = scope.launch {
+            delay(delayMillis)
+            session?.let { checkContent(it.packageName) }
+        }
+    }
+
+    // endregion
+
+    /** Waits for the user to reach a screen in a watched app. Cancelled when the request is. */
+    private suspend fun runCapture() {
+        val requestedAt = now()
+        while (now() - requestedAt < UiSnapshotCapture.REQUEST_EXPIRY_MILLIS) {
+            delay(1_000)
+            if (!settings.debugDumpEnabled) break
+            val current = session ?: continue
+            if (now() - maxOf(requestedAt, current.startedAt) < UiSnapshotCapture.CAPTURE_DELAY_MILLIS) continue
+            val root = watchedRoot(current.packageName) ?: continue
+            overlays.showBanner(getString(R.string.overlay_snapshot_captured))
+            UiSnapshotCapture.deliver(readTree(root))
+            return
+        }
+        UiSnapshotCapture.clear()
+    }
+
+    private fun recordBlock(app: TargetApp, surface: SurfaceType) =
+        recordStats { recordBlock(app, surface, System.currentTimeMillis()) }
+
+    private fun recordAntiScroll(app: TargetApp, outcome: AntiScrollOutcome) =
+        recordStats { recordAntiScroll(app, outcome, System.currentTimeMillis()) }
+
+    private fun recordStats(write: suspend StatsRepository.() -> Unit) {
+        val stats = dependencies.statsRepository
+        statsScope.launch { stats.write() }
+    }
+
+    private fun isScreenOn() = getSystemService(PowerManager::class.java).isInteractive
+
+    /** For the engine and durations. Unlike the wall clock, it never jumps. */
+    private fun now(): Long = SystemClock.elapsedRealtime()
+
+    private fun newScope() = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + errorHandler)
+
+    private companion object {
+        const val TAG = "AntiScroll"
+
+        /** `AccessibilityRecord`'s value for a scroll delta the app did not report. */
+        const val UNDEFINED = -1
+    }
 }
