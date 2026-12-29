@@ -187,14 +187,38 @@
     <string name="gate_cancel">Keep my protection</string>
 
     <!-- Stats -->
-    <string name="stats_today">Today</string>
-    <string name="stats_week">Last 7 days</string>
-    <string name="stats_blocks">Feeds blocked</string>
-    <string name="stats_pauses">Anti-Scroll pauses</string>
-    <string name="stats_pauses_split">Left the app: %1$d · Continued: %2$d</string>
-    <string name="stats_time">Estimated time in watched apps</string>
+    <plurals name="stats_blocked_today">
+        <item quantity="one">%1$d feed blocked today</item>
+        <item quantity="other">%1$d feeds blocked today</item>
+    </plurals>
+    <plurals name="stats_blocked_day">
+        <item quantity="one">%1$d feed blocked on %2$s</item>
+        <item quantity="other">%1$d feeds blocked on %2$s</item>
+    </plurals>
+    <plurals name="stats_blocked_week">
+        <item quantity="one">%1$d feed blocked in 7 days</item>
+        <item quantity="other">%1$d feeds blocked in 7 days</item>
+    </plurals>
+    <string name="stats_none_today">No feeds blocked today</string>
+    <string name="stats_none_day">No feeds blocked on %1$s</string>
+    <string name="stats_none_week">No feeds blocked in 7 days</string>
+    <plurals name="stats_week_total">
+        <item quantity="one">%1$d in the last 7 days</item>
+        <item quantity="other">%1$d in the last 7 days</item>
+    </plurals>
+    <plurals name="stats_bar_description">
+        <item quantity="one">%1$s, %2$d blocked</item>
+        <item quantity="other">%1$s, %2$d blocked</item>
+    </plurals>
+    <string name="stats_whole_week">All 7 days</string>
+    <string name="stats_no_pauses">No Anti-Scroll pauses</string>
+    <plurals name="stats_left_of">
+        <item quantity="one">You left %1$d of %2$d time</item>
+        <item quantity="other">You left %1$d of %2$d times</item>
+    </plurals>
+    <string name="stats_left_of_body">when an Anti-Scroll pause came up</string>
+    <string name="stats_time">About %1$s in watched apps</string>
     <string name="stats_time_note">A rough estimate, counted only while AntiScroll is running and only in apps you turned on.</string>
-    <string name="stats_by_app">By app</string>
     <string name="stats_app_line">Blocked: %1$d · Pauses: %2$d</string>
     <string name="stats_empty">Nothing recorded yet for this period.</string>
     <string name="stats_local">Stats stay on this phone.</string>
