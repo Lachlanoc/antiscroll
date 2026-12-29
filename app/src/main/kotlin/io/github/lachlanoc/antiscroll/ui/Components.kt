@@ -6,6 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,6 +18,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
@@ -51,8 +54,8 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.text.KeyboardOptions
 import io.github.lachlanoc.antiscroll.R
+import io.github.lachlanoc.antiscroll.model.TargetApp
 import kotlin.math.roundToInt
 
 /** A scrolling page whose content stays readable on tablets. */
@@ -109,6 +112,26 @@ fun LimitedFontScale(max: Float, content: @Composable () -> Unit) {
         LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(max)),
         content = content,
     )
+}
+
+/** Names the group of rows or tiles below it. */
+@Composable
+fun GroupHeading(text: String) = Text(
+    text,
+    Modifier.padding(top = 8.dp).semantics { heading() },
+    style = MaterialTheme.typography.titleSmall,
+    color = MaterialTheme.colorScheme.onSurfaceVariant,
+)
+
+/** The icons of [apps], and a sentence that names them for everyone who does not know the icons. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun AppList(apps: List<TargetApp>, sentence: String) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) { apps.forEach { AppIcon(it, size = 28.dp) } }
+    SupportingText(sentence)
 }
 
 /** Rows that belong together, drawn as one block with thin gaps. */
@@ -221,6 +244,7 @@ fun Headline(text: String, modifier: Modifier = Modifier) = LimitedFontScale(1.4
  * Saves when the user lets go. A change of [resetKey] returns the slider to [value], for when the
  * new value was not saved.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SettingSlider(
     title: String,
@@ -234,8 +258,10 @@ fun SettingSlider(
     var draft by remember(value, resetKey) { mutableIntStateOf(value) }
     val label = valueLabel(draft)
     Column {
-        Text(title, style = MaterialTheme.typography.bodyLarge)
-        SupportingText(label)
+        FlowRow(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
+            Text(title, Modifier.padding(end = 12.dp), style = MaterialTheme.typography.bodyLarge)
+            Text(label, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleSmall)
+        }
         Slider(
             value = draft.toFloat(),
             onValueChange = { draft = ((it / step).roundToInt() * step).coerceIn(range) },

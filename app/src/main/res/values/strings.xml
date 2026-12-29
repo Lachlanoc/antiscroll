@@ -104,7 +104,7 @@
     <string name="app_manage_schedules">Manage schedules…</string>
 
     <!-- Schedules -->
-    <string name="schedules_intro">Choose when blocking and Anti-Scroll apply, then pick a schedule for each app on Home.</string>
+    <string name="schedules_intro">Blocking and Anti-Scroll only apply during an app\'s schedule. Pick it on the app\'s page.</string>
     <string name="always_on_body">Every day, all day. Built in.</string>
     <string name="schedule_used_by">Used by %1$s</string>
     <string name="schedule_new">New schedule</string>
@@ -114,14 +114,15 @@
     <string name="schedule_every_day">Every day</string>
     <string name="schedule_window_summary">%1$s, %2$s</string>
     <string name="schedule_window_heading">Time %1$d</string>
-    <string name="schedule_start">Starts %1$s</string>
-    <string name="schedule_end">Ends %1$s</string>
     <string name="schedule_start_title">Start time</string>
     <string name="schedule_end_title">End time</string>
     <string name="schedule_overnight_hint">Runs overnight. The days are the ones it starts on.</string>
     <string name="schedule_24_hours_hint">All day (24 hours), counted from the start time on each chosen day.</string>
-    <string name="schedule_all_day_tip">For all day, set the same start and end time.</string>
     <string name="schedule_all_day">all day</string>
+    <string name="schedule_all_day_switch">All day</string>
+    <string name="schedule_starts">Starts</string>
+    <string name="schedule_ends">Ends</string>
+    <string name="schedule_active_now">Active now</string>
     <string name="schedule_add_window">Add another time</string>
     <string name="schedule_remove_window">Remove</string>
     <string name="schedule_delete">Delete schedule</string>
@@ -132,7 +133,11 @@
     <string name="schedule_error_no_days">Pick at least one day.</string>
 
     <!-- Anti-Scroll -->
-    <string name="anti_scroll_intro">When you scroll on autopilot, AntiScroll shows a pause card. Turn it on for each app on Home. Watching a video without scrolling never triggers it.</string>
+    <string name="anti_scroll_intro">When you scroll on autopilot, a pause card steps in. Watching a video without scrolling never triggers it.</string>
+    <string name="anti_scroll_apps">On for %1$s. Change this on each app\'s page.</string>
+    <string name="anti_scroll_no_apps">Not on for any app yet. Turn it on from an app\'s page.</string>
+    <string name="anti_scroll_preview">Preview of the pause card: %1$s</string>
+    <string name="anti_scroll_recall_example">What was the last post even about?</string>
     <string name="anti_scroll_trigger_heading">When to pause</string>
     <string name="anti_scroll_bursts">Fast scrolling</string>
     <string name="anti_scroll_bursts_value">%1$d swipes in %2$d seconds</string>
@@ -150,7 +155,8 @@
     <string name="block_card_message_support">Used for TikTok. Leave empty for \"TikTok is blocked\".</string>
 
     <!-- Strict Mode -->
-    <string name="strict_toggle">Strict Mode</string>
+    <string name="strict_is_on">Strict Mode is on</string>
+    <string name="strict_is_off">Strict Mode is off</string>
     <string name="strict_toggle_body">Makes you wait or type a phrase before you can weaken your protection. Making it stronger is always instant.</string>
     <string name="strict_method_heading">Before weakening protection</string>
     <string name="strict_countdown">Countdown</string>
