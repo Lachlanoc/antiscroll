@@ -2,6 +2,9 @@
 <!--
     packageNames must never be missing or empty: Android treats both as "every app".
     Until settings are loaded the service is scoped to AntiScroll itself.
+
+    notificationTimeout stays 0: a delay restarts on every scroll event, so none would arrive
+    until scrolling stops. Throttle inside the service instead.
 -->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
     android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged|typeViewScrolled"
@@ -9,5 +12,5 @@
     android:accessibilityFlags="flagReportViewIds|flagRetrieveInteractiveWindows"
     android:canRetrieveWindowContent="true"
     android:description="@string/accessibility_service_description"
-    android:notificationTimeout="150"
+    android:notificationTimeout="0"
     android:packageNames="io.github.lachlanoc.antiscroll" />

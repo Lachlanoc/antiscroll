@@ -12,8 +12,8 @@ class MergedManifestPrivacyGuardTest {
     )
 
     @Test
-    fun `merged manifest has no forbidden permissions`() {
-        assertThat(mergedManifest.inputStream().use(ManifestPrivacyGuard::findForbidden)).isEmpty()
+    fun `merged manifest has no unexpected permissions`() {
+        assertThat(mergedManifest.inputStream().use(ManifestPrivacyGuard::findViolations)).isEmpty()
     }
 
     @Test
@@ -41,13 +41,22 @@ class MergedManifestPrivacyGuardTest {
     }
 
     @Test
-    fun `guard ignores harmless permissions and comments`() {
-        assertThat(findIn(manifestWith("<uses-permission android:name=\"android.permission.VIBRATE\" />"))).isEmpty()
+    fun `guard catches any request that is not allowlisted`() {
+        for (name in listOf("READ_SMS", "QUERY_ALL_PACKAGES", "ACCESS_COARSE_LOCATION", "VIBRATE")) {
+            val permission = "android.permission.$name"
+            assertThat(findIn(manifestWith("<uses-permission android:name=\"$permission\" />"))).containsExactly(permission)
+        }
+    }
+
+    @Test
+    fun `guard ignores component protection and comments`() {
+        val service = "<service android:name=\".S\" android:permission=\"android.permission.BIND_ACCESSIBILITY_SERVICE\" />"
+        assertThat(findIn(manifestWith("<application>$service</application>"))).isEmpty()
         assertThat(findIn(manifestWith("<!-- android.permission.INTERNET -->"))).isEmpty()
     }
 
     private fun manifestWith(body: String) =
         "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\">$body</manifest>"
 
-    private fun findIn(manifest: String) = ManifestPrivacyGuard.findForbidden(manifest.byteInputStream())
+    private fun findIn(manifest: String) = ManifestPrivacyGuard.findViolations(manifest.byteInputStream())
 }

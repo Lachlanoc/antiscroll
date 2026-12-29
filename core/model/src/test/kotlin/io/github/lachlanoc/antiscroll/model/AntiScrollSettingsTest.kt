@@ -28,6 +28,23 @@ class AntiScrollSettingsTest {
     }
 
     @Test
+    fun `one-video exception defaults to on only for Instagram and YouTube`() {
+        val allowed = AntiScrollSettings().appConfigs.values.filter { it.allowSingleItemFromDmOrLink }.map { it.app }
+
+        assertThat(allowed).containsExactly(TargetApp.INSTAGRAM, TargetApp.YOUTUBE)
+    }
+
+    @Test
+    fun `a missing schedule falls back to always on`() {
+        val work = ScheduleProfile("work", "Work Hours", windows = listOf(TimeWindow(setOf(1), 540, 1020)))
+        val config = AppRuleConfig(TargetApp.YOUTUBE, scheduleId = "work")
+
+        assertThat(AntiScrollSettings(schedules = listOf(work)).scheduleFor(config)).isEqualTo(work)
+        assertThat(AntiScrollSettings().scheduleFor(config)).isEqualTo(ScheduleProfile.ALWAYS_ON)
+        assertThat(AntiScrollSettings(schedules = emptyList()).scheduleFor(config).isBuiltInAlwaysOn).isTrue()
+    }
+
+    @Test
     fun `settings survive a JSON round trip`() {
         val settings = AntiScrollSettings(strictMode = StrictModeConfig(enabled = true, customPhrase = "breathe"))
 

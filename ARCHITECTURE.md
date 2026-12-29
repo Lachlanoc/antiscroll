@@ -115,14 +115,14 @@ data class AppRuleConfig(
     val app: TargetApp,
     val enabled: Boolean = false,
     val blockedSurfaces: Set<SurfaceType> = emptySet(),
-    val allowSingleItemFromDmOrLink: Boolean = true,
+    val allowSingleItemFromDmOrLink: Boolean = false, // only supported by Instagram, YouTube and TikTok
     val scheduleId: String = ScheduleProfile.ALWAYS_ON_ID,
     val antiScrollEnabled: Boolean = false,
 )
 
 @Serializable
 data class TimeWindow(
-    val daysOfWeek: Set<Int>, // ISO-8601: 1 = Monday .. 7 = Sunday
+    val daysOfWeek: Set<Int>,  // ISO-8601: 1 = Monday .. 7 = Sunday; the day the window STARTS
     val startMinuteOfDay: Int, // 0..1439
     val endMinuteOfDay: Int,   // 0..1439; if < startMinuteOfDay, wraps past midnight
 )
@@ -136,12 +136,13 @@ data class ScheduleProfile(
 ) {
     companion object {
         const val ALWAYS_ON_ID = "always_on"
+        val ALWAYS_ON = ScheduleProfile(ALWAYS_ON_ID, "Always On", isBuiltInAlwaysOn = true)
     }
 }
 
 @Serializable
 data class AntiScrollConfig(
-    val scrollBurstThreshold: Int = 20,          // scroll events in rolling window
+    val scrollBurstThreshold: Int = 20,          // scroll bursts (not raw events) in rolling window
     val rollingWindowSeconds: Int = 90,
     val continuousScrollSeconds: Int = 180,      // active scrolling streak
     val inactivityResetSeconds: Int = 15,        // pause gap that resets active streak
@@ -169,11 +170,17 @@ data class StrictModeConfig(
 @Serializable
 data class AntiScrollSettings(
     val appConfigs: Map<TargetApp, AppRuleConfig> = defaultAppConfigs(),
-    val schedules: List<ScheduleProfile> = listOf(ScheduleProfile(ScheduleProfile.ALWAYS_ON_ID, "Always On", true)),
+    val schedules: List<ScheduleProfile> = listOf(ScheduleProfile.ALWAYS_ON),
     val antiScroll: AntiScrollConfig = AntiScrollConfig(),
     val strictMode: StrictModeConfig = StrictModeConfig(),
+    val fullAppBlockMessage: String? = null, // null = "<app name> is blocked"
     val debugDumpEnabled: Boolean = false,
 ) {
+    /** The schedule assigned to [config], or Always On if that schedule no longer exists. */
+    fun scheduleFor(config: AppRuleConfig): ScheduleProfile =
+        schedules.firstOrNull { it.id == config.scheduleId } ?: ScheduleProfile.ALWAYS_ON
+
+    /** May be empty, which Android treats as "every app": the service must use `scopedPackageNames()`. */
     fun activePackageNames(): Set<String> =
         appConfigs.values
             .filter { it.enabled && (it.blockedSurfaces.isNotEmpty() || it.antiScrollEnabled) }
@@ -217,6 +224,7 @@ sealed interface AccessibilityInputEvent {
 }
 
 sealed interface RuleDecision {
+    /** Nothing to do. Removes any region cover that is showing. */
     data object Allow : RuleDecision
 
     data class BlockAndGoBack(
@@ -224,6 +232,26 @@ sealed interface RuleDecision {
         val surface: SurfaceType,
         val bannerMessage: String,
         val escalateToHome: Boolean = false,
+    ) : RuleDecision
+
+    /** Click the tab at [targetBounds] (screen coordinates) to leave the blocked one, e.g. X's Following tab. */
+    data class SwitchTab(
+        val app: TargetApp,
+        val surface: SurfaceType,
+        val targetBounds: NodeBounds,
+        val bannerMessage: String,
+    ) : RuleDecision
+
+    /**
+     * Cover only [bounds] (screen coordinates), leaving the rest of the app usable. The cover stays
+     * until a different decision, so the engine repeats this one for as long as the surface is
+     * showing, including for events that have no `rootNode`.
+     */
+    data class CoverRegion(
+        val app: TargetApp,
+        val surface: SurfaceType,
+        val bounds: NodeBounds,
+        val message: String,
     ) : RuleDecision
 
     data class ShowFullBlockOverlay(
@@ -252,6 +280,8 @@ interface RuleEngine {
     fun resetAppSession(app: TargetApp)
 }
 ```
+
+`:core:rules` also exposes `StrictModeEvaluator.requiresFriction(oldSettings, newSettings): Boolean`, called directly by `:app`.
 
 ### 3.5 Storage Contracts (`:core:storage`)
 
@@ -290,27 +320,35 @@ interface StatsRepository {
    - `android:accessibilityFlags="flagReportViewIds|flagRetrieveInteractiveWindows"`
    - `android:canRetrieveWindowContent="true"`
    - `android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged|typeViewScrolled"`
-   - `android:notificationTimeout="150"`
-   - Initial `android:packageNames` left empty / immediately overwritten in `onServiceConnected()` using `settings.activePackageNames().toTypedArray()` so Android filters events in the OS before they ever wake our process.
+   - `android:notificationTimeout="0"`. A non-zero timeout restarts on every scroll event, which can hold them all back until scrolling stops, and it only delays content changes without merging them. Throttle inside the service instead.
+   - Initial `android:packageNames` is AntiScroll's own package. `onServiceConnected()` and every settings change replace it with `scopedPackageNames(settings, packageName)`, so Android filters events in the OS before they ever wake our process. Never leave it `null` or empty: Android treats both as "every app".
 2. **Throttling & Performance:**
    - `TYPE_WINDOW_STATE_CHANGED`: process immediately (screen transition).
    - `TYPE_WINDOW_CONTENT_CHANGED`: coalesce/debounce per package (~150ms) and only snapshot the root node when needed.
    - `TYPE_VIEW_SCROLLED`: lightweight fast path for Anti-Scroll cadence + 1-item swipe detection; only snapshot tree if inside a short-form candidate session.
+   - **Check the package before reading a screen.** `packageNames` filters events, not reads: after a debounce, the active window may already be another app. Get the root (on API 33+ with `getRootInActiveWindow(0)`, which disables prefetching), compare its `packageName` with the event's and with the active packages, and drop it on any mismatch. Then walk that same node; do not fetch the root again.
    - Guard all node traversal with max depth (`<= 30`) and max node count (`<= 400`) to prevent ANRs on deeply nested feeds.
 3. **Overlays (`TYPE_ACCESSIBILITY_OVERLAY`):**
    - Attach via `WindowManager` from the `AccessibilityService` context.
    - **Feed block banner:** `FLAG_NOT_FOCUSABLE | FLAG_NOT_TOUCHABLE | FLAG_LAYOUT_IN_SCREEN`, positioned top/bottom, auto-dismissed after 1.8s.
-   - **Full-screen pause / TikTok block card:** `FLAG_LAYOUT_IN_SCREEN`, captures touch so user cannot tap behind it; countdown timer runs on main looper; "Leave app" calls `performGlobalAction(GLOBAL_ACTION_HOME)` and dismisses overlay; "Continue 2 min" calls `ruleEngine.recordAntiScrollSnooze(...)`, logs stats, and dismisses overlay.
+   - **Region cover (`CoverRegion`):** `FLAG_NOT_FOCUSABLE | FLAG_LAYOUT_IN_SCREEN`, sized to `bounds`, touchable so the covered feed cannot be used. Reuse the same view when the bounds change; record one block when it first appears.
+   - **Full-screen pause / TikTok block card:** `FLAG_NOT_FOCUSABLE | FLAG_LAYOUT_IN_SCREEN`, captures touch so user cannot tap behind it. It must not take focus: Android omits fully covered, unfocused windows from `getWindows()`, which would hide the app behind the card from the foreground check below; countdown timer runs on main looper; "Leave app" calls `performGlobalAction(GLOBAL_ACTION_HOME)` and dismisses overlay; "Continue 2 min" calls `ruleEngine.recordAntiScrollSnooze(...)`, logs stats, and dismisses overlay.
 4. **Loop Protection (in `:core:rules` + enforced in `:service:accessibility`):**
-   - Track consecutive `BlockAndGoBack` emissions for the same `(app, surface)` within `1500ms`.
-   - Attempt 1 & 2: `performGlobalAction(GLOBAL_ACTION_BACK)`.
-   - Attempt 3+: set `escalateToHome = true` → `performGlobalAction(GLOBAL_ACTION_HOME)` + 1000ms cooldown.
+   - Count attempts (`BlockAndGoBack` or `SwitchTab`) for the same `(app, surface)` within `1500ms`.
+   - After each attempt, the engine returns `Allow` for that surface for `500ms`, so events from the transition animation are not counted. The service re-evaluates a fresh snapshot once that time is up, in case no further event arrives.
+   - Attempt 1 & 2: Back or tab switch.
+   - Attempt 3+: emit `BlockAndGoBack` with `escalateToHome = true` → `performGlobalAction(GLOBAL_ACTION_HOME)` + 1000ms cooldown.
+5. **Tab switching (`SwitchTab`):** find the clickable node whose bounds equal `targetBounds` in the live tree (same package check) and perform `ACTION_CLICK`. If it is gone, do nothing and let the next evaluation decide.
+6. **Detecting that the user left a watched app:**
+   - No event arrives from unwatched apps, so while a watched app is active, check the foreground app every ~500ms. Stop when it is left or the screen turns off.
+   - Use the window from `getWindows()` with `type == TYPE_APPLICATION && isFocused`, and read only its root's `packageName` (API 33+: `getRoot(0)`). If there is no such window (notification shade, mid-transition), change nothing.
+   - When the package changes: remove all overlays, send `AppExited`, and record the session duration.
 
 ---
 
 ## 5. Merged Manifest Privacy Guard Test (`:app`)
 
-`:app` includes an automated test (run as part of `./gradlew check`) that reads the merged manifest generated by AGP (`build/intermediates/merged_manifests/debug/processDebugManifest/AndroidManifest.xml` or via Robolectric `PackageManager`) and **fails the build** if any of these permissions appear:
+`:app` includes an automated test (run as part of `./gradlew check`) that reads the merged manifest generated by AGP (`build/intermediates/merged_manifests/debug/processDebugManifest/AndroidManifest.xml` or via Robolectric `PackageManager`) and **fails the build** if the app requests any permission outside a short allowlist (currently only the app-private `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` that AndroidX adds), or if any of these appear anywhere in the manifest, including on components:
 - `android.permission.INTERNET`
 - `android.permission.ACCESS_NETWORK_STATE`
 - `android.permission.SYSTEM_ALERT_WINDOW`
