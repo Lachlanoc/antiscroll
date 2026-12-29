@@ -33,11 +33,40 @@ internal fun AccessibilityNodeInfo.toSnapshot(
     error("walk() always returns the root")
 }
 
-/** The live node to click for a `SwitchTab` decision, or null if it is gone. */
-internal fun AccessibilityNodeInfo.findClickable(bounds: NodeBounds): AccessibilityNodeInfo? =
-    walk(MAX_TREE_DEPTH, MAX_TREE_NODES)
-        .map { it.node }
-        .firstOrNull { it.isClickable && it.isVisibleToUser && it.screenBounds() == bounds }
+/**
+ * The live node to click for a `SwitchTab` decision, or null if it is gone or no longer carries
+ * [expectedLabel]. Re-checking the label guards against clicking a different control if the screen
+ * shifted between detection and action.
+ */
+internal fun AccessibilityNodeInfo.findClickable(bounds: NodeBounds, expectedLabel: String): AccessibilityNodeInfo? {
+    val walked = walk(MAX_TREE_DEPTH, MAX_TREE_NODES)
+    for (index in walked.indices) {
+        val candidate = walked[index].node
+        if (candidate.isClickable && candidate.isVisibleToUser && candidate.screenBounds() == bounds &&
+            walked.isLabelled(index, expectedLabel)
+        ) {
+            return candidate
+        }
+    }
+    return null
+}
+
+/** Matches `UiNode.isLabelled`: self or visible walked descendants up to [levels] below. */
+private fun List<WalkedNode>.isLabelled(nodeIndex: Int, label: String, levels: Int = 2): Boolean {
+    val node = this[nodeIndex].node
+    if (matchesLabel(node.text, label) || matchesLabel(node.contentDescription, label)) return true
+    if (levels <= 0) return false
+    for (childIndex in (nodeIndex + 1) until size) {
+        val entry = this[childIndex]
+        if (entry.parentIndex == nodeIndex && entry.node.isVisibleToUser && isLabelled(childIndex, label, levels - 1)) {
+            return true
+        }
+    }
+    return false
+}
+
+private fun matchesLabel(value: CharSequence?, label: String): Boolean =
+    value != null && value.toString().substringBefore(',').trim().equals(label, ignoreCase = true)
 
 /**
  * Breadth-first, so a long feed cannot use up the node limit before the tab bars are reached.

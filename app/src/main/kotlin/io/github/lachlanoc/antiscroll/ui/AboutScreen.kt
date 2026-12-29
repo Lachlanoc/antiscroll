@@ -74,21 +74,25 @@ fun AboutScreen(
             CardTitle(stringResource(R.string.license_title))
             SupportingText(stringResource(R.string.license_body))
             SupportingText(stringResource(R.string.license_font))
-            // Tapping the version repeatedly shows the debug tools, like Android's Build number.
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
-                        versionTaps++
-                    },
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+            // Tapping the version repeatedly shows the debug tools in debug builds, like Android's Build number.
+            val versionRowModifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .let { base ->
+                    if (debugSnapshots.isAvailable) {
+                        base.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
+                            versionTaps++
+                        }
+                    } else {
+                        base
+                    }
+                }
+            Row(versionRowModifier, verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.version_label), Modifier.weight(1f))
                 Text(version)
             }
         }
-        if (debugDumpEnabled || versionTaps >= TAPS_TO_SHOW_DEBUG) {
+        if (debugSnapshots.isAvailable && (debugDumpEnabled || versionTaps >= TAPS_TO_SHOW_DEBUG)) {
             DebugCard(debugDumpEnabled, debugSnapshots, onChangeDebugDump)
         }
     }

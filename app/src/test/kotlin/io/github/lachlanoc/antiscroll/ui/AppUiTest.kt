@@ -431,12 +431,22 @@ class AppUiTest {
 
     @Test
     fun `debug tools stay hidden until the version is tapped seven times`() {
-        launch()
+        launch(debugSnapshots = FakeDebugSnapshotSource())
         openSection("Privacy and about")
         compose.onNodeWithText("Debug tools").assertDoesNotExist()
         repeat(7) { compose.onNodeWithText("Version").performScrollTo().performClick() }
         compose.onNodeWithText("Screen structure export").performScrollTo().performClick()
         assertThat(repository.current.debugDumpEnabled).isTrue()
+    }
+
+    @Test
+    fun `debug tools are absent when snapshot capture is unavailable`() {
+        launch(AntiScrollSettings(debugDumpEnabled = true), debugSnapshots = UnavailableDebugSnapshotSource)
+        openSection("Privacy and about")
+        compose.onNodeWithText("Debug tools").assertDoesNotExist()
+        repeat(7) { compose.onNodeWithText("Version").performScrollTo().performClick() }
+        compose.onNodeWithText("Debug tools").assertDoesNotExist()
+        compose.onNodeWithText("Screen structure export").assertDoesNotExist()
     }
 
     @Test

@@ -28,8 +28,13 @@ class AppContainerIntegrationTest {
         assertThat(container.settingsRepository).isInstanceOf(DataStoreSettingsRepository::class.java)
         assertThat(container.statsRepository).isInstanceOf(RoomStatsRepository::class.java)
         assertThat(container.ruleEngine).isInstanceOf(DefaultRuleEngine::class.java)
-        assertThat(container.debugSnapshotSource).isInstanceOf(ServiceDebugSnapshotSource::class.java)
-        assertThat(container.debugSnapshotSource.isAvailable).isTrue()
+        if (BuildConfig.DEBUG) {
+            assertThat(container.debugSnapshotSource).isInstanceOf(ServiceDebugSnapshotSource::class.java)
+            assertThat(container.debugSnapshotSource.isAvailable).isTrue()
+        } else {
+            assertThat(container.debugSnapshotSource).isSameInstanceAs(UnavailableDebugSnapshotSource)
+            assertThat(container.debugSnapshotSource.isAvailable).isFalse()
+        }
     }
 
     @Test

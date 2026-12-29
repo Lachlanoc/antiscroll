@@ -50,7 +50,7 @@ class SurfaceDetectionTest {
                 RuleDecision.ShowFullBlockOverlay(TargetApp.TIKTOK, SurfaceType.FULL_APP, "TikTok is blocked"),
             "x/following" to RuleDecision.Allow,
             "x/for_you" to SwitchTab(
-                TargetApp.X_TWITTER, SurfaceType.FOR_YOU, NodeBounds(664, 354, 1245, 534), "For You blocked by AntiScroll",
+                TargetApp.X_TWITTER, SurfaceType.FOR_YOU, NodeBounds(664, 354, 1245, 534), "Following", "For You blocked by AntiScroll",
             ),
             "youtube/home" to RuleDecision.Allow,
             "youtube/shorts" to

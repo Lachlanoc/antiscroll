@@ -42,11 +42,12 @@ sealed interface RuleDecision {
         val escalateToHome: Boolean = false,
     ) : RuleDecision
 
-    /** Click the tab at [targetBounds] (screen coordinates) to leave the blocked one, e.g. X's Following tab. */
+    /** Click the tab labelled [targetLabel] at [targetBounds] (screen coordinates) to leave the blocked one, e.g. X's Following tab. */
     data class SwitchTab(
         val app: TargetApp,
         val surface: SurfaceType,
         val targetBounds: NodeBounds,
+        val targetLabel: String,
         val bannerMessage: String,
     ) : RuleDecision
 

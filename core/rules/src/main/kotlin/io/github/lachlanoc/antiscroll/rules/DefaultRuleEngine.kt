@@ -117,7 +117,13 @@ class DefaultRuleEngine : RuleEngine {
             LoopGuard.Outcome.ESCALATE -> BlockResult.Act(goBack(config.app, surface, escalateToHome = true))
             LoopGuard.Outcome.ATTEMPT -> BlockResult.Act(
                 if (detected.action is SurfaceAction.SwitchTab) {
-                    RuleDecision.SwitchTab(config.app, surface, detected.action.target, blockedMessage(surface))
+                    RuleDecision.SwitchTab(
+                        config.app,
+                        surface,
+                        detected.action.target,
+                        detected.action.label,
+                        blockedMessage(surface),
+                    )
                 } else {
                     goBack(config.app, surface, escalateToHome = false)
                 },

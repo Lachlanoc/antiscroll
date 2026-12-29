@@ -43,6 +43,7 @@ internal object FacebookDetector : SurfaceDetector {
 
 internal object XDetector : SurfaceDetector {
     private const val ROW_TOLERANCE_PX = 16
+    private const val FOLLOWING_LABEL = "Following"
 
     override fun detect(tree: UiTree): DetectedSurface? {
         // Explore also has a "For you" tab, and must stay usable for search.
@@ -57,11 +58,11 @@ internal object XDetector : SurfaceDetector {
 
         // "Following" is also the label of follow buttons in the feed, so stay in the same row.
         val following = tree.nodes.firstOrNull {
-            it !== forYou && it.isClickable && it.isLabelled("Following") &&
+            it !== forYou && it.isClickable && it.isLabelled(FOLLOWING_LABEL) &&
                 it.bounds?.isInRow(row) == true
         }?.bounds
         return if (following != null) {
-            DetectedSurface(SurfaceType.FOR_YOU, SurfaceAction.SwitchTab(following))
+            DetectedSurface(SurfaceType.FOR_YOU, SurfaceAction.SwitchTab(following, FOLLOWING_LABEL))
         } else {
             cover(SurfaceType.FOR_YOU, tree.region(top = row.bottom, bottom = homeTab?.bounds?.top))
         }

@@ -5,6 +5,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.ApplicationInfo
 import android.content.res.Configuration
 import android.os.Build
 import android.os.PowerManager
@@ -113,8 +114,10 @@ class AntiScrollAccessibilityService : AccessibilityService() {
                 .retryWhen { cause, _ -> (cause is IOException).also { if (it) delay(1_000) } }
                 .collect(::applySettings)
         }
-        scope.launch {
-            UiSnapshotCapture.state.collectLatest { if (it == UiSnapshotCapture.State.Requested) runCapture() }
+        if (isDebuggable) {
+            scope.launch {
+                UiSnapshotCapture.state.collectLatest { if (it == UiSnapshotCapture.State.Requested) runCapture() }
+            }
         }
     }
 
@@ -177,7 +180,7 @@ class AntiScrollAccessibilityService : AccessibilityService() {
             info.packageNames = scopedPackageNames(newSettings, packageName)
             serviceInfo = info
         }
-        if (!newSettings.debugDumpEnabled) UiSnapshotCapture.clear()
+        if (!isDebuggable || !newSettings.debugDumpEnabled) UiSnapshotCapture.clear()
         schedulePauseExpiry(newSettings)
         session?.let { current ->
             when {
@@ -445,7 +448,7 @@ class AntiScrollAccessibilityService : AccessibilityService() {
     }
 
     private fun switchTab(decision: RuleDecision.SwitchTab, packageName: String) {
-        val tab = watchedRoot(packageName)?.findClickable(decision.targetBounds)
+        val tab = watchedRoot(packageName)?.findClickable(decision.targetBounds, decision.targetLabel)
         if (tab?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true) {
             overlays.showBanner(decision.bannerMessage)
             recordBlock(decision.app, decision.surface)
@@ -495,7 +498,7 @@ class AntiScrollAccessibilityService : AccessibilityService() {
         val requestedAt = now()
         while (now() - requestedAt < UiSnapshotCapture.REQUEST_EXPIRY_MILLIS) {
             delay(1_000)
-            if (!settings.debugDumpEnabled) break
+            if (!isDebuggable || !settings.debugDumpEnabled) break
             val current = session ?: continue
             if (now() - maxOf(requestedAt, current.startedAt) < UiSnapshotCapture.CAPTURE_DELAY_MILLIS) continue
             val root = watchedRoot(current.packageName) ?: continue
@@ -516,6 +519,9 @@ class AntiScrollAccessibilityService : AccessibilityService() {
         val stats = dependencies.statsRepository
         statsScope.launch { stats.write() }
     }
+
+    private val isDebuggable: Boolean
+        get() = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
 
     private fun isScreenOn() = getSystemService(PowerManager::class.java).isInteractive
 

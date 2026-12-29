@@ -17,5 +17,7 @@ class AppContainer(context: Context) : ServiceDependencies {
     override val statsRepository: StatsRepository by lazy { RoomStatsRepository(appContext) }
     override val ruleEngine: RuleEngine by lazy { DefaultRuleEngine() }
 
-    val debugSnapshotSource: DebugSnapshotSource by lazy { ServiceDebugSnapshotSource() }
+    val debugSnapshotSource: DebugSnapshotSource by lazy {
+        if (BuildConfig.DEBUG) ServiceDebugSnapshotSource() else UnavailableDebugSnapshotSource
+    }
 }

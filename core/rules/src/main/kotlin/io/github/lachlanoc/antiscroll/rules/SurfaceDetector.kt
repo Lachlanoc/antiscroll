@@ -7,7 +7,7 @@ import io.github.lachlanoc.antiscroll.model.TargetApp
 /** How to get the user off a surface without losing preserved features (SPEC section 4.1). */
 internal sealed interface SurfaceAction {
     data object GoBack : SurfaceAction
-    data class SwitchTab(val target: NodeBounds) : SurfaceAction
+    data class SwitchTab(val target: NodeBounds, val label: String) : SurfaceAction
     data class Cover(val bounds: NodeBounds) : SurfaceAction
 }
 

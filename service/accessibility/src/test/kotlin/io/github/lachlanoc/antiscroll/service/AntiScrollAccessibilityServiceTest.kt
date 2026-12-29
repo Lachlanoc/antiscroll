@@ -4,6 +4,7 @@ import android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK
 import android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.content.res.Configuration
 import android.os.Looper
 import android.os.SystemClock
@@ -37,6 +38,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadow.api.Shadow
@@ -51,6 +53,7 @@ private const val LAUNCHER = "com.android.launcher"
 @RunWith(RobolectricTestRunner::class)
 @Config(
     sdk = [29, 35],
+    qualifiers = "w1080dp-h2400dp-mdpi",
     application = TestApplication::class,
     shadows = [ConnectedAccessibilityServiceShadow::class, WindowWithRootShadow::class],
 )
@@ -376,9 +379,10 @@ class AntiScrollAccessibilityServiceTest {
     @Test
     fun `switching tabs clicks the live tab`() {
         val bounds = NodeBounds(500, 0, 1000, 100)
-        val tab = node(INSTAGRAM, bounds = bounds, clickable = true)
+        val tab = node(INSTAGRAM, text = "Following", bounds = bounds, clickable = true)
         show(INSTAGRAM, node(INSTAGRAM, tab))
-        engine.decision = RuleDecision.SwitchTab(TargetApp.X_TWITTER, SurfaceType.FOR_YOU, bounds, "For You blocked")
+        engine.decision =
+            RuleDecision.SwitchTab(TargetApp.X_TWITTER, SurfaceType.FOR_YOU, bounds, "Following", "For You blocked")
         openScreen()
 
         assertThat(shadowOf(tab).performedActions).containsExactly(AccessibilityNodeInfo.ACTION_CLICK)
@@ -387,9 +391,24 @@ class AntiScrollAccessibilityServiceTest {
     }
 
     @Test
-    fun `switching to a missing tab does nothing but check again`() {
+    fun `switching tabs refuses to click a node whose label changed`() {
+        val bounds = NodeBounds(500, 0, 1000, 100)
+        val other = node(INSTAGRAM, text = "Subscribe", bounds = bounds, clickable = true)
+        show(INSTAGRAM, node(INSTAGRAM, other))
         engine.decision =
-            RuleDecision.SwitchTab(TargetApp.X_TWITTER, SurfaceType.FOR_YOU, NodeBounds(1, 1, 2, 2), "For You blocked")
+            RuleDecision.SwitchTab(TargetApp.X_TWITTER, SurfaceType.FOR_YOU, bounds, "Following", "For You blocked")
+        openScreen()
+
+        assertThat(shadowOf(other).performedActions).isEmpty()
+        assertThat(stats.blocks).isEmpty()
+        assertThat(overlays()).isEmpty()
+    }
+
+    @Test
+    fun `switching to a missing tab does nothing but check again`() {
+        engine.decision = RuleDecision.SwitchTab(
+            TargetApp.X_TWITTER, SurfaceType.FOR_YOU, NodeBounds(1, 1, 2, 2), "Following", "For You blocked",
+        )
         openScreen()
 
         assertThat(stats.blocks).isEmpty()
@@ -420,10 +439,25 @@ class AntiScrollAccessibilityServiceTest {
     }
 
     @Test
+    fun `cover bounds are clamped to the display and extreme or off-screen rectangles are safe`() {
+        engine.decision = cover.copy(bounds = NodeBounds(Int.MIN_VALUE, -50, Int.MAX_VALUE, 9_999))
+        openScreen()
+        with(overlays().single().windowParams) {
+            assertThat(listOf(x, y, width, height)).containsExactly(0, 0, 1080, 2400).inOrder()
+        }
+
+        // Completely off-screen bounds remove the cover rather than creating a zero-sized window.
+        engine.decision = cover.copy(bounds = NodeBounds(2_000, 0, 3_000, 500))
+        openScreen()
+        assertThat(overlays()).isEmpty()
+    }
+
+    @Test
     fun `rotation hides the cover and puts it back in its new place, counted once`() {
         engine.decision = cover
         openScreen()
 
+        RuntimeEnvironment.setQualifiers("w2400dp-h1080dp-land-mdpi")
         engine.decision = cover.copy(bounds = NodeBounds(0, 100, 2400, 900))
         service.onConfigurationChanged(Configuration())
         assertThat(overlays()).isEmpty()
@@ -622,8 +656,19 @@ class AntiScrollAccessibilityServiceTest {
 
     // Debug capture
 
+    private fun reconnectAs(debuggable: Boolean) {
+        if (debuggable) {
+            service.applicationInfo.flags = service.applicationInfo.flags or ApplicationInfo.FLAG_DEBUGGABLE
+        } else {
+            service.applicationInfo.flags = service.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE.inv()
+        }
+        ReflectionHelpers.callInstanceMethod<Unit>(service, "onServiceConnected")
+        idle()
+    }
+
     @Test
-    fun `captures a redacted snapshot of the watched app on request`() {
+    fun `captures a redacted snapshot of the watched app on request in debug builds`() {
+        reconnectAs(debuggable = true)
         app.settings.settings.value = settingsWith(TargetApp.INSTAGRAM, debugDump = true)
         UiSnapshotCapture.request()
         show(LAUNCHER)
@@ -640,7 +685,21 @@ class AntiScrollAccessibilityServiceTest {
     }
 
     @Test
+    fun `never captures in non-debuggable release builds even if requested`() {
+        reconnectAs(debuggable = false)
+        app.settings.settings.value = settingsWith(TargetApp.INSTAGRAM, debugDump = true)
+        idle()
+        show(INSTAGRAM, node(INSTAGRAM, node(INSTAGRAM, text = "private message")))
+        openScreen()
+        UiSnapshotCapture.request()
+        idle(10_000)
+
+        assertThat(UiSnapshotCapture.state.value).isNotInstanceOf(UiSnapshotCapture.State.Ready::class.java)
+    }
+
+    @Test
     fun `never captures without the debug setting, and requests expire`() {
+        reconnectAs(debuggable = true)
         openScreen()
         UiSnapshotCapture.request()
         idle(10_000)

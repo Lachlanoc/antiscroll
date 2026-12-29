@@ -67,13 +67,30 @@ class NodeReaderTest {
     }
 
     @Test
-    fun `finds only a clickable node with the exact bounds`() {
+    fun `finds only a clickable node with the exact bounds and expected label`() {
         val bounds = NodeBounds(10, 0, 20, 10)
-        val tab = node(app, bounds = bounds, clickable = true)
+        val tab = node(app, node(app, text = "Following, tab 2 of 2"), bounds = bounds, clickable = true)
         val root = node(app, node(app, tab, bounds = bounds))
 
-        assertThat(root.findClickable(bounds)).isEqualTo(tab)
-        assertThat(root.findClickable(NodeBounds(10, 0, 20, 11))).isNull()
+        assertThat(root.findClickable(bounds, "Following")).isEqualTo(tab)
+        assertThat(root.findClickable(bounds, "following")).isEqualTo(tab)
+        assertThat(root.findClickable(bounds, "Delete")).isNull()
+        assertThat(root.findClickable(NodeBounds(10, 0, 20, 11), "Following")).isNull()
+    }
+
+    @Test
+    fun `findClickable skips invisible child labels and foreign packages`() {
+        val bounds = NodeBounds(10, 0, 20, 10)
+        val tab = node(
+            app,
+            node(app, text = "Following", visible = false),
+            node("com.other.app", text = "Following"),
+            bounds = bounds,
+            clickable = true,
+        )
+        val root = node(app, tab)
+
+        assertThat(root.findClickable(bounds, "Following")).isNull()
     }
 
     @Test

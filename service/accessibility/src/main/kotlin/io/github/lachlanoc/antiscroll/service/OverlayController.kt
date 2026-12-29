@@ -4,6 +4,7 @@ import android.accessibilityservice.AccessibilityService
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.PixelFormat
+import android.graphics.Point
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -69,14 +70,13 @@ internal class OverlayController(service: AccessibilityService) {
     /** Shows, moves or updates the cover. Returns true only when it newly appears for this surface. */
     @SuppressLint("RtlHardcoded") // The bounds are screen coordinates, which do not mirror.
     fun showCover(decision: RuleDecision.CoverRegion): Boolean {
-        val bounds = decision.bounds
-        val width = bounds.right - bounds.left
-        val height = bounds.bottom - bounds.top
-        // Not only pointless: WindowManager reads -1 and -2 as "match parent" and "wrap content".
-        if (width <= 0 || height <= 0) {
+        val bounds = clampToScreen(decision.bounds)
+        if (bounds == null) {
             hideCover()
             return false
         }
+        val width = bounds.right - bounds.left
+        val height = bounds.bottom - bounds.top
         val params = overlayParams(width, height).apply {
             gravity = Gravity.TOP or Gravity.LEFT
             x = bounds.left
@@ -212,6 +212,34 @@ internal class OverlayController(service: AccessibilityService) {
         } else {
             layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
         }
+    }
+
+    /**
+     * Clamps untrusted node bounds to the display and rejects empty/inverted rectangles. Clamping
+     * before subtracting also prevents signed-int overflow and avoids -1/-2 (`MATCH_PARENT`/`WRAP_CONTENT`).
+     */
+    private fun clampToScreen(bounds: NodeBounds): NodeBounds? {
+        val (screenWidth, screenHeight) = screenSize()
+        if (screenWidth <= 0 || screenHeight <= 0) return null
+        val left = bounds.left.coerceIn(0, screenWidth)
+        val top = bounds.top.coerceIn(0, screenHeight)
+        val right = bounds.right.coerceIn(0, screenWidth)
+        val bottom = bounds.bottom.coerceIn(0, screenHeight)
+        if (right <= left || bottom <= top) return null
+        return NodeBounds(left, top, right, bottom)
+    }
+
+    private fun screenSize(): Pair<Int, Int> {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val bounds = windowManager.maximumWindowMetrics.bounds
+            if (bounds.width() > 0 && bounds.height() > 0) return bounds.width() to bounds.height()
+        }
+        val size = Point()
+        @Suppress("DEPRECATION")
+        windowManager.defaultDisplay?.getRealSize(size)
+        if (size.x > 0 && size.y > 0) return size.x to size.y
+        val metrics = context.resources.displayMetrics
+        return metrics.widthPixels to metrics.heightPixels
     }
 
     private fun attach(view: View, params: WindowManager.LayoutParams): Boolean =
