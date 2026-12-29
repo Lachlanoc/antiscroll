@@ -139,7 +139,7 @@ class AppUiTest {
 
         // Opening the page of an app that is off leaves it off.
         openApp(TargetApp.YOUTUBE)
-        onAppPage("YouTube is off. What you choose here applies once you turn it on.").assertIsDisplayed()
+        onAppPage("YouTube is off, so nothing is blocked. These settings apply once you turn it on.").assertIsDisplayed()
         onAppPage("Shorts").assertIsOn()
         compose.onNodeWithTag("app_switch").assertIsOff().performClick()
         assertThat(repository.current.configFor(TargetApp.YOUTUBE).enabled).isTrue()
@@ -148,7 +148,7 @@ class AppUiTest {
     }
 
     @Test
-    fun `an app's page only says Blocked while it is`() {
+    fun `an app's page says when nothing is blocked right now`() {
         val notToday = ScheduleProfile(
             "later",
             "Later",
@@ -161,15 +161,14 @@ class AppUiTest {
                 .withApp(TargetApp.YOUTUBE) { it.copy(enabled = true, scheduleId = "later") },
         )
         openApp(TargetApp.TIKTOK)
-        onAppPage("Blocked").assertExists()
+        onAppPage("Whole app").assertIsOn()
         onAppPage("3 min").performScrollTo().performClick()
-        onAppPage("Paused").assertExists()
-        onAppPage("Blocked").assertDoesNotExist()
+        onAppPage("TikTok is paused").assertExists()
+        onAppPage("Whole app").assertIsOn() // Still set, for when the pause is over.
         goBack()
 
         openApp(TargetApp.YOUTUBE)
         onAppPage("Outside its schedule right now, so nothing is blocked.").assertExists()
-        onAppPage("Blocked").assertDoesNotExist()
     }
 
     @Test

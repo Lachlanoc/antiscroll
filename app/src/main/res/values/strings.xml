@@ -77,17 +77,13 @@
 
     <!-- Apps -->
     <string name="app_off">Off</string>
-    <string name="app_off_note">%1$s is off. What you choose here applies once you turn it on.</string>
+    <string name="app_off_note">%1$s is off, so nothing is blocked. These settings apply once you turn it on.</string>
     <string name="app_off_schedule_note">Outside its schedule right now, so nothing is blocked.</string>
     <string name="app_paused">%1$s is paused</string>
     <string name="app_rules_heading">Rules</string>
-    <string name="surface_blocked">Blocked</string>
-    <string name="surface_allowed">Allowed</string>
-    <string name="surface_chosen">Chosen</string>
-    <string name="surface_paused">Paused</string>
     <string name="app_not_installed">Not installed</string>
     <string name="app_nothing_blocked">Nothing chosen yet. Pick something to block, or turn on Anti-Scroll.</string>
-    <string name="app_block_heading">Block</string>
+    <string name="app_block_heading">What to block</string>
     <string name="surface_reels">Reels</string>
     <string name="surface_explore">Explore</string>
     <string name="surface_shorts">Shorts</string>

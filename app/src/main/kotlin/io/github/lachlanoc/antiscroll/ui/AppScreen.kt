@@ -1,20 +1,14 @@
 package io.github.lachlanoc.antiscroll.ui
 
-import androidx.annotation.StringRes
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
@@ -29,7 +23,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -39,7 +32,6 @@ import io.github.lachlanoc.antiscroll.R
 import io.github.lachlanoc.antiscroll.model.AntiScrollSettings
 import io.github.lachlanoc.antiscroll.model.AppRuleConfig
 import io.github.lachlanoc.antiscroll.model.ScheduleProfile
-import io.github.lachlanoc.antiscroll.model.SurfaceType
 import io.github.lachlanoc.antiscroll.model.TargetApp
 import io.github.lachlanoc.antiscroll.rules.isActiveAt
 import java.time.Instant
@@ -94,16 +86,22 @@ fun AppScreen(
         }
 
         GroupHeading(stringResource(R.string.app_block_heading))
-        SurfaceTiles(
-            surfaces = app.surfaces,
-            blocked = config.blockedSurfaces,
-            effect = when {
-                !config.enabled || !isOnSchedule -> SurfaceEffect.CHOSEN
-                pauseState.isPaused(app, nowMillis) -> SurfaceEffect.PAUSED
-                else -> SurfaceEffect.BLOCKED
-            },
-            onChange = onChange,
-        )
+        RowGroup {
+            app.surfaces.forEach { surface ->
+                GroupSwitchRow(
+                    title = stringResource(surface.label),
+                    checked = surface in config.blockedSurfaces,
+                    onCheckedChange = { block ->
+                        onChange {
+                            it.copy(
+                                blockedSurfaces =
+                                    if (block) it.blockedSurfaces + surface else it.blockedSurfaces - surface,
+                            )
+                        }
+                    },
+                )
+            }
+        }
 
         GroupHeading(stringResource(R.string.app_rules_heading))
         RowGroup {
@@ -144,77 +142,6 @@ fun AppScreen(
             onSelect = { id -> onChange { it.copy(scheduleId = id) } },
             onManage = onManageSchedules,
             onDismiss = { pickingSchedule = false },
-        )
-    }
-}
-
-/** What choosing a surface does right now, so that a tile never says "Blocked" when it is not. */
-private enum class SurfaceEffect(@StringRes val label: Int) {
-    BLOCKED(R.string.surface_blocked),
-    PAUSED(R.string.surface_paused),
-    CHOSEN(R.string.surface_chosen),
-}
-
-@Composable
-private fun SurfaceTiles(
-    surfaces: List<SurfaceType>,
-    blocked: Set<SurfaceType>,
-    effect: SurfaceEffect,
-    onChange: ((AppRuleConfig) -> AppRuleConfig) -> Unit,
-) {
-    val perRow = if (isLargeText()) 1 else 3
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        surfaces.chunked(perRow).forEach { row ->
-            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                row.forEach { surface ->
-                    SurfaceTile(
-                        surface = surface,
-                        isChosen = surface in blocked,
-                        effect = effect,
-                        onSetBlocked = { block ->
-                            onChange {
-                                it.copy(
-                                    blockedSurfaces =
-                                        if (block) it.blockedSurfaces + surface else it.blockedSurfaces - surface,
-                                )
-                            }
-                        },
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SurfaceTile(
-    surface: SurfaceType,
-    isChosen: Boolean,
-    effect: SurfaceEffect,
-    onSetBlocked: (Boolean) -> Unit,
-    modifier: Modifier,
-) {
-    val colors = MaterialTheme.colorScheme
-    val container = when {
-        !isChosen -> colors.surfaceContainer
-        effect == SurfaceEffect.BLOCKED -> colors.primaryContainer
-        else -> colors.surfaceContainerHighest
-    }
-    Column(
-        modifier
-            .clip(MaterialTheme.shapes.medium)
-            .background(container)
-            .toggleable(value = isChosen, role = Role.Switch, onValueChange = onSetBlocked)
-            .heightIn(min = 88.dp)
-            .padding(14.dp),
-        verticalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Text(stringResource(surface.label), style = MaterialTheme.typography.titleMedium)
-        Text(
-            stringResource(if (isChosen) effect.label else R.string.surface_allowed),
-            style = MaterialTheme.typography.bodyMedium,
-            color = if (isChosen && effect == SurfaceEffect.BLOCKED) colors.onPrimaryContainer else colors.onSurfaceVariant,
         )
     }
 }
