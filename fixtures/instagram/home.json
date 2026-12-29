@@ -1,0 +1,1257 @@
+{
+  "packageName": "com.instagram.android",
+  "className": "android.widget.FrameLayout",
+  "viewIdResourceName": null,
+  "text": null,
+  "contentDescription": null,
+  "isSelected": false,
+  "isScrollable": false,
+  "isClickable": false,
+  "isVisibleToUser": true,
+  "bounds": {
+    "left": 0,
+    "top": 0,
+    "right": 1440,
+    "bottom": 3120
+  },
+  "children": [
+    {
+      "packageName": "com.instagram.android",
+      "className": "androidx.viewpager.widget.ViewPager",
+      "viewIdResourceName": "com.instagram.android:id/swipeable_tab_view_pager",
+      "text": null,
+      "contentDescription": null,
+      "isSelected": false,
+      "isScrollable": true,
+      "isClickable": false,
+      "isVisibleToUser": true,
+      "bounds": {
+        "left": 0,
+        "top": 129,
+        "right": 1440,
+        "bottom": 3120
+      },
+      "children": [
+        {
+          "packageName": "com.instagram.android",
+          "className": "android.widget.FrameLayout",
+          "viewIdResourceName": null,
+          "text": null,
+          "contentDescription": null,
+          "isSelected": false,
+          "isScrollable": false,
+          "isClickable": false,
+          "isVisibleToUser": true,
+          "bounds": {
+            "left": 0,
+            "top": 129,
+            "right": 1440,
+            "bottom": 3120
+          },
+          "children": [
+            {
+              "packageName": "com.instagram.android",
+              "className": "androidx.recyclerview.widget.RecyclerView",
+              "viewIdResourceName": "android:id/list",
+              "text": null,
+              "contentDescription": null,
+              "isSelected": false,
+              "isScrollable": true,
+              "isClickable": false,
+              "isVisibleToUser": true,
+              "bounds": {
+                "left": 0,
+                "top": 129,
+                "right": 1440,
+                "bottom": 3120
+              },
+              "children": [
+                {
+                  "packageName": "com.instagram.android",
+                  "className": "android.view.ViewGroup",
+                  "viewIdResourceName": null,
+                  "text": null,
+                  "contentDescription": null,
+                  "isSelected": false,
+                  "isScrollable": false,
+                  "isClickable": false,
+                  "isVisibleToUser": true,
+                  "bounds": {
+                    "left": 0,
+                    "top": 129,
+                    "right": 1440,
+                    "bottom": 324
+                  },
+                  "children": [
+                    {
+                      "packageName": "com.instagram.android",
+                      "className": "android.view.ViewGroup",
+                      "viewIdResourceName": "com.instagram.android:id/row_feed_profile_header",
+                      "text": null,
+                      "contentDescription": "[REDACTED len=46]",
+                      "isSelected": false,
+                      "isScrollable": false,
+                      "isClickable": false,
+                      "isVisibleToUser": true,
+                      "bounds": {
+                        "left": 0,
+                        "top": 129,
+                        "right": 1440,
+                        "bottom": 324
+                      },
+                      "children": [
+                        {
+                          "packageName": "com.instagram.android",
+                          "className": "android.widget.Button",
+                          "viewIdResourceName": "com.instagram.android:id/feed_header_avatar_tap_target",
+                          "text": null,
+                          "contentDescription": null,
+                          "isSelected": false,
+                          "isScrollable": false,
+                          "isClickable": true,
+                          "isVisibleToUser": true,
+                          "bounds": {
+                            "left": 0,
+                            "top": 129,
+                            "right": 191,
+                            "bottom": 324
+                          },
+                          "children": [
+                            {
+                              "packageName": "com.instagram.android",
+                              "className": "android.view.ViewGroup",
+                              "viewIdResourceName": null,
+                              "text": null,
+                              "contentDescription": "[REDACTED len=12]",
+                              "isSelected": false,
+                              "isScrollable": false,
+                              "isClickable": false,
+                              "isVisibleToUser": true,
+                              "bounds": {
+                                "left": 41,
+                                "top": 129,
+                                "right": 191,
+                                "bottom": 324
+                              },
+                              "children": []
+                            }
+                          ]
+                        },
+                        {
+                          "packageName": "com.instagram.android",
+                          "className": "android.widget.Button",
+                          "viewIdResourceName": "com.instagram.android:id/row_feed_photo_profile_name",
+                          "text": "[REDACTED len=42]",
+                          "contentDescription": null,
+                          "isSelected": false,
+                          "isScrollable": false,
+                          "isClickable": false,
+                          "isVisibleToUser": true,
+                          "bounds": {
+                            "left": 191,
+                            "top": 129,
+                            "right": 1274,
+                            "bottom": 224
+                          },
+                          "children": []
+                        },
+                        {
+                          "packageName": "com.instagram.android",
+                          "className": "android.widget.Button",
+                          "viewIdResourceName": "com.instagram.android:id/secondary_label",
+                          "text": "[REDACTED len=19]",
+                          "contentDescription": "[REDACTED len=19]",
+                          "isSelected": false,
+                          "isScrollable": false,
+                          "isClickable": true,
+                          "isVisibleToUser": true,
+                          "bounds": {
+                            "left": 191,
+                            "top": 223,
+                            "right": 1274,
+                            "bottom": 324
+                          },
+                          "children": []
+                        },
+                        {
+                          "packageName": "com.instagram.android",
+                          "className": "android.widget.ImageView",
+                          "viewIdResourceName": "com.instagram.android:id/media_option_button",
+                          "text": null,
+                          "contentDescription": "[REDACTED len=26]",
+                          "isSelected": false,
+                          "isScrollable": false,
+                          "isClickable": true,
+                          "isVisibleToUser": true,
+                          "bounds": {
+                            "left": 1274,
+                            "top": 137,
+                            "right": 1440,
+                            "bottom": 317
+                          },
+                          "children": []
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "packageName": "com.instagram.android",
+                  "className": "android.view.ViewGroup",
+                  "viewIdResourceName": null,
+                  "text": null,
+                  "contentDescription": null,
+                  "isSelected": false,
+                  "isScrollable": false,
+                  "isClickable": false,
+                  "isVisibleToUser": true,
+                  "bounds": {
+                    "left": 0,
+                    "top": 324,
+                    "right": 1440,
+                    "bottom": 1927
+                  },
+                  "children": [
+                    {
+                      "packageName": "com.instagram.android",
+                      "className": "android.view.ViewGroup",
+                      "viewIdResourceName": "com.instagram.android:id/video_container",
+                      "text": null,
+                      "contentDescription": null,
+                      "isSelected": false,
+                      "isScrollable": false,
+                      "isClickable": false,
+                      "isVisibleToUser": true,
+                      "bounds": {
+                        "left": 0,
+                        "top": 324,
+                        "right": 1440,
+                        "bottom": 1927
+                      },
+                      "children": [
+                        {
+                          "packageName": "com.instagram.android",
+                          "className": "android.view.ViewGroup",
+                          "viewIdResourceName": "com.instagram.android:id/video_container",
+                          "text": null,
+                          "contentDescription": null,
+                          "isSelected": false,
+                          "isScrollable": false,
+                          "isClickable": false,
+                          "isVisibleToUser": true,
+                          "bounds": {
+                            "left": 0,
+                            "top": 324,
+                            "right": 1440,
+                            "bottom": 1927
+                          },
+                          "children": [
+                            {
+                              "packageName": "com.instagram.android",
+                              "className": "android.view.ViewGroup",
+                              "viewIdResourceName": null,
+                              "text": null,
+                              "contentDescription": null,
+                              "isSelected": false,
+                              "isScrollable": false,
+                              "isClickable": false,
+                              "isVisibleToUser": true,
+                              "bounds": {
+                                "left": 0,
+                                "top": 324,
+                                "right": 1440,
+                                "bottom": 1927
+                              },
+                              "children": [
+                                {
+                                  "packageName": "com.instagram.android",
+                                  "className": "android.view.ViewGroup",
+                                  "viewIdResourceName": null,
+                                  "text": null,
+                                  "contentDescription": null,
+                                  "isSelected": false,
+                                  "isScrollable": false,
+                                  "isClickable": false,
+                                  "isVisibleToUser": true,
+                                  "bounds": {
+                                    "left": 720,
+                                    "top": 1125,
+                                    "right": 720,
+                                    "bottom": 1125
+                                  },
+                                  "children": []
+                                },
+                                {
+                                  "packageName": "com.instagram.android",
+                                  "className": "android.view.ViewGroup",
+                                  "viewIdResourceName": null,
+                                  "text": null,
+                                  "contentDescription": null,
+                                  "isSelected": false,
+                                  "isScrollable": false,
+                                  "isClickable": false,
+                                  "isVisibleToUser": true,
+                                  "bounds": {
+                                    "left": 0,
+                                    "top": 1772,
+                                    "right": 1237,
+                                    "bottom": 1927
+                                  },
+                                  "children": [
+                                    {
+                                      "packageName": "com.instagram.android",
+                                      "className": "android.view.ViewGroup",
+                                      "viewIdResourceName": "com.instagram.android:id/indicator_background_view",
+                                      "text": null,
+                                      "contentDescription": null,
+                                      "isSelected": false,
+                                      "isScrollable": false,
+                                      "isClickable": true,
+                                      "isVisibleToUser": true,
+                                      "bounds": {
+                                        "left": 53,
+                                        "top": 1772,
+                                        "right": 155,
+                                        "bottom": 1874
+                                      },
+                                      "children": [
+                                        {
+                                          "packageName": "com.instagram.android",
+                                          "className": "android.widget.Button",
+                                          "viewIdResourceName": "com.instagram.android:id/indicator_icon_view",
+                                          "text": null,
+                                          "contentDescription": "[REDACTED len=18]",
+                                          "isSelected": false,
+                                          "isScrollable": false,
+                                          "isClickable": false,
+                                          "isVisibleToUser": true,
+                                          "bounds": {
+                                            "left": 77,
+                                            "top": 1796,
+                                            "right": 131,
+                                            "bottom": 1850
+                                          },
+                                          "children": []
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "packageName": "com.instagram.android",
+                                  "className": "android.view.ViewGroup",
+                                  "viewIdResourceName": null,
+                                  "text": null,
+                                  "contentDescription": null,
+                                  "isSelected": false,
+                                  "isScrollable": false,
+                                  "isClickable": false,
+                                  "isVisibleToUser": true,
+                                  "bounds": {
+                                    "left": 0,
+                                    "top": 1776,
+                                    "right": 1440,
+                                    "bottom": 1927
+                                  },
+                                  "children": [
+                                    {
+                                      "packageName": "com.instagram.android",
+                                      "className": "android.view.ViewGroup",
+                                      "viewIdResourceName": null,
+                                      "text": null,
+                                      "contentDescription": null,
+                                      "isSelected": false,
+                                      "isScrollable": false,
+                                      "isClickable": true,
+                                      "isVisibleToUser": true,
+                                      "bounds": {
+                                        "left": 1236,
+                                        "top": 1776,
+                                        "right": 1440,
+                                        "bottom": 1927
+                                      },
+                                      "children": [
+                                        {
+                                          "packageName": "com.instagram.android",
+                                          "className": "android.widget.LinearLayout",
+                                          "viewIdResourceName": null,
+                                          "text": null,
+                                          "contentDescription": "[REDACTED len=13]",
+                                          "isSelected": false,
+                                          "isScrollable": false,
+                                          "isClickable": false,
+                                          "isVisibleToUser": true,
+                                          "bounds": {
+                                            "left": 1289,
+                                            "top": 1776,
+                                            "right": 1387,
+                                            "bottom": 1874
+                                          },
+                                          "children": []
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "packageName": "com.instagram.android",
+                          "className": "android.widget.FrameLayout",
+                          "viewIdResourceName": "com.instagram.android:id/media_group",
+                          "text": null,
+                          "contentDescription": null,
+                          "isSelected": false,
+                          "isScrollable": false,
+                          "isClickable": true,
+                          "isVisibleToUser": true,
+                          "bounds": {
+                            "left": 0,
+                            "top": 324,
+                            "right": 1440,
+                            "bottom": 1926
+                          },
+                          "children": [
+                            {
+                              "packageName": "com.instagram.android",
+                              "className": "android.widget.FrameLayout",
+                              "viewIdResourceName": "com.instagram.android:id/row_feed_photo_imageview",
+                              "text": null,
+                              "contentDescription": "[REDACTED len=54]",
+                              "isSelected": false,
+                              "isScrollable": false,
+                              "isClickable": false,
+                              "isVisibleToUser": true,
+                              "bounds": {
+                                "left": 0,
+                                "top": 324,
+                                "right": 1440,
+                                "bottom": 1926
+                              },
+                              "children": []
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "packageName": "com.instagram.android",
+                  "className": "android.widget.FrameLayout",
+                  "viewIdResourceName": null,
+                  "text": null,
+                  "contentDescription": null,
+                  "isSelected": false,
+                  "isScrollable": false,
+                  "isClickable": false,
+                  "isVisibleToUser": true,
+                  "bounds": {
+                    "left": 0,
+                    "top": 1927,
+                    "right": 1440,
+                    "bottom": 2100
+                  },
+                  "children": [
+                    {
+                      "packageName": "com.instagram.android",
+                      "className": "android.view.View",
+                      "viewIdResourceName": null,
+                      "text": null,
+                      "contentDescription": null,
+                      "isSelected": false,
+                      "isScrollable": false,
+                      "isClickable": false,
+                      "isVisibleToUser": true,
+                      "bounds": {
+                        "left": 0,
+                        "top": 1927,
+                        "right": 1440,
+                        "bottom": 2100
+                      },
+                      "children": [
+                        {
+                          "packageName": "com.instagram.android",
+                          "className": "android.view.View",
+                          "viewIdResourceName": null,
+                          "text": null,
+                          "contentDescription": null,
+                          "isSelected": false,
+                          "isScrollable": false,
+                          "isClickable": true,
+                          "isVisibleToUser": true,
+                          "bounds": {
+                            "left": 0,
+                            "top": 1927,
+                            "right": 124,
+                            "bottom": 2100
+                          },
+                          "children": [
+                            {
+                              "packageName": "com.instagram.android",
+                              "className": "android.view.View",
+                              "viewIdResourceName": null,
+                              "text": null,
+                              "contentDescription": "Like",
+                              "isSelected": false,
+                              "isScrollable": false,
+                              "isClickable": false,
+                              "isVisibleToUser": true,
+                              "bounds": {
+                                "left": 45,
+                                "top": 1969,
+                                "right": 124,
+                                "bottom": 2059
+                              },
+                              "children": []
+                            },
+                            {
+                              "packageName": "com.instagram.android",
+                              "className": "android.widget.Button",
+                              "viewIdResourceName": null,
+                              "text": null,
+                              "contentDescription": null,
+                              "isSelected": false,
+                              "isScrollable": false,
+                              "isClickable": false,
+                              "isVisibleToUser": true,
+                              "bounds": {
+                                "left": 45,
+                                "top": 1969,
+                                "right": 135,
+                                "bottom": 2059
+                              },
+                              "children": []
+                            }
+                          ]
+                        },
+                        {
+                          "packageName": "com.instagram.android",
+                          "className": "android.widget.TextView",
+                          "viewIdResourceName": null,
+                          "text": "[REDACTED len=5]",
+                          "contentDescription": null,
+                          "isSelected": false,
+                          "isScrollable": false,
+                          "isClickable": true,
+                          "isVisibleToUser": true,
+                          "bounds": {
+                            "left": 124,
+                            "top": 1927,
+                            "right": 269,
+                            "bottom": 2100
+                          },
+                          "children": []
+                        },
+                        {
+                          "packageName": "com.instagram.android",
+                          "className": "android.view.View",
+                          "viewIdResourceName": null,
+                          "text": null,
+                          "contentDescription": null,
+                          "isSelected": false,
+                          "isScrollable": false,
+                          "isClickable": true,
+                          "isVisibleToUser": true,
+                          "bounds": {
+                            "left": 269,
+                            "top": 1927,
+                            "right": 346,
+                            "bottom": 2100
+                          },
+                          "children": [
+                            {
+                              "packageName": "com.instagram.android",
+                              "className": "android.view.View",
+                              "viewIdResourceName": null,
+                              "text": null,
+                              "contentDescription": "Comment",
+                              "isSelected": false,
+                              "isScrollable": false,
+                              "isClickable": false,
+                              "isVisibleToUser": true,
+                              "bounds": {
+                                "left": 323,
+                                "top": 1978,
+                                "right": 346,
+                                "bottom": 2050
+                              },
+                              "children": []
+                            },
+                            {
+                              "packageName": "com.instagram.android",
+                              "className": "android.widget.Button",
+                              "viewIdResourceName": null,
+                              "text": null,
+                              "contentDescription": null,
+                              "isSelected": false,
+                              "isScrollable": false,
+                              "isClickable": false,
+                              "isVisibleToUser": true,
+                              "bounds": {
+                                "left": 323,
+                                "top": 1978,
+                                "right": 395,
+                                "bottom": 2050
+                              },
+                              "children": []
+                            }
+                          ]
+                        },
+                        {
+                          "packageName": "com.instagram.android",
+                          "className": "android.widget.TextView",
+                          "viewIdResourceName": null,
+                          "text": "[REDACTED len=2]",
+                          "contentDescription": null,
+                          "isSelected": false,
+                          "isScrollable": false,
+                          "isClickable": true,
+                          "isVisibleToUser": true,
+                          "bounds": {
+                            "left": 346,
+                            "top": 1927,
+                            "right": 462,
+                            "bottom": 2100
+                          },
+                          "children": []
+                        },
+                        {
+                          "packageName": "com.instagram.android",
+                          "className": "android.view.View",
+                          "viewIdResourceName": null,
+                          "text": null,
+                          "contentDescription": null,
+                          "isSelected": false,
+                          "isScrollable": false,
+                          "isClickable": true,
+                          "isVisibleToUser": true,
+                          "bounds": {
+                            "left": 462,
+                            "top": 1927,
+                            "right": 553,
+                            "bottom": 2100
+                          },
+                          "children": [
+                            {
+                              "packageName": "com.instagram.android",
+                              "className": "android.view.View",
+                              "viewIdResourceName": null,
+                              "text": null,
+                              "contentDescription": "[REDACTED len=6]",
+                              "isSelected": false,
+                              "isScrollable": false,
+                              "isClickable": false,
+                              "isVisibleToUser": true,
+                              "bounds": {
+                                "left": 507,
+                                "top": 1969,
+                                "right": 553,
+                                "bottom": 2059
+                              },
+                              "children": []
+                            },
+                            {
+                              "packageName": "com.instagram.android",
+                              "className": "android.widget.Button",
+                              "viewIdResourceName": null,
+                              "text": null,
+                              "contentDescription": null,
+                              "isSelected": false,
+                              "isScrollable": false,
+                              "isClickable": false,
+                              "isVisibleToUser": true,
+                              "bounds": {
+                                "left": 507,
+                                "top": 1969,
+                                "right": 597,
+                                "bottom": 2059
+                              },
+                              "children": []
+                            }
+                          ]
+                        },
+                        {
+                          "packageName": "com.instagram.android",
+                          "className": "android.widget.TextView",
+                          "viewIdResourceName": null,
+                          "text": "[REDACTED len=2]",
+                          "contentDescription": null,
+                          "isSelected": false,
+                          "isScrollable": false,
+                          "isClickable": true,
+                          "isVisibleToUser": true,
+                          "bounds": {
+                            "left": 553,
+                            "top": 1927,
+                            "right": 733,
+                            "bottom": 2100
+                          },
+                          "children": []
+                        },
+                        {
+                          "packageName": "com.instagram.android",
+                          "className": "android.widget.ImageView",
+                          "viewIdResourceName": null,
+                          "text": null,
+                          "contentDescription": "[REDACTED len=77]",
+                          "isSelected": false,
+                          "isScrollable": false,
+                          "isClickable": false,
+                          "isVisibleToUser": true,
+                          "bounds": {
+                            "left": 719,
+                            "top": 1969,
+                            "right": 777,
+                            "bottom": 2059
+                          },
+                          "children": []
+                        },
+                        {
+                          "packageName": "com.instagram.android",
+                          "className": "android.view.View",
+                          "viewIdResourceName": null,
+                          "text": null,
+                          "contentDescription": null,
+                          "isSelected": false,
+                          "isScrollable": false,
+                          "isClickable": true,
+                          "isVisibleToUser": true,
+                          "bounds": {
+                            "left": 777,
+                            "top": 1927,
+                            "right": 957,
+                            "bottom": 2100
+                          },
+                          "children": []
+                        },
+                        {
+                          "packageName": "com.instagram.android",
+                          "className": "android.view.View",
+                          "viewIdResourceName": null,
+                          "text": null,
+                          "contentDescription": null,
+                          "isSelected": false,
+                          "isScrollable": false,
+                          "isClickable": true,
+                          "isVisibleToUser": true,
+                          "bounds": {
+                            "left": 1260,
+                            "top": 1927,
+                            "right": 1440,
+                            "bottom": 2096
+                          },
+                          "children": [
+                            {
+                              "packageName": "com.instagram.android",
+                              "className": "android.view.View",
+                              "viewIdResourceName": null,
+                              "text": null,
+                              "contentDescription": "[REDACTED len=12]",
+                              "isSelected": false,
+                              "isScrollable": false,
+                              "isClickable": false,
+                              "isVisibleToUser": true,
+                              "bounds": {
+                                "left": 1305,
+                                "top": 1961,
+                                "right": 1395,
+                                "bottom": 2051
+                              },
+                              "children": []
+                            },
+                            {
+                              "packageName": "com.instagram.android",
+                              "className": "android.widget.Button",
+                              "viewIdResourceName": null,
+                              "text": null,
+                              "contentDescription": null,
+                              "isSelected": false,
+                              "isScrollable": false,
+                              "isClickable": false,
+                              "isVisibleToUser": true,
+                              "bounds": {
+                                "left": 1305,
+                                "top": 1961,
+                                "right": 1395,
+                                "bottom": 2051
+                              },
+                              "children": []
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "packageName": "com.instagram.android",
+                  "className": "android.view.ViewGroup",
+                  "viewIdResourceName": null,
+                  "text": null,
+                  "contentDescription": null,
+                  "isSelected": false,
+                  "isScrollable": false,
+                  "isClickable": false,
+                  "isVisibleToUser": true,
+                  "bounds": {
+                    "left": 0,
+                    "top": 2100,
+                    "right": 1440,
+                    "bottom": 2202
+                  },
+                  "children": [
+                    {
+                      "packageName": "com.instagram.android",
+                      "className": "android.widget.TextView",
+                      "viewIdResourceName": null,
+                      "text": "[REDACTED len=11]",
+                      "contentDescription": "[REDACTED len=11]",
+                      "isSelected": false,
+                      "isScrollable": false,
+                      "isClickable": false,
+                      "isVisibleToUser": true,
+                      "bounds": {
+                        "left": 0,
+                        "top": 2100,
+                        "right": 1440,
+                        "bottom": 2157
+                      },
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "packageName": "com.instagram.android",
+                  "className": "android.view.ViewGroup",
+                  "viewIdResourceName": null,
+                  "text": null,
+                  "contentDescription": null,
+                  "isSelected": false,
+                  "isScrollable": false,
+                  "isClickable": false,
+                  "isVisibleToUser": true,
+                  "bounds": {
+                    "left": 0,
+                    "top": 2202,
+                    "right": 1440,
+                    "bottom": 2397
+                  },
+                  "children": [
+                    {
+                      "packageName": "com.instagram.android",
+                      "className": "android.view.ViewGroup",
+                      "viewIdResourceName": "com.instagram.android:id/row_feed_profile_header",
+                      "text": null,
+                      "contentDescription": "[REDACTED len=40]",
+                      "isSelected": false,
+                      "isScrollable": false,
+                      "isClickable": false,
+                      "isVisibleToUser": true,
+                      "bounds": {
+                        "left": 0,
+                        "top": 2202,
+                        "right": 1440,
+                        "bottom": 2397
+                      },
+                      "children": [
+                        {
+                          "packageName": "com.instagram.android",
+                          "className": "android.widget.Button",
+                          "viewIdResourceName": "com.instagram.android:id/feed_header_avatar_tap_target",
+                          "text": null,
+                          "contentDescription": null,
+                          "isSelected": false,
+                          "isScrollable": false,
+                          "isClickable": true,
+                          "isVisibleToUser": true,
+                          "bounds": {
+                            "left": 0,
+                            "top": 2202,
+                            "right": 183,
+                            "bottom": 2397
+                          },
+                          "children": [
+                            {
+                              "packageName": "com.instagram.android",
+                              "className": "android.widget.ImageView",
+                              "viewIdResourceName": "com.instagram.android:id/row_feed_photo_profile_imageview",
+                              "text": null,
+                              "contentDescription": "[REDACTED len=33]",
+                              "isSelected": false,
+                              "isScrollable": false,
+                              "isClickable": false,
+                              "isVisibleToUser": true,
+                              "bounds": {
+                                "left": 56,
+                                "top": 2243,
+                                "right": 169,
+                                "bottom": 2356
+                              },
+                              "children": []
+                            }
+                          ]
+                        },
+                        {
+                          "packageName": "com.instagram.android",
+                          "className": "android.widget.Button",
+                          "viewIdResourceName": "com.instagram.android:id/row_feed_photo_profile_name",
+                          "text": "[REDACTED len=14]",
+                          "contentDescription": null,
+                          "isSelected": false,
+                          "isScrollable": false,
+                          "isClickable": true,
+                          "isVisibleToUser": true,
+                          "bounds": {
+                            "left": 183,
+                            "top": 2202,
+                            "right": 1274,
+                            "bottom": 2397
+                          },
+                          "children": []
+                        },
+                        {
+                          "packageName": "com.instagram.android",
+                          "className": "android.widget.ImageView",
+                          "viewIdResourceName": "com.instagram.android:id/media_option_button",
+                          "text": null,
+                          "contentDescription": "[REDACTED len=26]",
+                          "isSelected": false,
+                          "isScrollable": false,
+                          "isClickable": true,
+                          "isVisibleToUser": true,
+                          "bounds": {
+                            "left": 1274,
+                            "top": 2210,
+                            "right": 1440,
+                            "bottom": 2390
+                          },
+                          "children": []
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "packageName": "com.instagram.android",
+                  "className": "android.view.ViewGroup",
+                  "viewIdResourceName": null,
+                  "text": null,
+                  "contentDescription": null,
+                  "isSelected": false,
+                  "isScrollable": false,
+                  "isClickable": false,
+                  "isVisibleToUser": true,
+                  "bounds": {
+                    "left": 0,
+                    "top": 2397,
+                    "right": 1440,
+                    "bottom": 3120
+                  },
+                  "children": [
+                    {
+                      "packageName": "com.instagram.android",
+                      "className": "android.view.ViewGroup",
+                      "viewIdResourceName": "com.instagram.android:id/row_feed_photo_imageview",
+                      "text": null,
+                      "contentDescription": null,
+                      "isSelected": false,
+                      "isScrollable": false,
+                      "isClickable": false,
+                      "isVisibleToUser": true,
+                      "bounds": {
+                        "left": 0,
+                        "top": 2397,
+                        "right": 1440,
+                        "bottom": 3120
+                      },
+                      "children": [
+                        {
+                          "packageName": "com.instagram.android",
+                          "className": "android.widget.FrameLayout",
+                          "viewIdResourceName": "com.instagram.android:id/media_group",
+                          "text": null,
+                          "contentDescription": null,
+                          "isSelected": false,
+                          "isScrollable": false,
+                          "isClickable": true,
+                          "isVisibleToUser": true,
+                          "bounds": {
+                            "left": 0,
+                            "top": 2397,
+                            "right": 1440,
+                            "bottom": 3120
+                          },
+                          "children": [
+                            {
+                              "packageName": "com.instagram.android",
+                              "className": "android.widget.FrameLayout",
+                              "viewIdResourceName": "com.instagram.android:id/row_feed_photo_imageview",
+                              "text": null,
+                              "contentDescription": "[REDACTED len=44]",
+                              "isSelected": false,
+                              "isScrollable": false,
+                              "isClickable": false,
+                              "isVisibleToUser": true,
+                              "bounds": {
+                                "left": 0,
+                                "top": 2397,
+                                "right": 1440,
+                                "bottom": 3120
+                              },
+                              "children": []
+                            }
+                          ]
+                        },
+                        {
+                          "packageName": "com.instagram.android",
+                          "className": "android.view.ViewGroup",
+                          "viewIdResourceName": "com.instagram.android:id/row_feed_photo_imageview",
+                          "text": null,
+                          "contentDescription": null,
+                          "isSelected": false,
+                          "isScrollable": false,
+                          "isClickable": false,
+                          "isVisibleToUser": true,
+                          "bounds": {
+                            "left": 0,
+                            "top": 2397,
+                            "right": 1440,
+                            "bottom": 3120
+                          },
+                          "children": [
+                            {
+                              "packageName": "com.instagram.android",
+                              "className": "android.view.ViewGroup",
+                              "viewIdResourceName": null,
+                              "text": null,
+                              "contentDescription": null,
+                              "isSelected": false,
+                              "isScrollable": false,
+                              "isClickable": false,
+                              "isVisibleToUser": true,
+                              "bounds": {
+                                "left": 0,
+                                "top": 2397,
+                                "right": 1440,
+                                "bottom": 3120
+                              },
+                              "children": [
+                                {
+                                  "packageName": "com.instagram.android",
+                                  "className": "android.view.ViewGroup",
+                                  "viewIdResourceName": null,
+                                  "text": null,
+                                  "contentDescription": null,
+                                  "isSelected": false,
+                                  "isScrollable": false,
+                                  "isClickable": false,
+                                  "isVisibleToUser": true,
+                                  "bounds": {
+                                    "left": 720,
+                                    "top": 2998,
+                                    "right": 720,
+                                    "bottom": 2998
+                                  },
+                                  "children": []
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "packageName": "com.instagram.android",
+              "className": "android.widget.ImageView",
+              "viewIdResourceName": "com.instagram.android:id/action_bar_left_button",
+              "text": null,
+              "contentDescription": "Create",
+              "isSelected": false,
+              "isScrollable": false,
+              "isClickable": true,
+              "isVisibleToUser": true,
+              "bounds": {
+                "left": 0,
+                "top": 129,
+                "right": 180,
+                "bottom": 339
+              },
+              "children": []
+            },
+            {
+              "packageName": "com.instagram.android",
+              "className": "android.widget.ViewAnimator",
+              "viewIdResourceName": "com.instagram.android:id/action_bar_title_view",
+              "text": null,
+              "contentDescription": null,
+              "isSelected": false,
+              "isScrollable": false,
+              "isClickable": true,
+              "isVisibleToUser": true,
+              "bounds": {
+                "left": 180,
+                "top": 157,
+                "right": 1260,
+                "bottom": 311
+              },
+              "children": [
+                {
+                  "packageName": "com.instagram.android",
+                  "className": "android.widget.ImageView",
+                  "viewIdResourceName": "com.instagram.android:id/title_logo",
+                  "text": null,
+                  "contentDescription": "[REDACTED len=19]",
+                  "isSelected": false,
+                  "isScrollable": false,
+                  "isClickable": false,
+                  "isVisibleToUser": true,
+                  "bounds": {
+                    "left": 502,
+                    "top": 157,
+                    "right": 938,
+                    "bottom": 311
+                  },
+                  "children": []
+                }
+              ]
+            },
+            {
+              "packageName": "com.instagram.android",
+              "className": "android.widget.FrameLayout",
+              "viewIdResourceName": "com.instagram.android:id/news_tab",
+              "text": null,
+              "contentDescription": "Notifications",
+              "isSelected": false,
+              "isScrollable": false,
+              "isClickable": true,
+              "isVisibleToUser": true,
+              "bounds": {
+                "left": 1260,
+                "top": 129,
+                "right": 1440,
+                "bottom": 339
+              },
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "packageName": "com.instagram.android",
+      "className": "android.widget.FrameLayout",
+      "viewIdResourceName": "com.instagram.android:id/feed_tab",
+      "text": null,
+      "contentDescription": "Home",
+      "isSelected": true,
+      "isScrollable": false,
+      "isClickable": true,
+      "isVisibleToUser": true,
+      "bounds": {
+        "left": 90,
+        "top": 2869,
+        "right": 342,
+        "bottom": 3049
+      },
+      "children": []
+    },
+    {
+      "packageName": "com.instagram.android",
+      "className": "android.widget.FrameLayout",
+      "viewIdResourceName": "com.instagram.android:id/clips_tab",
+      "text": null,
+      "contentDescription": "Reels",
+      "isSelected": false,
+      "isScrollable": false,
+      "isClickable": true,
+      "isVisibleToUser": true,
+      "bounds": {
+        "left": 342,
+        "top": 2869,
+        "right": 594,
+        "bottom": 3049
+      },
+      "children": []
+    },
+    {
+      "packageName": "com.instagram.android",
+      "className": "android.widget.FrameLayout",
+      "viewIdResourceName": "com.instagram.android:id/direct_tab",
+      "text": null,
+      "contentDescription": "[REDACTED len=25]",
+      "isSelected": false,
+      "isScrollable": false,
+      "isClickable": true,
+      "isVisibleToUser": true,
+      "bounds": {
+        "left": 594,
+        "top": 2869,
+        "right": 846,
+        "bottom": 3049
+      },
+      "children": [
+        {
+          "packageName": "com.instagram.android",
+          "className": "android.widget.TextView",
+          "viewIdResourceName": "com.instagram.android:id/notification",
+          "text": "[REDACTED len=1]",
+          "contentDescription": null,
+          "isSelected": false,
+          "isScrollable": false,
+          "isClickable": false,
+          "isVisibleToUser": true,
+          "bounds": {
+            "left": 727,
+            "top": 2948,
+            "right": 802,
+            "bottom": 3023
+          },
+          "children": []
+        }
+      ]
+    },
+    {
+      "packageName": "com.instagram.android",
+      "className": "android.widget.FrameLayout",
+      "viewIdResourceName": "com.instagram.android:id/search_tab",
+      "text": null,
+      "contentDescription": "[REDACTED len=18]",
+      "isSelected": false,
+      "isScrollable": false,
+      "isClickable": true,
+      "isVisibleToUser": true,
+      "bounds": {
+        "left": 846,
+        "top": 2869,
+        "right": 1098,
+        "bottom": 3049
+      },
+      "children": []
+    },
+    {
+      "packageName": "com.instagram.android",
+      "className": "android.widget.FrameLayout",
+      "viewIdResourceName": "com.instagram.android:id/profile_tab",
+      "text": null,
+      "contentDescription": "[REDACTED len=16]",
+      "isSelected": false,
+      "isScrollable": false,
+      "isClickable": true,
+      "isVisibleToUser": true,
+      "bounds": {
+        "left": 1098,
+        "top": 2869,
+        "right": 1350,
+        "bottom": 3049
+      },
+      "children": []
+    }
+  ]
+}
