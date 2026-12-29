@@ -77,18 +77,21 @@ fun SchedulesScreen(settings: AntiScrollSettings, onEdit: (String) -> Unit, onCr
     }
 }
 
+/** When [schedule] applies, one line per window. */
+@Composable
+fun scheduleTimes(schedule: ScheduleProfile): List<String> =
+    if (schedule.isBuiltInAlwaysOn) {
+        listOf(stringResource(R.string.always_on_body))
+    } else {
+        schedule.windows.map { window ->
+            stringResource(R.string.schedule_window_summary, daysText(window.daysOfWeek), timeRangeText(window))
+        }
+    }
+
 @Composable
 private fun ScheduleSummary(schedule: ScheduleProfile, apps: List<TargetApp>) {
     CardTitle(schedule.name)
-    if (schedule.isBuiltInAlwaysOn) {
-        SupportingText(stringResource(R.string.always_on_body))
-    } else {
-        schedule.windows.forEach { window ->
-            SupportingText(
-                stringResource(R.string.schedule_window_summary, daysText(window.daysOfWeek), timeRangeText(window)),
-            )
-        }
-    }
+    scheduleTimes(schedule).forEach { SupportingText(it) }
     if (apps.isNotEmpty()) {
         Text(
             stringResource(R.string.schedule_used_by, apps.joinToString { it.displayName }),

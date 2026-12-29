@@ -10,12 +10,15 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.text.TextLayoutResult
@@ -29,6 +32,8 @@ import io.github.lachlanoc.antiscroll.model.StrictModeConfig
 import io.github.lachlanoc.antiscroll.model.TargetApp
 import io.github.lachlanoc.antiscroll.model.TimeWindow
 import java.io.File
+import java.time.LocalDateTime
+import java.time.ZoneId
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
@@ -63,14 +68,33 @@ class ScreenSizesTest(private val name: String, qualifiers: String, fontScale: F
             DailyAppStats(TargetApp.INSTAGRAM, 5, 4, 3, 50 * 60_000L),
             DailyAppStats(TargetApp.TIKTOK, 2, 0, 0, 15 * 60_000L),
         )
-        val viewModel = MainViewModel(FakeSettingsRepository(settings), FakeStatsRepository(stats))
+        val viewModel = MainViewModel(FakeSettingsRepository(settings), FakeStatsRepository(stats), now = { TUESDAY_NOON })
         compose.setContent {
             AntiScrollTheme { AntiScrollApp(viewModel, UnavailableDebugSnapshotSource) }
         }
 
+        check("home-not-running")
+        setServiceRunning(compose.activity)
+        compose.mainClock.advanceTimeBy(2_000)
         check("home")
-        compose.onNode(hasText("Instagram") and hasClickAction()).performScrollTo().performClick()
-        check("home-expanded")
+        compose.onNode(hasText("Edit") and hasClickAction()).performScrollTo().performClick()
+        check("home-pause-presets")
+        compose.onNodeWithText("Cancel").performClick()
+        openApp("YouTube")
+        check("app-off")
+        closePage()
+        openApp("Instagram")
+        check("app")
+        compose.onNode(hasText("Schedule") and hasClickAction()).performScrollTo().performClick()
+        check("app-schedule")
+        compose.onNodeWithText("Cancel").performClick()
+        closePage()
+        viewModel.pauseApp(TargetApp.INSTAGRAM, 3)
+        openApp("Instagram")
+        check("app-paused")
+        closePage()
+        viewModel.pauseGlobal(5)
+        check("home-paused")
         openTab("Stats")
         check("stats")
         openTab("Settings")
@@ -83,10 +107,11 @@ class ScreenSizesTest(private val name: String, qualifiers: String, fontScale: F
                 check("settings-schedule-editor")
                 compose.onNode(hasContentDescription("Back")).performClick()
             }
-            closeSection()
+            closePage()
         }
         openTab("Home")
-        compose.onNode(hasContentDescription("Instagram") and hasClickAction()).performScrollTo().performClick()
+        compose.onNode(hasContentDescription("Instagram") and hasAnyAncestor(hasTestTag("app_INSTAGRAM")))
+            .performScrollTo().performClick()
         compose.onNodeWithTag("friction_gate").assertExists()
         check("gate")
 
@@ -99,8 +124,12 @@ class ScreenSizesTest(private val name: String, qualifiers: String, fontScale: F
     private fun openSection(title: String) =
         compose.onNode(hasText(title) and hasClickAction()).performScrollTo().performClick()
 
-    /** Only a section that covers the list has a Back button. */
-    private fun closeSection() {
+    private fun openApp(name: String) = compose.onNode(
+        hasText(name) and hasClickAction() and hasAnyAncestor(hasTestTag("app_${name.uppercase()}")),
+    ).performScrollTo().performClick()
+
+    /** Only a page that covers its list has a Back button. */
+    private fun closePage() {
         val back = compose.onAllNodes(hasContentDescription("Back") and hasClickAction())
         if (back.fetchSemanticsNodes().isNotEmpty()) back[0].performClick()
     }
@@ -161,6 +190,9 @@ class ScreenSizesTest(private val name: String, qualifiers: String, fontScale: F
     }
 
     companion object {
+        /** During the "Work hours" schedule. */
+        private val TUESDAY_NOON = LocalDateTime.of(2026, 1, 6, 12, 0).atZone(ZoneId.systemDefault())
+
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
         fun sizes() = listOf(

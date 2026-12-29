@@ -58,6 +58,9 @@ private val Colors = darkColorScheme(
     surfaceContainerHighest = Color(0xFF1D262B),
 )
 
+/** Behind the status on Home: calmer than `primaryContainer`, which marks what is switched on. */
+val StatusPanelColor = Color(0xFF122A35)
+
 /** For headings and large numbers. Everything else uses the phone's own font. */
 @OptIn(ExperimentalTextApi::class)
 private val HeadingFont = FontFamily(
