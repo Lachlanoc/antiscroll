@@ -95,6 +95,7 @@ Designed to break autopilot scrolling **without** interrupting calm, intentional
 - **Detection (scroll-cadence + active scrolling window):**
   - Tracks `TYPE_VIEW_SCROLLED` events in a rolling window (configurable; default e.g. **>= 20 scroll bursts within 90 seconds** OR **>= 3 minutes of continuous active scrolling** with gaps `< 15s` between scrolls).
   - A **scroll burst** is a run of scroll events less than 300ms apart. One swipe sends many events but counts as one burst.
+  - Scrolling in Instagram DMs (an open chat or the inbox) does not count. Reels and profiles opened from a DM do.
   - Passive viewing without scrolling resets the active-scroll streak after the inactivity gap (`15s`), so watching a normal video will NOT trigger Anti-Scroll.
 - **Interruption (`TYPE_ACCESSIBILITY_OVERLAY` full-screen pause card):**
   - Displays a configurable **countdown** (default `10s`, range `5–30s`) before the continue action unlocks.

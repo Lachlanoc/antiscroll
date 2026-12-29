@@ -69,6 +69,46 @@ class AntiScrollTest {
         assertThat(driver.scroll(3_700_000, deltaY = 100)).isEqualTo(RuleDecision.Allow)
     }
 
+    private fun instagram() =
+        EngineDriver(TargetApp.INSTAGRAM, settingsFor(TargetApp.INSTAGRAM, antiScroll = true, antiScrollConfig = defaults))
+
+    private val inbox = Fixtures.load("instagram/home")
+        .without("list", "news_tab", "title_logo", "action_bar_left_button", "action_bar_title_view")
+        .selectingOnly { it.shortId() == "direct_tab" }
+
+    @Test
+    fun `scrolling in Instagram DMs never interrupts`() {
+        for (screen in listOf(Fixtures.load("instagram/dm"), inbox)) {
+            val driver = instagram()
+            driver.window(0, screen)
+            assertThat(driver.scrollEvery(1_000, from = 1_000, until = 600_000)).isNull()
+        }
+    }
+
+    @Test
+    fun `scrolling outside Instagram DMs still interrupts`() {
+        val profileFromInbox = inbox.plus(node(id = "com.instagram.android:id/action_bar_button_back"))
+        val screens = listOf("home", "explore", "reels", "dm_reel").map { Fixtures.load("instagram/$it") }
+        for (screen in screens + profileFromInbox) {
+            val driver = instagram()
+            driver.window(0, screen)
+            assertThat(driver.scrollEvery(1_000, from = 1_000, until = 60_000)).isEqualTo(20_000)
+        }
+    }
+
+    @Test
+    fun `a visit to Instagram DMs adds nothing to the count and does not clear it`() {
+        val driver = instagram()
+        driver.window(0, Fixtures.load("instagram/home"))
+        assertThat(driver.scrollEvery(1_000, from = 1_000, until = 11_000)).isNull() // 10 bursts
+
+        driver.window(11_000, Fixtures.load("instagram/dm"))
+        assertThat(driver.scrollEvery(1_000, from = 12_000, until = 42_000)).isNull()
+
+        driver.window(42_000, Fixtures.load("instagram/home"))
+        assertThat(driver.scrollEvery(1_000, from = 43_000, until = 90_000)).isEqualTo(52_000)
+    }
+
     @Test
     fun `scrolling starts over after an interruption`() {
         val driver = driver()
