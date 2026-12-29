@@ -1,0 +1,23 @@
+# Gradle & Android
+.gradle/
+build/
+*/build/
+*/*/build/
+local.properties
+*.apk
+*.aab
+*.ap_
+*.dex
+*.jks
+*.keystore
+keystore.properties
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# OS & Temp
+.DS_Store
+*.swp
+*~

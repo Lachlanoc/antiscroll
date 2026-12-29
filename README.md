@@ -1,0 +1,14 @@
+# AntiScroll
+
+Offline, open-source (GPLv3) Android app that surgically blocks short-form feeds (Reels, Shorts, Explore, For You, TikTok, LinkedIn Video) and mindless scrolling while preserving DMs, search, and subscriptions.
+
+- **Zero `INTERNET` permission** (enforced by an automated merged-manifest test)
+- **Single scoped permission:** Android `AccessibilityService` restricted dynamically to only the apps you enable
+- **Zero telemetry, zero UsageStats, zero Device Admin, zero text logging**
+
+## Project Docs
+- [`SPEC.md`](SPEC.md) — product specification, features, and privacy invariants
+- [`ARCHITECTURE.md`](ARCHITECTURE.md) — Gradle multi-module layout and locked Kotlin interfaces
+- [`CLAUDE.md`](CLAUDE.md) — rules for AI coding agents
+- [`TASKS.md`](TASKS.md) — T3 Code parallel worktree prompts & Gemini review checklist
+- [`SETUP.md`](SETUP.md) — Fedora Android SDK / ADB setup & fixture capture guide

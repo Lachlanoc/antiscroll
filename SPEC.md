@@ -1,0 +1,146 @@
+# AntiScroll — Product & Privacy Specification (v1)
+
+**AntiScroll** is an offline, open-source (GPLv3) Android app that blocks algorithmic short-form feeds and mindless scrolling ("zombie scrolling") while keeping useful social features (DMs, search, subscriptions, jobs, messaging) intact.
+
+It exists specifically to eliminate the trust gap of closed-source screen-time apps that hold Android Accessibility permissions alongside network access and analytics SDKs.
+
+---
+
+## 1. Hard Privacy & Trust Invariants (Non-Negotiable)
+
+Every module, PR, and third-party dependency MUST preserve these invariants:
+
+1. **Zero `INTERNET` permission:** The *merged* `AndroidManifest.xml` MUST NOT contain `android.permission.INTERNET` or `android.permission.ACCESS_NETWORK_STATE`. Enforced automatically by a Gradle test in `:app`.
+2. **Single special permission (`AccessibilityService` only):**
+   - NO `SYSTEM_ALERT_WINDOW` ("Display over other apps") — all overlays use `WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY`.
+   - NO `PACKAGE_USAGE_STATS` — stats are derived strictly from local events observed by the service.
+   - NO `BIND_DEVICE_ADMIN`.
+   - NO analytics, telemetry, crash-reporting SDKs (no Firebase, Sentry, etc.), or proprietary blobs (F-Droid compliant).
+3. **Dynamic `packageNames` scoping:**
+   - The `AccessibilityService` MUST dynamically set `serviceInfo.packageNames` to **only** the packages the user currently has enabled (blocking or Anti-Scroll).
+   - When no apps are enabled, `packageNames` is set to an empty array (never `null`, which would observe every app on the phone).
+   - AntiScroll NEVER observes banking apps, password managers, messaging-only apps, or `com.android.settings`.
+4. **Zero screen-content logging or persistence:**
+   - `AccessibilityNodeInfo.text` and `contentDescription` MUST NEVER be logged (`android.util.Log`, Timber, etc.) or written to disk/Room/DataStore.
+   - Any optional debug UI-structure export MUST redact arbitrary text content by default and only run on explicit manual user action.
+
+---
+
+## 2. Platform & Distribution
+
+- **Platform:** Android-only native (**Kotlin + Jetpack Compose + Material 3**).
+- **SDK:** `minSdk = 29` (Android 10+), `targetSdk = 35`, `compileSdk = 35`.
+- **Package ID:** `io.github.lachlanoc.antiscroll`.
+- **License:** GNU GPLv3.
+- **Updates:** Signed APKs published via GitHub Releases (Obtainium-compatible for easy updates without giving AntiScroll network access) and F-Droid-ready metadata/reproducible build hygiene.
+
+---
+
+## 3. v1 Target Apps & Granular Blocking Toggles
+
+Each app has an overall enable toggle, a **Schedule Profile** assignment (default `"Always On"`), granular surface toggles, and an independent **Anti-Scroll** toggle.
+
+| App | Package Name(s) | Blocked Surfaces (Granular Toggles) | Default On | Explicitly Preserved |
+|---|---|---|---|---|
+| **Instagram** | `com.instagram.android` | • Reels (`REELS`)<br>• Explore (`EXPLORE`)<br>• Home Feed (`HOME_FEED`, optional) | Reels, Explore | DMs, Stories, Search bar, Profiles, Posting |
+| **YouTube** | `com.google.android.youtube` | • Shorts (`SHORTS`) | Shorts | Regular videos, Subscriptions, Search, Library |
+| **Facebook** | `com.facebook.katana` | • Reels (`REELS`) | Reels | Marketplace, Groups, Messages, Events, Profiles |
+| **X / Twitter** | `com.twitter.android` | • "For You" tab (`FOR_YOU`) | For You | "Following" tab, DMs, Search, Profiles |
+| **TikTok** | `com.zhiliaoapp.musically`<br>`com.ss.android.ugc.trill` | • Full App (`FULL_APP`) | Full App | Optional 1-video DM/external-link exception |
+| **LinkedIn** | `com.linkedin.android` | • Video tab (`VIDEO`)<br>• Home Feed (`HOME_FEED`, optional) | Video | Jobs, Messaging, Profiles, Notifications |
+
+---
+
+## 4. Blocking Mechanics & Edge Cases
+
+### 4.1 Surgical Feed Blocking
+When a blocked surface (`REELS`, `EXPLORE`, `SHORTS`, `FOR_YOU`, `VIDEO`, `HOME_FEED`) is detected during an active schedule:
+1. Trigger `GLOBAL_ACTION_BACK` immediately.
+2. Show a brief, non-blocking `TYPE_ACCESSIBILITY_OVERLAY` toast/banner (~1.8s, e.g. *"Reels blocked by AntiScroll"*) that does not intercept touch input.
+3. **Loop protection:** If the same blocked surface is still active after **2 consecutive `GLOBAL_ACTION_BACK` attempts within 1.5s** (e.g., an app's bottom-tab navigation traps Back on the Reels/Shorts/For You tab), escalate to `GLOBAL_ACTION_HOME` (or show the full-screen pause card with a "Leave app" button) and apply a short 1s cooldown so the user is never stuck in an infinite loop.
+
+### 4.2 Full-App Blocking (TikTok)
+When TikTok is launched during an active schedule (and no 1-video external-link exception is active):
+- Show a **full-screen `TYPE_ACCESSIBILITY_OVERLAY` block card** displaying the user's custom message (or default *"TikTok is blocked"*) with a **"Leave app"** button (`GLOBAL_ACTION_HOME`).
+
+### 4.3 One-Video DM / External-Link Exception
+Users can optionally allow viewing a **single** short-form video sent by a friend (Instagram Reels, YouTube Shorts, and optionally TikTok):
+- **Entry detection:**
+  - *Instagram / YouTube:* Allowed when the user transitions directly into a Reel/Short player **from a DM screen, external link/intent, or non-tab entry** (as opposed to tapping the Reels/Shorts bottom navigation tab directly).
+  - *TikTok (opt-in toggle):* Allowed when opened from an external link/intent (first video only).
+- **Enforcement:**
+  - Item #1 plays normally.
+  - The moment the user **swipes/scrolls vertically to a second video** (detected via `TYPE_VIEW_SCROLLED` / pager index or video container change inside the short-form player), the exception terminates and the normal block fires immediately.
+- **Reset:** Leaving the short-form player (Back, Home, or switching apps) clears the session state cleanly.
+
+---
+
+## 5. Anti-Scroll Mode ("Zombie Scroll" Detection)
+
+Designed to break autopilot scrolling **without** interrupting calm, intentional use (like watching a 15-minute YouTube video or reading one long post).
+
+- **Scope:** Opt-in per watched app (among the 6 supported apps; still strictly respects dynamic `packageNames`).
+- **Detection (scroll-cadence + active scrolling window):**
+  - Tracks `TYPE_VIEW_SCROLLED` events in a rolling window (configurable; default e.g. **>= 20 scroll bursts within 90 seconds** OR **>= 3 minutes of continuous active scrolling** with gaps `< 15s` between scrolls).
+  - Passive viewing without scrolling resets the active-scroll streak after the inactivity gap (`15s`), so watching a normal video will NOT trigger Anti-Scroll.
+- **Interruption (`TYPE_ACCESSIBILITY_OVERLAY` full-screen pause card):**
+  - Displays a configurable **countdown** (default `10s`, range `5–30s`) before the continue action unlocks.
+  - Displays the user's **custom break message** and an optional rotating **Recall / Mindfulness prompt** (e.g. *"What was the last post even about?"*, *"Did you open this app on purpose?"*).
+  - Actions:
+    - **"Leave app"** (always immediately enabled) → `GLOBAL_ACTION_HOME`, logs `LEFT_APP`.
+    - **"Continue 2 min"** (enabled after countdown finishes) → grants a 2-minute snooze for that app, logs `CONTINUED`.
+
+---
+
+## 6. Reusable Schedules
+
+- Named schedule profiles stored locally; `"Always On"` is built-in and non-deletable (default for all apps).
+- Users can create/edit custom profiles (e.g. `"Work Hours"`, `"Bedtime"`), each containing 1+ time windows:
+  - Days of week (`Mon..Sun`)
+  - Start time (`HH:mm`) & End time (`HH:mm`), supporting overnight wrap (e.g. `22:00` → `07:00`).
+- Each app is assigned a schedule profile. Blocking and Anti-Scroll only fire when the app's assigned schedule is active at the current local time.
+
+---
+
+## 7. Strict Mode (Friction-Only)
+
+Prevents impulsive mid-craving rule weakening without spying on Android Settings or requiring Device Admin.
+
+- **Asymmetric gating:**
+  - **Tightening protection** (enabling a blocker, enabling Strict Mode, adding schedule hours, lowering scroll thresholds) is **always instant**.
+  - **Weakening protection** (disabling an app/surface blocker, disabling Anti-Scroll, disabling Strict Mode, widening/removing a schedule, raising scroll thresholds) requires passing the configured friction gate.
+- **Configurable friction types:**
+  1. **Hold-screen countdown** (configurable `15–180s`, default `60s`): screen stays awake; leaving the app or backgrounding resets the timer to 0.
+  2. **Confirmation phrase:** user must type an exact phrase (random mindfulness sentence or user-defined phrase; paste disabled).
+  3. **Both:** countdown followed by confirmation phrase.
+
+---
+
+## 8. Local Usage Stats
+
+Stored in a local Room database (never leaves the device, clearable in one tap):
+- **Blocks triggered:** timestamp, app, surface type (daily/weekly counts).
+- **Anti-Scroll pauses:** timestamp, app, outcome (`LEFT_APP` vs `CONTINUED`).
+- **Rough observed session time:** active foreground time in watched apps between `WINDOW_STATE_CHANGED` enter/exit events (clearly labeled in UI as estimated active time in watched apps).
+
+---
+
+## 9. UI-Change Resilience & Debug Diagnostics
+
+Because social apps change view IDs frequently and AntiScroll has zero network access:
+1. **Layered heuristics in `:core:rules`:** Never rely on a single obfuscated view ID. Combine:
+   - Resource ID hints (`viewIdResourceName`)
+   - Structural patterns (e.g. full-screen `ViewPager2` / `RecyclerView` + selected bottom tab + player layout)
+   - Selected-tab accessibility labels (`isSelected` + known locale-tolerant cues)
+2. **External ADB capture:** `scripts/dump-ui.sh` captures and redacts real trees from an Android phone straight into `:core:rules` JSON test fixtures.
+3. **Optional hidden Debug toggle in Settings:** When manually toggled on, adds a notification/quick-action or debug button that captures the current `UiNodeSnapshot`, **redacts all non-structural text**, and exports JSON via Android's system file saver (`ACTION_CREATE_DOCUMENT`) so users/friends can attach a fixture to a GitHub issue or PR.
+
+---
+
+## 10. Explicit Non-Goals for v1
+
+- No iOS / Safari / desktop browser extension.
+- No Reddit or mobile browser blocking (can be added cleanly in v1.1 via `:core:rules`).
+- No daily time allowances / budgets.
+- No Device Admin, password lockout, or watching `com.android.settings`.
+- No remote rule fetching, cloud sync, or accounts.
