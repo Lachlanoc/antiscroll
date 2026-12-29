@@ -6,6 +6,7 @@ import io.github.lachlanoc.antiscroll.model.ScheduleProfile
 import io.github.lachlanoc.antiscroll.model.SurfaceType
 import io.github.lachlanoc.antiscroll.model.TargetApp
 import io.github.lachlanoc.antiscroll.model.TimeWindow
+import io.github.lachlanoc.antiscroll.rules.rulesOnSchedule
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import org.junit.Test
@@ -59,6 +60,29 @@ class HomeStatusTest {
         assertThat(status(onlyMornings)).isEqualTo(HomeStatus.NothingActive)
         val withAntiScroll = onlyMornings.withApp(TargetApp.INSTAGRAM) { it.copy(antiScrollEnabled = true) }
         assertThat(status(withAntiScroll)).isEqualTo(HomeStatus.Watching(1))
+    }
+
+    @Test
+    fun `what the screens call blocked is what the engine applies, at every minute of the week`() {
+        val settings = AntiScrollSettings()
+            .withSchedule(ScheduleProfile("mornings", "Mornings", windows = listOf(TimeWindow((1..7).toSet(), 420, 540))))
+            .withSchedule(ScheduleProfile("night", "Night", windows = listOf(TimeWindow(setOf(5, 7), 1320, 420))))
+            .withApp(TargetApp.INSTAGRAM) {
+                it.copy(
+                    enabled = true,
+                    blockedSurfaces = setOf(SurfaceType.REELS, SurfaceType.EXPLORE, SurfaceType.HOME_FEED),
+                    antiScrollEnabled = true,
+                    scheduleId = "night",
+                    surfaceScheduleIds = mapOf(SurfaceType.EXPLORE to "deleted", SurfaceType.HOME_FEED to "mornings"),
+                )
+            }
+        val config = settings.configFor(TargetApp.INSTAGRAM)
+        for (minute in 0L until 7 * 24 * 60) {
+            val at = noon.plusMinutes(minute)
+            val applied = settings.rulesOnSchedule(TargetApp.INSTAGRAM, at.dayOfWeek.value, at.hour * 60 + at.minute)
+            assertThat(settings.surfacesOnSchedule(config, at)).isEqualTo(applied?.blockedSurfaces.orEmpty())
+            assertThat(settings.isAntiScrollOnSchedule(config, at)).isEqualTo(applied?.antiScrollEnabled == true)
+        }
     }
 
     @Test

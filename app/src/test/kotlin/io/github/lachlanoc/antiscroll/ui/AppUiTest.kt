@@ -244,6 +244,31 @@ class AppUiTest {
     }
 
     @Test
+    fun `moving one surface to shorter hours passes the gate, and back does not`() {
+        val mornings = ScheduleProfile("mornings", "Mornings", windows = listOf(TimeWindow((1..7).toSet(), 420, 540)))
+        launch(
+            strict(FrictionMode.COUNTDOWN_ONLY).withSchedule(mornings).withApp(TargetApp.INSTAGRAM) {
+                it.copy(enabled = true, blockedSurfaces = setOf(SurfaceType.REELS, SurfaceType.HOME_FEED))
+            },
+        )
+        fun surfaceSchedules() = repository.current.configFor(TargetApp.INSTAGRAM).surfaceScheduleIds
+        openApp(TargetApp.INSTAGRAM)
+        compose.onAllNodesWithText("When: Always On")[0].performScrollTo().performClick()
+        compose.onNode(hasText("Mornings") and hasAnyAncestor(isDialog())).performClick()
+
+        compose.onNodeWithText("Make the change").assertIsNotEnabled()
+        assertThat(surfaceSchedules()).isEmpty()
+        passSeconds(15)
+        compose.onNodeWithText("Make the change").performClick()
+        assertThat(surfaceSchedules()).containsExactly(SurfaceType.REELS, "mornings")
+
+        compose.onNode(hasText("When: Mornings", substring = true)).performScrollTo().performClick()
+        compose.onNode(hasText("Same as Instagram") and hasAnyAncestor(isDialog())).performClick()
+        compose.onNodeWithText("Make the change").assertDoesNotExist()
+        assertThat(surfaceSchedules()).isEmpty()
+    }
+
+    @Test
     fun `leaving the app restarts the countdown and does not count time away`() {
         launch(strict(FrictionMode.COUNTDOWN_ONLY))
         switchFor(TargetApp.TIKTOK).performScrollTo().performClick()
