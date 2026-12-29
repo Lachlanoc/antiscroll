@@ -117,6 +117,10 @@ SAFE_UI_LABELS = {
     "subscribe", "follow", "create", "shop", "friends", "feeds",
 }
 
+# Compose test tags can embed runtime identifiers, e.g. in Instagram's DM composer.
+UUID_RE = re.compile(r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}")
+ZERO_UUID = "00000000-0000-0000-0000-000000000000"
+
 BOUNDS_RE = re.compile(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]")
 
 
@@ -147,18 +151,24 @@ def sanitize_text(val: str | None) -> str | None:
     return f"[REDACTED len={len(cleaned)}]"
 
 
+def sanitize_id(val: str | None) -> str | None:
+    if not val:
+        return None
+    return val if unredacted_flag else UUID_RE.sub(ZERO_UUID, val)
+
+
 def convert_node(el: ET.Element) -> dict:
     a = el.attrib
     return {
         "packageName": a.get("package", ""),
         "className": a.get("class") or None,
-        "viewIdResourceName": a.get("resource-id") or None,
+        "viewIdResourceName": sanitize_id(a.get("resource-id")),
         "text": sanitize_text(a.get("text")),
         "contentDescription": sanitize_text(a.get("content-desc")),
         "isSelected": a.get("selected") == "true",
         "isScrollable": a.get("scrollable") == "true",
         "isClickable": a.get("clickable") == "true",
-        "isVisibleToUser": True,
+        "isVisibleToUser": True,  # uiautomator leaves invisible nodes out of its dump
         "bounds": parse_bounds(a.get("bounds")),
         "children": [convert_node(child) for child in el if child.tag == "node"],
     }
