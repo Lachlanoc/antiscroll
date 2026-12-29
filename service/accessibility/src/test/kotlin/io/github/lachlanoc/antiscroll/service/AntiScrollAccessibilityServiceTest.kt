@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.os.Looper
+import android.os.SystemClock
 import android.view.View
 import android.view.WindowManager
 import android.view.WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
@@ -24,9 +25,12 @@ import io.github.lachlanoc.antiscroll.model.AntiScrollOutcome
 import io.github.lachlanoc.antiscroll.model.NodeBounds
 import io.github.lachlanoc.antiscroll.model.PauseState
 import io.github.lachlanoc.antiscroll.model.RuleDecision
+import io.github.lachlanoc.antiscroll.model.ScheduleProfile
 import io.github.lachlanoc.antiscroll.model.SurfaceType
 import io.github.lachlanoc.antiscroll.model.TargetApp
+import io.github.lachlanoc.antiscroll.model.TimeWindow
 import java.time.Duration
+import java.time.LocalDateTime
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -666,5 +670,122 @@ class AntiScrollAccessibilityServiceTest {
         idle(600)
         assertThat(engine.events.size).isGreaterThan(eventsBeforeExpiry)
         assertThat(overlays()).hasSize(1)
+    }
+
+    // Schedules that start or end while the app is open
+
+    /** Puts [surface] on a schedule that starts and ends this many minutes from now, which is made 12:00. */
+    private fun schedule(surface: SurfaceType, startsIn: Int, endsIn: Int) {
+        noonAt = SystemClock.elapsedRealtime()
+        service.localTime = { LocalDateTime.of(2026, 1, 5, 12, 0).plus(Duration.ofMillis(sinceNoon())) }
+        val window = TimeWindow((1..7).toSet(), 12 * 60 + startsIn, 12 * 60 + endsIn)
+        val base = settingsWith(TargetApp.INSTAGRAM, TargetApp.YOUTUBE)
+        val config = base.appConfigs.getValue(TargetApp.INSTAGRAM).copy(
+            blockedSurfaces = setOf(SurfaceType.REELS, surface),
+            surfaceScheduleIds = mapOf(surface to "soon"),
+        )
+        app.settings.settings.value = base.copy(
+            appConfigs = base.appConfigs + (TargetApp.INSTAGRAM to config),
+            schedules = base.schedules + ScheduleProfile("soon", "Soon", windows = listOf(window)),
+        )
+        idle()
+    }
+
+    private var noonAt = 0L
+    private fun sinceNoon() = SystemClock.elapsedRealtime() - noonAt
+    private fun idleUntilMinute(minute: Int, plusMillis: Long) = idle(minute * 60_000L - sinceNoon() + plusMillis)
+
+    @Test
+    fun `a cover goes away when its schedule ends, without any event`() {
+        schedule(SurfaceType.EXPLORE, startsIn = -5, endsIn = 2)
+        engine.decision = cover
+        openScreen()
+        engine.decision = RuleDecision.Allow
+
+        idleUntilMinute(2, plusMillis = -1_000)
+        assertThat(overlays()).hasSize(1)
+
+        idle(1_000 + FOREGROUND_POLL_MILLIS)
+        assertThat(overlays()).isEmpty()
+    }
+
+    @Test
+    fun `a cover appears when its schedule starts, without any event`() {
+        schedule(SurfaceType.EXPLORE, startsIn = 2, endsIn = 10)
+        openScreen()
+        engine.decision = cover
+
+        idleUntilMinute(2, plusMillis = -1_000)
+        assertThat(overlays()).isEmpty()
+
+        idle(1_000 + FOREGROUND_POLL_MILLIS)
+        assertThat(overlays()).hasSize(1)
+        assertThat(stats.blocks).hasSize(1)
+    }
+
+    @Test
+    fun `a schedule that ends under the notification shade takes effect when the app is back`() {
+        schedule(SurfaceType.EXPLORE, startsIn = -5, endsIn = 1)
+        engine.decision = cover
+        openScreen()
+        engine.decision = RuleDecision.Allow
+
+        shadow.activeRoot = node("com.android.systemui")
+        shadow.setWindows(emptyList())
+        idleUntilMinute(1, plusMillis = 5_000)
+        assertThat(overlays()).hasSize(1)
+
+        show(INSTAGRAM)
+        idle(FOREGROUND_POLL_MILLIS)
+        assertThat(overlays()).isEmpty()
+    }
+
+    @Test
+    fun `the block card goes away when its schedule ends`() {
+        schedule(SurfaceType.FULL_APP, startsIn = -5, endsIn = 2)
+        engine.decision = blockCard
+        openScreen()
+        engine.decision = RuleDecision.Allow
+
+        idleUntilMinute(2, plusMillis = -1_000)
+        assertThat(overlays()).hasSize(1)
+
+        idle(1_000 + FOREGROUND_POLL_MILLIS)
+        assertThat(overlays()).isEmpty()
+        assertThat(shadow.globalActionsPerformed).isEmpty()
+    }
+
+    @Test
+    fun `the block card stays, counted once, when another schedule ends`() {
+        schedule(SurfaceType.EXPLORE, startsIn = -5, endsIn = 1)
+        val settings = app.settings.settings.value
+        val config = settings.appConfigs.getValue(TargetApp.INSTAGRAM)
+        app.settings.settings.value = settings.copy(
+            appConfigs = settings.appConfigs +
+                (TargetApp.INSTAGRAM to config.copy(blockedSurfaces = config.blockedSurfaces + SurfaceType.FULL_APP)),
+        )
+        idle()
+        engine.decision = blockCard
+        openScreen()
+        val card = overlays().single()
+
+        idleUntilMinute(1, plusMillis = 5_000)
+
+        assertThat(overlays().single()).isSameInstanceAs(card)
+        assertThat(stats.blocks).hasSize(1)
+    }
+
+    @Test
+    fun `an open pause card stays when a schedule ends`() {
+        keepAnimationsInRealTime()
+        schedule(SurfaceType.EXPLORE, startsIn = -5, endsIn = 1)
+        engine.decision = pauseCard
+        openScreen()
+        engine.decision = RuleDecision.Allow
+
+        idleUntilMinute(1, plusMillis = 5_000)
+
+        assertThat(overlays()).hasSize(1)
+        assertThat(stats.outcomes).isEmpty()
     }
 }

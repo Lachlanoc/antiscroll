@@ -351,6 +351,7 @@ interface StatsRepository {
    - No event arrives from unwatched apps, so while a watched app is active, check the foreground app every ~500ms. Stop when it is left or the screen turns off.
    - Use the window from `getWindows()` with `type == TYPE_APPLICATION && isFocused`, and read only its root's `packageName` (API 33+: `getRoot(0)`). If there is no such window (notification shade, mid-transition), change nothing.
    - When the package changes: remove all overlays, send `AppExited`, and record the session duration.
+7. **Schedules that start or end while the app is open:** no event arrives if the user sits still, so the same 500ms check compares `rulesOnSchedule(...)` with what was last applied. On a change, remove a full-app block card that no longer applies (events are ignored while a card shows) and evaluate a fresh snapshot. If the app is not the active window, for example under the notification shade, try again at the next check.
 
 ---
 
