@@ -3,7 +3,7 @@
 Offline, open-source (GPLv3) Android app that surgically blocks short-form feeds (Reels, Shorts, Explore, For You, TikTok, LinkedIn Video) and mindless scrolling while preserving DMs, search, and subscriptions.
 
 - **Zero `INTERNET` permission** (enforced by an automated merged-manifest test)
-- **Single scoped permission:** Android `AccessibilityService` restricted dynamically to only the apps you enable
+- **Single scoped permission:** Android `AccessibilityService` restricted dynamically to only the apps you enable (for other apps it checks only the name of the one in front, to notice when you leave a watched app)
 - **Zero telemetry, zero UsageStats, zero Device Admin, zero text logging**
 
 ## Project Docs

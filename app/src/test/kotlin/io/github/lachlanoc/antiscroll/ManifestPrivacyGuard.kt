@@ -6,6 +6,13 @@ import org.w3c.dom.Element
 
 /** Finds permissions that would break AntiScroll's privacy promises (SPEC section 1). */
 object ManifestPrivacyGuard {
+    /** Everything the app may request. AndroidX adds this one; it is private to AntiScroll. */
+    private val ALLOWED_REQUESTS = setOf(
+        "io.github.lachlanoc.antiscroll.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+    )
+
+    private const val ANDROID_NAMESPACE = "http://schemas.android.com/apk/res/android"
+
     val FORBIDDEN_PERMISSIONS = setOf(
         "android.permission.INTERNET",
         "android.permission.ACCESS_NETWORK_STATE",
@@ -19,15 +26,22 @@ object ManifestPrivacyGuard {
     )
 
     /**
-     * Checks every attribute of every element, not just `uses-permission`. BIND_DEVICE_ADMIN,
-     * for one, is never requested: it appears as `android:permission` on a receiver.
+     * Returns every requested permission that is not explicitly allowed, plus any forbidden
+     * permission found in any attribute. The second check matters for BIND_DEVICE_ADMIN, which is
+     * never requested: it appears as `android:permission` on a receiver.
      */
-    fun findForbidden(manifest: InputStream): Set<String> {
-        val elements = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(manifest)
-            .getElementsByTagName("*")
-        return (0 until elements.length)
-            .map { (elements.item(it) as Element).attributes }
+    fun findViolations(manifest: InputStream): Set<String> {
+        val factory = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
+        val nodes = factory.newDocumentBuilder().parse(manifest).getElementsByTagName("*")
+        val elements = (0 until nodes.length).map { nodes.item(it) as Element }
+
+        val requested = elements
+            .filter { it.tagName.startsWith("uses-permission") } // also matches uses-permission-sdk-23
+            .map { it.getAttributeNS(ANDROID_NAMESPACE, "name").trim() }
+        val mentioned = elements
+            .map { it.attributes }
             .flatMap { attributes -> (0 until attributes.length).map { attributes.item(it).nodeValue.trim() } }
-            .filterTo(mutableSetOf()) { it in FORBIDDEN_PERMISSIONS }
+
+        return (requested - ALLOWED_REQUESTS).toSet() + mentioned.filter { it in FORBIDDEN_PERMISSIONS }
     }
 }

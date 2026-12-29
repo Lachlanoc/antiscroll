@@ -18,8 +18,9 @@ Every module, PR, and third-party dependency MUST preserve these invariants:
    - NO analytics, telemetry, crash-reporting SDKs (no Firebase, Sentry, etc.), or proprietary blobs (F-Droid compliant).
 3. **Dynamic `packageNames` scoping:**
    - The `AccessibilityService` MUST dynamically set `serviceInfo.packageNames` to **only** the packages the user currently has enabled (blocking or Anti-Scroll).
-   - When no apps are enabled, `packageNames` is set to an empty array (never `null`, which would observe every app on the phone).
-   - AntiScroll NEVER observes banking apps, password managers, messaging-only apps, or `com.android.settings`.
+   - `packageNames` MUST never be `null` **or empty**: Android treats both as "every app on the phone". When no apps are enabled, it is set to AntiScroll's own package.
+   - AntiScroll NEVER receives events from, or reads the screen content of, any other app (banking apps, password managers, `com.android.settings`, ...). `packageNames` filters events only, so every screen read MUST also check the window's package first.
+   - The one thing read about other apps is the **package name of the focused app**, and only while a watched app is active, to notice that the user has left it. It is compared in memory and never stored or logged.
 4. **Zero screen-content logging or persistence:**
    - `AccessibilityNodeInfo.text` and `contentDescription` MUST NEVER be logged (`android.util.Log`, Timber, etc.) or written to disk/Room/DataStore.
    - Any optional debug UI-structure export MUST redact arbitrary text content by default and only run on explicit manual user action.
@@ -55,13 +56,21 @@ Each app has an overall enable toggle, a **Schedule Profile** assignment (defaul
 
 ### 4.1 Surgical Feed Blocking
 When a blocked surface (`REELS`, `EXPLORE`, `SHORTS`, `FOR_YOU`, `VIDEO`, `HOME_FEED`) is detected during an active schedule:
-1. Trigger `GLOBAL_ACTION_BACK` immediately.
-2. Show a brief, non-blocking `TYPE_ACCESSIBILITY_OVERLAY` toast/banner (~1.8s, e.g. *"Reels blocked by AntiScroll"*) that does not intercept touch input.
-3. **Loop protection:** If the same blocked surface is still active after **2 consecutive `GLOBAL_ACTION_BACK` attempts within 1.5s** (e.g., an app's bottom-tab navigation traps Back on the Reels/Shorts/For You tab), escalate to `GLOBAL_ACTION_HOME` (or show the full-screen pause card with a "Leave app" button) and apply a short 1s cooldown so the user is never stuck in an infinite loop.
+1. Act according to the surface, so that preserved features stay reachable:
+
+   | Surface | Action |
+   |---|---|
+   | `REELS`, `SHORTS`, `VIDEO` | `GLOBAL_ACTION_BACK` |
+   | X `FOR_YOU` | Switch to the "Following" tab. Back could exit X, because it can open on For You. |
+   | Instagram `EXPLORE` | Cover only the grid. The search bar and bottom tabs stay usable, and the cover goes away while the user is searching. |
+   | `HOME_FEED` (Instagram, LinkedIn) | Cover only the feed. Back would exit the app from its launch screen. The top bar, bottom tabs and Instagram's Stories tray stay usable. |
+
+2. For Back and tab switches, show a brief, non-blocking `TYPE_ACCESSIBILITY_OVERLAY` toast/banner (~1.8s, e.g. *"Reels blocked by AntiScroll"*) that does not intercept touch input.
+3. **Loop protection:** If the same blocked surface is still active after **2 attempts (Back or tab switch) within 1.5s** (e.g., an app's bottom-tab navigation traps Back on the Reels/Shorts tab), escalate to `GLOBAL_ACTION_HOME` (or show the full-screen pause card with a "Leave app" button) and apply a short 1s cooldown so the user is never stuck in an infinite loop. The same surface is ignored for **500ms after each attempt**, so events sent during the transition animation do not count as new attempts.
 
 ### 4.2 Full-App Blocking (TikTok)
 When TikTok is launched during an active schedule (and no 1-video external-link exception is active):
-- Show a **full-screen `TYPE_ACCESSIBILITY_OVERLAY` block card** displaying the user's custom message (or default *"TikTok is blocked"*) with a **"Leave app"** button (`GLOBAL_ACTION_HOME`).
+- Show a **full-screen `TYPE_ACCESSIBILITY_OVERLAY` block card** displaying the user's custom message (`fullAppBlockMessage`, or default *"TikTok is blocked"*) with a **"Leave app"** button (`GLOBAL_ACTION_HOME`).
 
 ### 4.3 One-Video DM / External-Link Exception
 Users can optionally allow viewing a **single** short-form video sent by a friend (Instagram Reels, YouTube Shorts, and optionally TikTok):
@@ -82,6 +91,7 @@ Designed to break autopilot scrolling **without** interrupting calm, intentional
 - **Scope:** Opt-in per watched app (among the 6 supported apps; still strictly respects dynamic `packageNames`).
 - **Detection (scroll-cadence + active scrolling window):**
   - Tracks `TYPE_VIEW_SCROLLED` events in a rolling window (configurable; default e.g. **>= 20 scroll bursts within 90 seconds** OR **>= 3 minutes of continuous active scrolling** with gaps `< 15s` between scrolls).
+  - A **scroll burst** is a run of scroll events less than 300ms apart. One swipe sends many events but counts as one burst.
   - Passive viewing without scrolling resets the active-scroll streak after the inactivity gap (`15s`), so watching a normal video will NOT trigger Anti-Scroll.
 - **Interruption (`TYPE_ACCESSIBILITY_OVERLAY` full-screen pause card):**
   - Displays a configurable **countdown** (default `10s`, range `5–30s`) before the continue action unlocks.
@@ -97,8 +107,8 @@ Designed to break autopilot scrolling **without** interrupting calm, intentional
 - Named schedule profiles stored locally; `"Always On"` is built-in and non-deletable (default for all apps).
 - Users can create/edit custom profiles (e.g. `"Work Hours"`, `"Bedtime"`), each containing 1+ time windows:
   - Days of week (`Mon..Sun`)
-  - Start time (`HH:mm`) & End time (`HH:mm`), supporting overnight wrap (e.g. `22:00` → `07:00`).
-- Each app is assigned a schedule profile. Blocking and Anti-Scroll only fire when the app's assigned schedule is active at the current local time.
+  - Start time (`HH:mm`) & End time (`HH:mm`), supporting overnight wrap (e.g. `22:00` → `07:00`). An overnight window belongs to the day it **starts**: Sunday `22:00` → `07:00` is active on Monday at `06:00`, even if Monday is not selected.
+- Each app is assigned a schedule profile. If that profile no longer exists, the app falls back to `"Always On"`, so a deleted schedule never silently stops blocking. Blocking and Anti-Scroll only fire when the app's assigned schedule is active at the current local time.
 
 ---
 
@@ -121,7 +131,7 @@ Prevents impulsive mid-craving rule weakening without spying on Android Settings
 Stored in a local Room database (never leaves the device, clearable in one tap):
 - **Blocks triggered:** timestamp, app, surface type (daily/weekly counts).
 - **Anti-Scroll pauses:** timestamp, app, outcome (`LEFT_APP` vs `CONTINUED`).
-- **Rough observed session time:** active foreground time in watched apps between `WINDOW_STATE_CHANGED` enter/exit events (clearly labeled in UI as estimated active time in watched apps).
+- **Rough observed session time:** active foreground time in watched apps from the first event of a watched app until the focused app changes or the screen turns off (clearly labeled in UI as estimated active time in watched apps).
 
 ---
 

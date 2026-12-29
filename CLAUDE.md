@@ -6,7 +6,8 @@ Read `SPEC.md` and `ARCHITECTURE.md` before writing any code.
 1. **NEVER add `INTERNET`, `ACCESS_NETWORK_STATE`, `SYSTEM_ALERT_WINDOW`, `PACKAGE_USAGE_STATS`, or `BIND_DEVICE_ADMIN` permissions** — directly or via a transitive dependency.
 2. **NEVER add analytics, telemetry, Firebase, Sentry, or proprietary/closed-source dependencies.** Everything must remain F-Droid / GPLv3 compliant.
 3. **NEVER log or persist `UiNodeSnapshot.text`, `AccessibilityNodeInfo.text`, or `contentDescription`.** No `Log.d`/`println` of screen content, even in debug builds.
-4. **NEVER set `serviceInfo.packageNames = null`** and **NEVER watch `com.android.settings`**. Dynamic scoping must only include packages from `settings.activePackageNames()`.
+4. **NEVER set `serviceInfo.packageNames` to `null` or an empty array** (Android treats both as "every app") and **NEVER watch `com.android.settings`**. Always set it through `scopedPackageNames()`.
+5. **NEVER read a window's content before checking that its package is a watched app.** `packageNames` filters events, not screen reads. For any other app, only the focused window's package name may be read, and it must never be stored or logged.
 
 ## Architecture & Module Discipline
 - Keep `:core:model` and `:core:rules` **100% pure JVM Kotlin** — zero `android.*` imports.

@@ -16,7 +16,7 @@ fun defaultAppConfigs(): Map<TargetApp, AppRuleConfig> =
                 TargetApp.TIKTOK -> setOf(SurfaceType.FULL_APP)
                 TargetApp.LINKEDIN -> setOf(SurfaceType.VIDEO)
             },
-            // The one-video exception is opt-in for TikTok (SPEC section 4.3).
-            allowSingleItemFromDmOrLink = app != TargetApp.TIKTOK,
+            // Opt-in for TikTok, and not supported by the other apps (SPEC section 4.3).
+            allowSingleItemFromDmOrLink = app == TargetApp.INSTAGRAM || app == TargetApp.YOUTUBE,
         )
     }

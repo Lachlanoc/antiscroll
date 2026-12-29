@@ -32,6 +32,7 @@ sealed interface AccessibilityInputEvent {
 }
 
 sealed interface RuleDecision {
+    /** Nothing to do. Removes any region cover that is showing. */
     data object Allow : RuleDecision
 
     data class BlockAndGoBack(
@@ -39,6 +40,26 @@ sealed interface RuleDecision {
         val surface: SurfaceType,
         val bannerMessage: String,
         val escalateToHome: Boolean = false,
+    ) : RuleDecision
+
+    /** Click the tab at [targetBounds] (screen coordinates) to leave the blocked one, e.g. X's Following tab. */
+    data class SwitchTab(
+        val app: TargetApp,
+        val surface: SurfaceType,
+        val targetBounds: NodeBounds,
+        val bannerMessage: String,
+    ) : RuleDecision
+
+    /**
+     * Cover only [bounds] (screen coordinates), leaving the rest of the app usable. The cover stays
+     * until a different decision, so the engine repeats this one for as long as the surface is
+     * showing, including for events that have no `rootNode`.
+     */
+    data class CoverRegion(
+        val app: TargetApp,
+        val surface: SurfaceType,
+        val bounds: NodeBounds,
+        val message: String,
     ) : RuleDecision
 
     data class ShowFullBlockOverlay(
