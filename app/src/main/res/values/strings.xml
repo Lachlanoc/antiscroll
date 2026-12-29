@@ -12,14 +12,14 @@
     <string name="cannot_open_settings">Couldn\'t open that screen. Open it from your phone\'s Settings app.</string>
 
     <!-- Navigation -->
-    <string name="nav_apps">Apps</string>
-    <string name="nav_schedules">Schedules</string>
-    <string name="nav_anti_scroll">Anti-Scroll</string>
-    <string name="nav_strict">Strict</string>
+    <string name="nav_home">Home</string>
     <string name="nav_stats">Stats</string>
-    <string name="title_strict_mode">Strict Mode</string>
     <string name="title_settings">Settings</string>
+    <string name="title_schedules">Schedules</string>
+    <string name="title_anti_scroll">Anti-Scroll</string>
+    <string name="title_strict_mode">Strict Mode</string>
     <string name="title_setup">Setup guide</string>
+    <string name="title_about">Privacy and about</string>
     <string name="title_new_schedule">New schedule</string>
     <string name="title_edit_schedule">Edit schedule</string>
 
@@ -62,6 +62,7 @@
     <string name="pause_option_label">Min #%1$d</string>
     <string name="pause_edit_error">Enter a number from 1 to 60 for each option.</string>
     <string name="app_off">Off</string>
+    <string name="app_not_installed">Not installed</string>
     <string name="app_expand">Expand options</string>
     <string name="app_collapse">Collapse options</string>
     <string name="app_nothing_blocked">Nothing chosen yet. Pick something to block, or turn on Anti-Scroll.</string>
@@ -82,7 +83,7 @@
     <string name="app_manage_schedules">Manage schedules…</string>
 
     <!-- Schedules -->
-    <string name="schedules_intro">Choose when blocking and Anti-Scroll apply, then pick a schedule for each app on the Apps screen.</string>
+    <string name="schedules_intro">Choose when blocking and Anti-Scroll apply, then pick a schedule for each app on Home.</string>
     <string name="always_on_body">Every day, all day. Built in.</string>
     <string name="schedule_used_by">Used by %1$s</string>
     <string name="schedule_new">New schedule</string>
@@ -110,7 +111,7 @@
     <string name="schedule_error_no_days">Pick at least one day.</string>
 
     <!-- Anti-Scroll -->
-    <string name="anti_scroll_intro">When you scroll on autopilot, AntiScroll shows a pause card. Turn it on for each app on the Apps screen. Watching a video without scrolling never triggers it.</string>
+    <string name="anti_scroll_intro">When you scroll on autopilot, AntiScroll shows a pause card. Turn it on for each app on Home. Watching a video without scrolling never triggers it.</string>
     <string name="anti_scroll_trigger_heading">When to pause</string>
     <string name="anti_scroll_bursts">Fast scrolling</string>
     <string name="anti_scroll_bursts_value">%1$d swipes in %2$d seconds</string>
@@ -180,12 +181,28 @@
     <string name="duration_hours">%1$d h %2$d min</string>
 
     <!-- Settings -->
+    <string name="settings_schedules_none">Always On is the only one</string>
+    <plurals name="settings_schedules_count">
+        <item quantity="one">Always On and %1$d of your own</item>
+        <item quantity="other">Always On and %1$d of your own</item>
+    </plurals>
+    <string name="settings_anti_scroll_body">When it steps in, and what it says</string>
+    <string name="settings_strict_on">On</string>
+    <string name="settings_strict_off">Off</string>
+    <string name="settings_setup_done">All done</string>
+    <string name="settings_setup_service">AntiScroll isn\'t running</string>
+    <string name="settings_setup_battery">Battery needs a change</string>
+    <string name="settings_about_body">What AntiScroll can see, license, version</string>
+
+    <!-- Privacy and about -->
     <string name="trust_title">Fully offline</string>
     <string name="trust_body">AntiScroll has no internet permission, so it can\'t send your data anywhere. No accounts, analytics or ads.</string>
     <string name="trust_screen">It reads the screen only in apps you turn on, and never saves or logs what it sees.</string>
     <string name="trust_other_apps">While you use one of those apps, it also checks the name of the app in front, only to notice when you leave.</string>
+    <string name="trust_icons">It checks whether the apps it supports are installed, to show their icons. It doesn\'t look for any others.</string>
     <string name="license_title">Free software, GPLv3</string>
     <string name="license_body">You can use, study, share and change AntiScroll under the GNU General Public License, version 3. It comes with absolutely no warranty.</string>
+    <string name="license_font">Headings use the Red Hat Display font, under the SIL Open Font License 1.1.</string>
     <string name="version_label">Version</string>
     <string name="debug_title">Debug tools</string>
     <string name="debug_toggle">Screen structure export</string>

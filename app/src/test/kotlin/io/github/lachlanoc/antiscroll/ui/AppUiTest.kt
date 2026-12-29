@@ -4,7 +4,6 @@ import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.Application
 import android.content.ClipData
 import android.content.ClipboardManager
-import android.content.ComponentName
 import android.content.pm.ResolveInfo
 import android.content.pm.ServiceInfo
 import android.provider.Settings
@@ -22,6 +21,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
@@ -37,7 +37,6 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.Lifecycle
-import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import io.github.lachlanoc.antiscroll.DebugSnapshotSource
 import io.github.lachlanoc.antiscroll.UnavailableDebugSnapshotSource
@@ -53,7 +52,6 @@ import io.github.lachlanoc.antiscroll.model.TimeWindow
 import io.github.lachlanoc.antiscroll.service.AntiScrollAccessibilityService
 import org.junit.Rule
 import org.junit.Test
-import org.junit.rules.ExternalResource
 import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -70,13 +68,7 @@ class AppUiTest {
 
     @get:Rule
     val rules: RuleChain = RuleChain
-        .outerRule(object : ExternalResource() {
-            override fun before() {
-                val app = ApplicationProvider.getApplicationContext<Application>()
-                shadowOf(app.packageManager)
-                    .addActivityIfNotPresent(ComponentName(app, ComponentActivity::class.java))
-            }
-        })
+        .outerRule(HostActivityRule())
         .around(compose)
 
     private lateinit var repository: FakeSettingsRepository
@@ -90,7 +82,7 @@ class AppUiTest {
         repository = FakeSettingsRepository(settings)
         viewModel = MainViewModel(repository, FakeStatsRepository(stats))
         compose.setContent {
-            AntiScrollTheme(darkTheme = true, dynamicColor = false) { AntiScrollApp(viewModel, debugSnapshots) }
+            AntiScrollTheme { AntiScrollApp(viewModel, debugSnapshots) }
         }
     }
 
@@ -100,6 +92,11 @@ class AppUiTest {
 
     private fun openTab(label: String) =
         compose.onNode(hasText(label) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)).performClick()
+
+    private fun openSection(title: String) {
+        openTab("Settings")
+        compose.onNode(hasText(title) and hasClickAction()).performScrollTo().performClick()
+    }
 
     private fun switchFor(app: TargetApp) = compose.onNode(
         hasContentDescription(app.displayName) and isToggleable() and hasAnyAncestor(hasTestTag("app_${app.name}")),
@@ -225,7 +222,7 @@ class AppUiTest {
     @Test
     fun `cancelling the gate returns a slider to its saved value`() {
         launch(strict(FrictionMode.COUNTDOWN_ONLY))
-        openTab("Anti-Scroll")
+        openSection("Anti-Scroll")
         compose.onNodeWithContentDescription("Fast scrolling")
             .performSemanticsAction(SemanticsActions.SetProgress) { it(50f) }
         compose.onNodeWithText("Keep my protection").performClick()
@@ -237,7 +234,7 @@ class AppUiTest {
     @Test
     fun `a slider saves its new value`() {
         launch()
-        openTab("Anti-Scroll")
+        openSection("Anti-Scroll")
         compose.onNodeWithContentDescription("Non-stop scrolling")
             .performSemanticsAction(SemanticsActions.SetProgress) { it(5f) }
         assertThat(repository.current.antiScroll.continuousScrollSeconds).isEqualTo(300)
@@ -252,7 +249,7 @@ class AppUiTest {
                 fullAppBlockMessage = "No",
             ),
         )
-        openTab("Anti-Scroll")
+        openSection("Anti-Scroll")
         for (label in listOf("Break message", "Message when a whole app is blocked")) {
             compose.onNode(hasText(label) and hasSetTextAction()).performScrollTo().performTextReplacement("")
             compose.onNodeWithText("Save").performScrollTo().performClick()
@@ -263,7 +260,7 @@ class AppUiTest {
     @Test
     fun `creating a schedule validates it, saves it and returns to the list`() {
         launch()
-        openTab("Schedules")
+        openSection("Schedules")
         compose.onNodeWithText("New schedule").performClick()
         compose.onNodeWithText("Save").performScrollTo().performClick()
         compose.onNodeWithText("Enter a name.").assertExists()
@@ -285,7 +282,7 @@ class AppUiTest {
             strict(FrictionMode.COUNTDOWN_ONLY).withSchedule(night)
                 .withApp(TargetApp.TIKTOK) { it.copy(scheduleId = "night") },
         )
-        openTab("Schedules")
+        openSection("Schedules")
         compose.onNodeWithText("Night").performClick()
         compose.onNodeWithText("Runs overnight. The days are the ones it starts on.").assertExists()
         compose.onNodeWithText("Delete schedule").performScrollTo().performClick()
@@ -322,7 +319,7 @@ class AppUiTest {
     @Test
     fun `debug tools stay hidden until the version is tapped seven times`() {
         launch()
-        compose.onNodeWithContentDescription("Settings").performClick()
+        openSection("Privacy and about")
         compose.onNodeWithText("Debug tools").assertDoesNotExist()
         repeat(7) { compose.onNodeWithText("Version").performScrollTo().performClick() }
         compose.onNodeWithText("Screen structure export").performScrollTo().performClick()
@@ -333,7 +330,7 @@ class AppUiTest {
     fun `a pending capture shows that it is waiting and can be cancelled`() {
         val snapshots = FakeDebugSnapshotSource()
         launch(AntiScrollSettings(debugDumpEnabled = true), debugSnapshots = snapshots)
-        compose.onNodeWithContentDescription("Settings").performClick()
+        openSection("Privacy and about")
 
         compose.onNodeWithText("Start a capture").performScrollTo().performClick()
         compose.onNodeWithText("Waiting for a screen…").performScrollTo().assertIsDisplayed()
@@ -352,7 +349,7 @@ class AppUiTest {
     @Test
     fun `cancelling the gate returns a text setting to its saved value`() {
         launch(strict(FrictionMode.PHRASE_ONLY))
-        openTab("Strict")
+        openSection("Strict Mode")
         compose.onNode(hasText("Your own phrase") and hasSetTextAction()).performScrollTo().performTextReplacement("x")
         compose.onNodeWithText("Save").performScrollTo().performClick()
         compose.onNodeWithText("Keep my protection").performClick()
@@ -365,7 +362,7 @@ class AppUiTest {
     fun `equal start and end times are shown as all day`() {
         val saturday = ScheduleProfile("sat", "Saturdays", windows = listOf(TimeWindow(setOf(6), 0, 0)))
         launch(AntiScrollSettings().withSchedule(saturday))
-        openTab("Schedules")
+        openSection("Schedules")
         compose.onNodeWithText("Sat, all day").assertIsDisplayed()
 
         compose.onNodeWithText("Saturdays").performClick()

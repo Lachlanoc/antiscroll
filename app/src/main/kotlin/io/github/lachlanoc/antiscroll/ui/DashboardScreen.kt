@@ -147,8 +147,8 @@ private fun GlobalPauseCard(
         modifier = Modifier.testTag("global_pause_card"),
         colors = if (globallyPaused) {
             CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
             )
         } else {
             CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
@@ -197,7 +197,10 @@ private fun GlobalPauseCard(
                         },
                     ),
                 )
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
                     presets.forEach { minutes ->
                         FilledTonalButton(onClick = { onPause(minutes) }) {
                             Text(stringResource(R.string.pause_minutes_label, minutes))
@@ -312,27 +315,31 @@ private fun AppCard(
                         onClickLabel = stringResource(if (expanded) R.string.app_collapse else R.string.app_expand),
                     ) { expanded = !expanded }
                     .padding(vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                if (!isLargeText()) AppIcon(app)
                 Column(Modifier.weight(1f)) {
+                    if (isLargeText()) AppIcon(app)
                     Text(app.displayName, style = MaterialTheme.typography.titleMedium)
                     Text(
                         summary,
                         style = MaterialTheme.typography.bodyMedium,
                         color = if (highlightSummary) {
-                            MaterialTheme.colorScheme.primary
+                            MaterialTheme.colorScheme.tertiary
                         } else {
                             MaterialTheme.colorScheme.onSurfaceVariant
                         },
                     )
                 }
-                Icon(
-                    painter = painterResource(R.drawable.ic_chevron_down),
-                    contentDescription = null,
-                    modifier = Modifier.rotate(chevronRotation),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                if (!isLargeText()) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_chevron_down),
+                        contentDescription = null,
+                        modifier = Modifier.rotate(chevronRotation),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
             Switch(
                 checked = config.enabled,
@@ -412,7 +419,10 @@ private fun appSummaryText(
     pausedUntilMillis: Long,
     nowMillis: Long,
 ): String = when {
-    !config.enabled -> stringResource(R.string.app_off)
+    !config.enabled -> {
+        val icons = LocalAppIcons.current
+        stringResource(if (icons != null && config.app !in icons) R.string.app_not_installed else R.string.app_off)
+    }
     directlyPaused -> stringResource(R.string.pause_app_active, formatRemaining(pausedUntilMillis - nowMillis))
     globallyPaused -> stringResource(R.string.pause_app_global_active, formatRemaining(pausedUntilMillis - nowMillis))
     config.blockedSurfaces.isEmpty() && !config.antiScrollEnabled -> stringResource(R.string.app_nothing_blocked)
@@ -449,7 +459,7 @@ private fun AppPauseRow(
                 stringResource(R.string.pause_app_active, formatRemaining(pausedUntilMillis - nowMillis)),
                 Modifier.weight(1f),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.tertiary,
             )
             OutlinedButton(onClick = onResume) { Text(stringResource(R.string.pause_resume)) }
         }
@@ -481,6 +491,7 @@ private fun formatRemaining(remainingMillis: Long): String {
     return "$minutes:${seconds.toString().padStart(2, '0')}"
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SchedulePicker(
     selected: ScheduleProfile,
@@ -489,16 +500,12 @@ private fun SchedulePicker(
     onManageSchedules: () -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
-    Row(
+    FlowRow(
         Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+        itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            stringResource(R.string.app_schedule),
-            Modifier.weight(1f),
-            style = MaterialTheme.typography.bodyLarge,
-        )
+        Text(stringResource(R.string.app_schedule), style = MaterialTheme.typography.bodyLarge)
         Box {
             OutlinedButton(onClick = { expanded = true }) { Text(selected.name) }
             DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {

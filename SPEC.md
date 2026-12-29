@@ -21,6 +21,7 @@ Every module, PR, and third-party dependency MUST preserve these invariants:
    - `packageNames` MUST never be `null` **or empty**: Android treats both as "every app on the phone". When no apps are enabled, it is set to AntiScroll's own package.
    - AntiScroll NEVER receives events from, or reads the screen content of, any other app (banking apps, password managers, `com.android.settings`, ...). `packageNames` filters events only, so every screen read MUST also check the window's package first.
    - The one thing read about other apps is the **package name of the focused app**, and only while a watched app is active, to notice that the user has left it. It is compared in memory and never stored or logged.
+   - The manifest's `<queries>` lists exactly the package names in section 3, so the UI can show each app's own icon and whether it is installed. This is not a permission. A Gradle test in `:app` fails if anything else is listed.
 4. **Zero screen-content logging or persistence:**
    - `AccessibilityNodeInfo.text` and `contentDescription` MUST NEVER be logged (`android.util.Log`, Timber, etc.) or written to disk/Room/DataStore.
    - Any optional debug UI-structure export MUST redact arbitrary text content by default and only run on explicit manual user action.
@@ -32,7 +33,8 @@ Every module, PR, and third-party dependency MUST preserve these invariants:
 - **Platform:** Android-only native (**Kotlin + Jetpack Compose + Material 3**).
 - **SDK:** `minSdk = 29` (Android 10+), `targetSdk = 35`, `compileSdk = 35`.
 - **Package ID:** `io.github.lachlanoc.antiscroll`.
-- **License:** GNU GPLv3.
+- **Theme:** always dark, whatever the phone's own setting.
+- **License:** GNU GPLv3. The bundled heading font, Red Hat Display, is under the SIL Open Font License 1.1.
 - **Updates:** Signed APKs published via GitHub Releases (Obtainium-compatible for easy updates without giving AntiScroll network access) and F-Droid-ready metadata/reproducible build hygiene.
 
 ---

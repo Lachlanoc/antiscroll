@@ -1,161 +1,65 @@
 package io.github.lachlanoc.antiscroll.ui
 
-import android.content.Context
-import android.net.Uri
-import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.Button
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.lachlanoc.antiscroll.DebugSnapshotSource
 import io.github.lachlanoc.antiscroll.R
-import java.io.FileNotFoundException
-import java.io.IOException
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import io.github.lachlanoc.antiscroll.model.AntiScrollSettings
 
-private const val TAPS_TO_SHOW_DEBUG = 7
+/** The pages reached from Settings, in display order. */
+enum class SettingsSection(val route: String, @StringRes val title: Int, @DrawableRes val icon: Int) {
+    SCHEDULES("settings/schedules", R.string.title_schedules, R.drawable.ic_schedule),
+    ANTI_SCROLL("settings/anti_scroll", R.string.title_anti_scroll, R.drawable.ic_pause),
+    STRICT_MODE("settings/strict", R.string.title_strict_mode, R.drawable.ic_lock),
+    SETUP("settings/setup", R.string.title_setup, R.drawable.ic_check),
+    ABOUT("settings/about", R.string.title_about, R.drawable.ic_info),
+}
 
+/** [selected] is the section open beside this list, or null if the list has the screen to itself. */
 @Composable
 fun SettingsScreen(
-    debugDumpEnabled: Boolean,
-    debugSnapshots: DebugSnapshotSource,
-    onChangeDebugDump: (Boolean) -> Unit,
-    onOpenSetup: () -> Unit,
+    settings: AntiScrollSettings,
+    status: DeviceStatus,
+    selected: SettingsSection?,
+    onOpen: (SettingsSection) -> Unit,
 ) {
-    val context = LocalContext.current
-    val version = remember(context) {
-        context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
-    }
-    var versionTaps by rememberSaveable { mutableIntStateOf(0) }
-
     ScreenColumn {
-        SectionCard(
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            ),
-        ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(painterResource(R.drawable.ic_lock), contentDescription = null)
-                CardTitle(stringResource(R.string.trust_title))
+        RowGroup {
+            SettingsSection.entries.forEach { section ->
+                NavigationRow(
+                    title = stringResource(section.title),
+                    supporting = section.summary(settings, status),
+                    icon = section.icon,
+                    selected = selected?.let { it == section },
+                    needsAttention = section == SettingsSection.SETUP && !status.isReady,
+                    onClick = { onOpen(section) },
+                )
             }
-            Text(stringResource(R.string.trust_body))
-            Text(stringResource(R.string.trust_screen))
-            Text(stringResource(R.string.trust_other_apps))
-        }
-        OutlinedButton(onClick = onOpenSetup) { Text(stringResource(R.string.title_setup)) }
-        SectionCard {
-            CardTitle(stringResource(R.string.license_title))
-            SupportingText(stringResource(R.string.license_body))
-            // Tapping the version repeatedly shows the debug tools, like Android's Build number.
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
-                        versionTaps++
-                    },
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(stringResource(R.string.version_label), Modifier.weight(1f))
-                Text(version)
-            }
-        }
-        if (debugDumpEnabled || versionTaps >= TAPS_TO_SHOW_DEBUG) {
-            DebugCard(debugDumpEnabled, debugSnapshots, onChangeDebugDump)
         }
     }
 }
 
 @Composable
-private fun DebugCard(enabled: Boolean, snapshots: DebugSnapshotSource, onChangeEnabled: (Boolean) -> Unit) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val json by snapshots.redactedJson.collectAsStateWithLifecycle()
-    val isCapturing by snapshots.isCapturing.collectAsStateWithLifecycle()
-    val saver = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
-        val content = snapshots.redactedJson.value
-        if (uri != null) {
-            scope.launch {
-                val saved = content != null && writeText(context, uri, content)
-                if (saved) snapshots.discard()
-                val message = if (saved) R.string.debug_saved else R.string.debug_save_failed
-                Toast.makeText(context, message, Toast.LENGTH_LONG).show()
-            }
+private fun SettingsSection.summary(settings: AntiScrollSettings, status: DeviceStatus): String = when (this) {
+    SettingsSection.SCHEDULES -> {
+        val own = settings.schedules.count { !it.isBuiltInAlwaysOn }
+        if (own == 0) {
+            stringResource(R.string.settings_schedules_none)
+        } else {
+            pluralStringResource(R.plurals.settings_schedules_count, own, own)
         }
     }
-
-    SectionCard {
-        CardTitle(stringResource(R.string.debug_title))
-        SwitchRow(
-            title = stringResource(R.string.debug_toggle),
-            supporting = stringResource(R.string.debug_toggle_body),
-            checked = enabled,
-            onCheckedChange = {
-                if (!it) snapshots.discard()
-                onChangeEnabled(it)
-            },
-        )
+    SettingsSection.ANTI_SCROLL -> stringResource(R.string.settings_anti_scroll_body)
+    SettingsSection.STRICT_MODE ->
+        stringResource(if (settings.strictMode.enabled) R.string.settings_strict_on else R.string.settings_strict_off)
+    SettingsSection.SETUP -> stringResource(
         when {
-            !enabled -> Unit
-            !snapshots.isAvailable -> SupportingText(stringResource(R.string.debug_unavailable))
-            json == null && isCapturing -> {
-                Text(stringResource(R.string.debug_waiting))
-                SupportingText(stringResource(R.string.debug_waiting_body))
-                OutlinedButton(onClick = snapshots::discard) { Text(stringResource(R.string.cancel)) }
-            }
-            json == null -> {
-                SupportingText(stringResource(R.string.debug_capture_body))
-                Button(onClick = snapshots::requestCapture) { Text(stringResource(R.string.debug_capture)) }
-            }
-            else -> {
-                SupportingText(stringResource(R.string.debug_ready))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { saver.launch("antiscroll-screen.json") }) {
-                        Text(stringResource(R.string.debug_save))
-                    }
-                    TextButton(onClick = snapshots::discard) { Text(stringResource(R.string.debug_discard)) }
-                }
-            }
-        }
-    }
-}
-
-private suspend fun writeText(context: Context, uri: Uri, text: String): Boolean = withContext(Dispatchers.IO) {
-    try {
-        val stream = context.contentResolver.openOutputStream(uri, "wt") ?: throw FileNotFoundException()
-        stream.use { it.write(text.toByteArray()) }
-        true
-    } catch (_: IOException) {
-        false
-    } catch (_: SecurityException) {
-        false
-    }
+            !status.serviceRunning -> R.string.settings_setup_service
+            !status.batteryUnrestricted -> R.string.settings_setup_battery
+            else -> R.string.settings_setup_done
+        },
+    )
+    SettingsSection.ABOUT -> stringResource(R.string.settings_about_body)
 }

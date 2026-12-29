@@ -44,4 +44,15 @@ object ManifestPrivacyGuard {
 
         return (requested - ALLOWED_REQUESTS).toSet() + mentioned.filter { it in FORBIDDEN_PERMISSIONS }
     }
+
+    /** What `<queries>` makes visible: package names, or the tag of any broader kind of query. */
+    fun findQueries(manifest: InputStream): Set<String> {
+        val factory = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
+        val queries = factory.newDocumentBuilder().parse(manifest).getElementsByTagName("queries")
+        return (0 until queries.length)
+            .flatMap { index -> queries.item(index).childNodes.let { nodes -> (0 until nodes.length).map(nodes::item) } }
+            .filterIsInstance<Element>()
+            .map { if (it.tagName == "package") it.getAttributeNS(ANDROID_NAMESPACE, "name") else "<${it.tagName}>" }
+            .toSet()
+    }
 }
